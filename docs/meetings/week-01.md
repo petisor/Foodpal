@@ -49,12 +49,12 @@ Attendance notes: Nicholas was online
 - everyone attending both meetings next week(to do: ask Mees)
 - todo(Maria): change coc->70% line cov ecxept non testable methods -> upload coc to brightspace 
 - monday we will talk about work division
-	<span style="color: red;"> - to do for everyone before monday: read the foodpal application assignment</span>
+	- to do for everyone before monday: read the foodpal application assignment
 - goal: base of the project in the first half of the project
-<span style="color: red;">- to do:(try) to finish all self studies till Friday 28/11. After TA meeting we will discuss all the struggles</span>
+- to do:(try) to finish all self studies till Friday 28/11. After TA meeting we will discuss all the struggles
 - don't use git to count lines, do it mannually
-- improve for the next chair: more realistic time planning
-- friday 28/11 Ilke: chair, Mohamed: minute-Taker
+- improvement for the next chair: more realistic time planning
+- friday 28/11 Ilke: chair, Mohamed: minute-taker
 - tip from TA: chair could say something like: "Now,at 14:51 we begin our meeting" (and the same for closing)
 
 
