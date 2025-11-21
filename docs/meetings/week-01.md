@@ -40,23 +40,22 @@ Meeting ended: 15:27
 
 Attendance notes: Nicholas was online
 
--Git is passed!!!
--100(at least!!!) lines of code per week(comments, empty lines do not count, tests do )
--how to handle merge requests if 2 people push?
-	-resolve manualy, as git shows the conflicts
-	-try to not work on the same parts
-	-pull main -> merge with local -> resolve conflicts
-
--everyone attending next week(to do: ask Mees)
--todo(Maria): change coc->70% line cov ecxept non testable methods -> upload coc to brightspace 
--monday we will talk about work division
-	<span style="color: red;"> -to do for everyone before monday: read the foodpal application assignment</span>
--goal: base of the project in the first half of the project
--we agreed to (try) finish all self studies till Friday 28/11. After TA meeting we will discuss the struggles
--don't use git to count lines, do it mannually
--improve for the next chair: more realistic time planning
--friday 28/11 Ilke: chair, Mohamed: minute-Taker
--tip from TA: chair could say something like: "Now,at 14:51 We begin our meeting" (and the same for closing)
+- Git is passed!!! Gyus we are so cool!
+- 100(at least!!!) lines of code per week(comments, empty lines do not count, tests do )
+- how to handle merge requests if 2 people push?
+	- resolve manualy, as git shows the conflicts
+	- try to not work on the same parts
+	- pull main -> merge with local -> resolve conflicts
+- everyone attending both meetings next week(to do: ask Mees)
+- todo(Maria): change coc->70% line cov ecxept non testable methods -> upload coc to brightspace 
+- monday we will talk about work division
+	<span style="color: red;"> - to do for everyone before monday: read the foodpal application assignment</span>
+- goal: base of the project in the first half of the project
+<span style="color: red;"> - to do:(try) to finish all self studies till Friday 28/11. After TA meeting we will discuss all the struggles</span>
+- don't use git to count lines, do it mannually
+- improve for the next chair: more realistic time planning
+- friday 28/11 Ilke: chair, Mohamed: minute-Taker
+- tip from TA: chair could say something like: "Now,at 14:51 we begin our meeting" (and the same for closing)
 
 
 
