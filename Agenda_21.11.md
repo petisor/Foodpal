@@ -1,4 +1,4 @@
-﻿
+
 
 | | |  
 |  ---  |  ---  |  
@@ -29,4 +29,13 @@
 	- Where / why did we misestimate ?
 -  Question  round :  Does  anyone  have  anything  to  add  before  the  meeting  closes ?  (2  min )  
 -  Closure  (1  min )  
+
+
+#Notes 
+21/11
+
+Meeting statrted:
+Meeting ended:
+
+
 
