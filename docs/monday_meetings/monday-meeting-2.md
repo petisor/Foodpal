@@ -1,12 +1,12 @@
-﻿
+
 ## Monday meeting 2 (task division)
 
 We outlined the structure of our food pall application, outlining our base classes and the functionality that we will implement along with dividing the tasks.
 
-2 People will work on the base classes (Mohamed and Mees)
-2 People will work on javaFX (Anastasiia and Maria)
-2 People will work on spring boot (İlke and Nicholas)
-Someone will copy paste the IP checkstyle for extra lines.
+* 2 People will work on the base classes (Mohamed and Mees)
+* 2 People will work on javaFX (Anastasiia and Maria)
+* 2 People will work on spring boot (İlke and Nicholas)
+* Someone will copy paste the IP checkstyle for extra lines.
 
 **Ask the TA next friday about:**
 * Javadoc
