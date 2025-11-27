@@ -14,7 +14,7 @@ import java.util.ResourceBundle;
 
 public class WelcomeCtrl implements Initializable {
     @FXML
-    private VBox recipeListVBox;
+    VBox recipeListVBox;
     @FXML
     public void initialize(URL location, ResourceBundle resources) {
         // Hardcoded recipes. TODO: change later!!!!!!
