@@ -19,14 +19,11 @@ import static com.google.inject.Guice.createInjector;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
-
 import com.google.inject.Injector;
-
-import client.scenes.AddQuoteCtrl;
-import client.scenes.MainCtrl;
-import client.scenes.QuoteOverviewCtrl;
 import client.utils.ServerUtils;
 import javafx.application.Application;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 public class Main extends Application {
@@ -48,10 +45,11 @@ public class Main extends Application {
 			return;
 		}
 
-		var overview = FXML.load(QuoteOverviewCtrl.class, "client", "scenes", "QuoteOverview.fxml");
-		var add = FXML.load(AddQuoteCtrl.class, "client", "scenes", "AddQuote.fxml");
-
-		var mainCtrl = INJECTOR.getInstance(MainCtrl.class);
-		mainCtrl.initialize(primaryStage, overview, add);
-	}
+        //Anastasiia
+        var welcomePair = FXML.load(client.scenes.WelcomeCtrl.class, "client", "scenes", "Welcome.fxml");
+        Parent welcome = welcomePair.getValue();
+        primaryStage.setTitle("Welcome");
+        primaryStage.setScene(new Scene(welcome));
+        primaryStage.show();
+    }
 }
