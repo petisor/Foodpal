@@ -15,7 +15,6 @@ public class Ingredient {
     }
 
     public String getName() {
-
         return this.name;
     }
 
