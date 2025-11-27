@@ -3,3 +3,6 @@ Hi everyone! Here we will have our log book. If you have done something on our p
 
 26/11 Anastasiia
     - added WelcomeCtrl class for our "home page". For now the recipies are hardcoded.
+
+27/11 Mohamed
+    - Implemented the classes Unit, Ingredient, NutritionalValue, ShoppingItem and ShoppingList.
