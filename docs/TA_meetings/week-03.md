@@ -1,12 +1,12 @@
 
 
-| Date :        | 28.11.2025                                                       |
-| ------------- | ---------------------------------------------------------------- |
-| Time :        | 14.45                                                            |
-| Location :    | DW PC Hall 2                                                     |
-| Chair         | İlke Özyıldız                                                    |
-| Minute  Taker | Mohamed Srour                                                    |
-| Attendees :   | Nicholas Onica, Maria Peterca, Anastasiia Yakovleva, Eylul Dogan |
+| Date :        | 28.11.2025                                                                    |
+| ------------- | ----------------------------------------------------------------------------- |
+| Time :        | 14.45                                                                         |
+| Location :    | DW PC Hall 2                                                                  |
+| Chair         | İlke Özyıldız                                                                 |
+| Minute  Taker | Mohamed Srour                                                                 |
+| Attendees :   | Nicholas Onica, Maria Peterca, Anastasiia Yakovleva, Mees Leguit, Eylül Doğan |
 # Agenda  Items :
 
 - Opening by chair (1 min)  
