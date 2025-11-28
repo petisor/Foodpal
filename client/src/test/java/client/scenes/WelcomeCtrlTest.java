@@ -2,6 +2,8 @@ package client.scenes;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.testfx.api.FxRobot;
@@ -56,5 +58,15 @@ public class WelcomeCtrlTest {
         robot.clickOn(firstRecipeBox);
 
         assertNotNull(firstRecipeBox, "Recipe box should exist and be clickable");
+    }
+
+    // to run tests in headless mode, otherwise i get pipeline build error
+    @BeforeAll
+    public static void setupHeadless() {
+        System.setProperty("testfx.robot", "glass");
+        System.setProperty("testfx.headless", "true");
+        System.setProperty("prism.order", "sw");
+        System.setProperty("prism.text", "t2k");
+        System.setProperty("java.awt.headless", "true");
     }
 }
