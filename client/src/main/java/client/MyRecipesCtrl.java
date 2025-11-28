@@ -2,9 +2,8 @@ package client;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
-import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
-import javafx.scene.layout.HBox;
+
 
 
 import java.util.ArrayList;
