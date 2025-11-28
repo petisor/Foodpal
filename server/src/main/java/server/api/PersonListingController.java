@@ -15,7 +15,6 @@
  */
 package server.api;
 
-import java.util.LinkedList;
 import java.util.List;
 
 import org.springframework.web.bind.annotation.GetMapping;
