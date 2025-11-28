@@ -1,6 +1,6 @@
 package client;
 
-import commons.Recipe;
+import commons.RecipeMock;
 import jakarta.ws.rs.client.ClientBuilder;
 import jakarta.ws.rs.client.Entity;
 import jakarta.ws.rs.core.MediaType;
@@ -16,7 +16,7 @@ public class AddRecipeCtrl {
      * adds a recipe, creates a dialog where user fills in data,then calls a post function
      */
     private void addRecipeDetails() {
-        Dialog<Recipe> dialog = new Dialog<>();
+        Dialog<RecipeMock> dialog = new Dialog<>();
         dialog.setTitle("Create New Recipe");
 
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
@@ -38,7 +38,7 @@ public class AddRecipeCtrl {
 
         dialog.setResultConverter(button -> {
             if (button == ButtonType.OK) {
-                return new Recipe(
+                return new RecipeMock(
                         titleField.getText(),
                         descField.getText(),
                         publicField.isSelected(),
@@ -48,21 +48,21 @@ public class AddRecipeCtrl {
             return null;
         });
 
-        dialog.showAndWait().ifPresent(recipe -> sendPost(recipe));
+        dialog.showAndWait().ifPresent(recipeMock -> sendPost(recipeMock));
     }
     /**
      * sends a post with the recipe to the target url, where it will get stored in the database
-     * @param recipe the recipe that will be sent to the endpoint
+     * @param recipeMock the recipe that will be sent to the endpoint
      */
-    public void sendPost(Recipe recipe) {
-            System.out.println(recipe);
+    public void sendPost(RecipeMock recipeMock) {
+            System.out.println(recipeMock);
             var client = ClientBuilder.newClient();
             var response = client.target("http://localhost:8080/api/recipe/")
                     .request(MediaType.APPLICATION_JSON)
-                    .post(Entity.entity(recipe, MediaType.APPLICATION_JSON));
+                    .post(Entity.entity(recipeMock, MediaType.APPLICATION_JSON));
             Platform.runLater(() -> {
                         if (response.getStatus() == 200) {
-                            Recipe saved = response.readEntity(Recipe.class);
+                            RecipeMock saved = response.readEntity(RecipeMock.class);
                             showAlert("Succes", "Recipe saved: " + saved.title);
                         } else {
                             showAlert("Fail", "Recipe failed: " + response.getStatus());

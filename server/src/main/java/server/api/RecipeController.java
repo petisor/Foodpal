@@ -1,6 +1,6 @@
 package server.api;
 
-import commons.Recipe;
+import commons.RecipeMock;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import server.database.RecipeRepository;
@@ -23,14 +23,14 @@ public class RecipeController {
 
     /**
      * endpoint for adding a recipe to database
-     * @param recipe the recipe
+     * @param recipeMock the recipe
      * @return the server response
      */
     @PostMapping("/")
-    public ResponseEntity<Recipe> addRecipe(@RequestBody Recipe recipe) {
-        if(recipe.title==null || recipe.description==null || recipe.createdBy==null)
+    public ResponseEntity<RecipeMock> addRecipe(@RequestBody RecipeMock recipeMock) {
+        if(recipeMock.title==null || recipeMock.description==null || recipeMock.createdBy==null)
             return ResponseEntity.badRequest().build();
-        return ResponseEntity.ok(db.save(recipe));
+        return ResponseEntity.ok(db.save(recipeMock));
     }
 
     /**
@@ -38,7 +38,7 @@ public class RecipeController {
      * @return a list of recipe objects
      */
     @GetMapping("/view_all")
-    public List<Recipe> getAllRecipes() {
+    public List<RecipeMock> getAllRecipes() {
         return db.findAll();
     }
 
@@ -47,11 +47,11 @@ public class RecipeController {
      * @return response entity
      */
     @GetMapping("/view_public")
-    public ResponseEntity<List<Recipe>> getPublicRecipes() {
-        List<Recipe> recipes = db.getAllPublicRecipes();
-        if(recipes.isEmpty())
+    public ResponseEntity<List<RecipeMock>> getPublicRecipes() {
+        List<RecipeMock> recipeMocks = db.getAllPublicRecipes();
+        if(recipeMocks.isEmpty())
             return ResponseEntity.badRequest().build();
-        return ResponseEntity.ok(recipes);
+        return ResponseEntity.ok(recipeMocks);
     }
 
     /**
@@ -59,10 +59,10 @@ public class RecipeController {
      * @return response entity
      */
     @GetMapping("/view_private")
-    public ResponseEntity<List<Recipe>> getPrivateRecipes() {
-        List<Recipe> recipes = db.getAllPrivateRecipes();
-        if(recipes.isEmpty())
+    public ResponseEntity<List<RecipeMock>> getPrivateRecipes() {
+        List<RecipeMock> recipeMocks = db.getAllPrivateRecipes();
+        if(recipeMocks.isEmpty())
             return ResponseEntity.badRequest().build();
-        return ResponseEntity.ok(recipes);
+        return ResponseEntity.ok(recipeMocks);
     }
 }

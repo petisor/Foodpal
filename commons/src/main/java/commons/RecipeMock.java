@@ -6,7 +6,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
 @Entity
-public class Recipe {
+public class RecipeMock {
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
@@ -17,7 +17,7 @@ public class Recipe {
     public String createdBy;
 
 
-    public Recipe() {
+    public RecipeMock() {
         // JAX-RS / Jackson needs this
     }
 
@@ -28,7 +28,7 @@ public class Recipe {
      * @param isPublic if the recipe is public
      * @param createdBy owner
      */
-    public Recipe( String title, String description, boolean isPublic, String createdBy) {
+    public RecipeMock(String title, String description, boolean isPublic, String createdBy) {
         this.title = title;
         this.description = description;
         this.isPublic = isPublic;

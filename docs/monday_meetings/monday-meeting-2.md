@@ -21,17 +21,17 @@ We outlined the structure of our food pall application, outlining our base class
 
 Local functionality is handled using the config file.
 
-**Personal recipes**
+**Personal recipeMocks**
 
 * Favourites
 * recipe_id (cross reference with the id on the server side, implemented using hashcode)
 
-**Server side recipes**
+**Server side recipeMocks**
 
 * add
 * delete
 * edit
-* recipe_id (if there is a match, the user can add/delete/edit the recipes)
+* recipe_id (if there is a match, the user can add/delete/edit the recipeMocks)
 
 
 **Classes and their fields:** 
@@ -43,14 +43,14 @@ Local functionality is handled using the config file.
 * Calories
 
 **Recipe:**
-* List of the class recipe ingredient.
+* List of the class recipeMock ingredient.
 * Preperation (as a class)
 * Favourite
 * Listing all of the ingredients.
 * Nutritional value 
 * Quantity list of all the individual ingredients.
 * Name
-* Scaling recipes (servings)
+* Scaling recipeMocks (servings)
 
 **Recipe ingredient:**
 
