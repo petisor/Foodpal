@@ -15,7 +15,6 @@
  */
 package server.api;
 
-import java.util.LinkedList;
 import java.util.List;
 
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,28 +24,30 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import commons.Person;
+import server.database.PersonRepository;
 
 @RestController
 @RequestMapping("/api/people")
 public class PersonListingController {
+    private final PersonRepository personRepo;
 
-	private List<Person> people = new LinkedList<>();
 
-	public PersonListingController() {
-		people.add(new Person("Mickey", "Mouse"));
-		people.add(new Person("Donald", "Duck"));
+	public PersonListingController(PersonRepository personRepo) {
+		this.personRepo = personRepo;
 	}
 
 	@GetMapping("/")
-	public List<Person> list() {
-		return people;
+	public List<Person> list()
+    {
+		return personRepo.findAll();
 	}
 
 	@PostMapping("/")
-	public List<Person> add(@RequestBody Person p) {
-		if (!people.contains(p)) {
-			people.add(p);
-		}
-		return people;
+	public List<Person> add(@RequestBody Person p)
+    {
+		if (!personRepo.findAll().contains(p)) {
+			personRepo.save(p);
+        }
+		return personRepo.findAll();
 	}
 }
