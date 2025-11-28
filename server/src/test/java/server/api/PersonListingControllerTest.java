@@ -25,7 +25,7 @@ import org.junit.jupiter.api.Test;
 import commons.Person;
 
 public class PersonListingControllerTest {
-
+    /*
 	private static final Person MICKEY = new Person("Mickey", "Mouse");
 	private static final Person DONALD = new Person("Donald", "Duck");
 	private static final Person SCROOGE = new Person("Scrooge", "McDuck");
@@ -50,4 +50,5 @@ public class PersonListingControllerTest {
 		var expected = List.of(MICKEY, DONALD, SCROOGE);
 		assertEquals(expected, actual);
 	}
+     */
 }

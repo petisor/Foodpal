@@ -1,14 +1,26 @@
 package commons;
 
+import jakarta.persistence.Embeddable;
+
+import java.util.Objects;
+
 /**
  * This class represents the nutritional value of an ingredient per 100 grams
  * provides all the fat/protein/carbohydrate values and the calories per 100 grams
  */
+// Embed basically means do not create a separate table in SQL for this class
+@Embeddable
 public class NutritionalValue {
 
     private double fat;
     private double protein;
     private double carbohydrates;
+
+    /**
+     * this needs to exist for the embed to work
+     */
+    public NutritionalValue() {
+    }
 
     /** Constructs an object with the fat/protein/carbohydrate amounts inputted */
     public NutritionalValue(double fat, double protein, double carbohydrates) {
@@ -16,6 +28,8 @@ public class NutritionalValue {
         this.protein = protein;
         this.carbohydrates = carbohydrates;
     }
+
+
 
     public double getFat() {
         return fat;
@@ -40,6 +54,20 @@ public class NutritionalValue {
     /** Gives the amount of calories per 100 grams */
     public double getKcal() {
         return fat * 9 + protein * 4 + carbohydrates * 4;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        NutritionalValue that = (NutritionalValue) o;
+        return Double.compare(fat, that.fat) == 0 &&
+                Double.compare(protein, that.protein) == 0 &&
+                Double.compare(carbohydrates, that.carbohydrates) == 0;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(fat, protein, carbohydrates);
     }
 
     @Override
