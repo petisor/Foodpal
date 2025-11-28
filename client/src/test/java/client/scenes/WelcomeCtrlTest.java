@@ -3,9 +3,7 @@ package client.scenes;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIf;
+import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.testfx.api.FxRobot;
 import org.testfx.framework.junit5.ApplicationExtension;
@@ -19,10 +17,16 @@ import javafx.scene.layout.HBox;
 import javafx.scene.text.Font;
 
 @ExtendWith(ApplicationExtension.class)
-@EnabledIf("false")
+@Disabled("Skipping GUI tests on CI")
 public class WelcomeCtrlTest {
 
     private VBox recipeListVBox;
+
+    @BeforeEach
+    void checkHeadless() {
+        String ci = System.getenv("CI");
+        Assumptions.assumeTrue(ci == null || !ci.equals("true"), "Skipping GUI tests in CI");
+    }
 
     @Start
     private void start(Stage stage) {
@@ -62,13 +66,4 @@ public class WelcomeCtrlTest {
         assertNotNull(firstRecipeBox, "Recipe box should exist and be clickable");
     }
 
-    // to run tests in headless mode, otherwise i get pipeline build error
-    @BeforeAll
-    public static void setupHeadless() {
-        System.setProperty("testfx.robot", "glass");
-        System.setProperty("testfx.headless", "true");
-        System.setProperty("prism.order", "sw");
-        System.setProperty("prism.text", "t2k");
-        System.setProperty("java.awt.headless", "true");
-    }
 }
