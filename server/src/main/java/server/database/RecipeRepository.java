@@ -14,5 +14,4 @@ public interface RecipeRepository extends JpaRepository<Recipe, Long> {
     List<Recipe> getAllPublicRecipes();
     @Query("SELECT r FROM Recipe r WHERE r.isPublic=false")
     List<Recipe> getAllPrivateRecipes();
-
 }

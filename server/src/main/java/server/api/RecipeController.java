@@ -2,7 +2,6 @@ package server.api;
 
 import commons.Recipe;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import server.database.RecipeRepository;
 
@@ -29,7 +28,7 @@ public class RecipeController {
      */
     @PostMapping("/")
     public ResponseEntity<Recipe> addRecipe(@RequestBody Recipe recipe) {
-        if(recipe.title==null)
+        if(recipe.title==null || recipe.description==null || recipe.createdBy==null)
             return ResponseEntity.badRequest().build();
         return ResponseEntity.ok(db.save(recipe));
     }
