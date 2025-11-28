@@ -1,0 +1,85 @@
+package commons;
+
+import jakarta.persistence.*;
+
+import java.util.Objects;
+
+
+/**
+ * An ingredient with a name and nutritional value/100g
+ */
+// this time entity means do create a table named Ingredient in the database
+@Entity
+public class Ingredient {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private long id;
+
+    private String name;
+
+    // with the embed, this creates columns with nutritionalValue's attributes
+    @Embedded
+    private NutritionalValue nutritionalValue;
+
+    /** Creates a new ingredient with a name and nutritional */
+    public Ingredient(String name, NutritionalValue nutritionalValue) {
+        this.name = name;
+        this.nutritionalValue = nutritionalValue;
+    }
+
+    public Ingredient() {
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return this.name;
+    }
+
+    public NutritionalValue getNutritionalValue() {
+        return this.nutritionalValue;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setNutritionalValue(NutritionalValue nutritionalValue) {
+        this.nutritionalValue = nutritionalValue;
+    }
+
+    /** Returns kcal per 100g derived from the nutritional value. */
+    public double getKcal() {
+        if (nutritionalValue == null) {
+            return 0;
+        }
+        return nutritionalValue.getKcal();
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Ingredient that = (Ingredient) o;
+        return id == that.id && Objects.equals(name, that.name) &&
+                nutritionalValue.equals(that.nutritionalValue);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, name, nutritionalValue);
+    }
+
+    @Override
+    public String toString() {
+        return "Ingredient{" + "name: " + name + ", nutritionalValue: " + nutritionalValue + '}';
+    }
+
+}
+

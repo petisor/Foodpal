@@ -5,6 +5,8 @@ We outlined the structure of our food pall application, outlining our base class
 
 * 2 People will work on the base classes (Mohamed and Mees)
 * 2 People will work on javaFX (Anastasiia and Maria)
+    -Anastasiia: Welcome scene
+    -Maria: Single recipe scene
 * 2 People will work on spring boot (İlke and Nicholas)
 * Someone will copy paste the IP checkstyle for extra lines.
 
