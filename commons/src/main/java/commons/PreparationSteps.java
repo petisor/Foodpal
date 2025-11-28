@@ -43,4 +43,11 @@ public class PreparationSteps {
     public int hashCode() {
         return Objects.hashCode(steps);
     }
+
+    @Override
+    public String toString() {
+        return "PreparationSteps{" +
+                "steps=" + steps +
+                '}';
+    }
 }
