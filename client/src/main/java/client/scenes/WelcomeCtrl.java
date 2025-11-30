@@ -1,12 +1,16 @@
-//Anastasiia
 package client.scenes;
 
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Cursor;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
+import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,10 +37,7 @@ public class WelcomeCtrl implements Initializable {
         for (RecipeData recipe : recipes) {
             VBox recipeBox = new VBox();
             recipeBox.setSpacing(5);
-            //recipeBox.setStyle("-fx-padding: 10; -fx-border-color: #cccccc; -fx-border-width: 1; -fx-background-color: #f9f9f9;");
-
             Label nameLabel = new Label(recipe.name);
-            //nameLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 14px;");
 
             HBox infoBox = new HBox();
             infoBox.setSpacing(10);
@@ -69,10 +70,24 @@ public class WelcomeCtrl implements Initializable {
     }
 
     @FXML
-    private void clickMyRecipes() {
+    void clickMyRecipes() {
         System.out.println("My recipes button clicked!");
-        // TODO: open the my recipes window(Maria)
+
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/client/myRecipes.fxml"));
+            Parent root = loader.load();
+
+            Stage stage = new Stage();
+            stage.setTitle("My Recipes");
+            stage.setScene(new Scene(root));
+            stage.show();
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
+
+
 
     @FXML
     private void clickShoppingList() {
