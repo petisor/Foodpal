@@ -71,6 +71,7 @@ Attendance notes: Everyone was in attendance
 	* Maria: Remove hardcoded parts and ensure recipes show up when clicking on buttons and the edit button
 	* İlke: Implement auto-refresh functionality
 	* Anastasiia: Will share tasks with Maria, 
+		changed 2/12 : Anastasiia will work on the resting windows (Scene Builder and JavaFX)
 	* Mees: Cloning and possibly downloading the printable version
 * Deadlines are ok with everyone.
 * What went well: 
