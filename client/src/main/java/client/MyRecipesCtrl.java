@@ -135,7 +135,7 @@ public class MyRecipesCtrl{
         MenuItem download = new MenuItem("Download");
 
         clone.setOnAction(e -> System.out.println("Clone button clicked"));
-        download.setOnAction(e -> System.out.println(pancakeRecipe.toString()));
+        download.setOnAction(e -> pancakeRecipe.saveToDownloads());
 
         recipeOptionsMenu = new ContextMenu(clone, download);
     }

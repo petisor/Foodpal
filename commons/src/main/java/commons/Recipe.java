@@ -1,5 +1,8 @@
 package commons;
 
+import java.io.BufferedWriter;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
 
@@ -88,5 +91,19 @@ public class Recipe {
         }
 
         return sb.toString();
+    }
+    //method to createandsave a file to downloads folder on your pc
+    public void saveToDownloads() {
+        // Get the user's Desktop path using getProperty
+        String userHome = System.getProperty("user.home");
+        String safeName = name.replaceAll("[^a-zA-Z0-9\\-_ ]", "_");
+        String filePath = userHome + "/Downloads/" + safeName + ".txt";
+
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
+            writer.write(this.toString());
+            System.out.println("Recipe saved to Downloads: " + filePath);
+        } catch (IOException e) {
+            System.err.println("Error writing recipe to file: " + e.getMessage());
+        }
     }
 }
