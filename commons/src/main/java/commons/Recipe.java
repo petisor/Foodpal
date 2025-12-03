@@ -72,12 +72,21 @@ public class Recipe {
 
     @Override
     public String toString() {
-        return "Recipe{" +
-                "favorite=" + favorite +
-                ", id=" + id +
-                ", name='" + name + '\'' +
-                ", preparationSteps=" + preparationSteps +
-                ", ingredients=" + ingredients +
-                '}';
+        StringBuilder sb = new StringBuilder();
+        sb.append("Recipe: ").append(name).append("\n");
+        sb.append("Favorite: ").append(favorite ? "Yes" : "No").append("\n\n");
+
+        sb.append("Ingredients:\n");
+        for (RecipeIngredient ingredient : ingredients) {
+            sb.append(" - ").append(ingredient.toString()).append("\n");
+        }
+
+        sb.append("\nPreparation Steps:\n");
+        List<String> steps = preparationSteps.getSteps();
+        for (int i = 0; i < steps.size(); i++) {
+            sb.append((i + 1)).append(". ").append(steps.get(i)).append("\n");
+        }
+
+        return sb.toString();
     }
 }

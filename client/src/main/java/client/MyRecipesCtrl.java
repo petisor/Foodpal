@@ -1,13 +1,12 @@
 package client;
 
+import commons.*;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+
 
 public class MyRecipesCtrl{
     @FXML
@@ -23,7 +22,49 @@ public class MyRecipesCtrl{
 
     private ContextMenu recipeOptionsMenu;
 
-    private final Map<String, Recipe> recipes=new HashMap<>();
+    private final Map<String, RecipeTemp> recipes=new HashMap<>();
+
+    //-------------------------------------------------------------------------------
+    //hardcodes a recipe in for testing download functionality
+    // can be deleted when we have adding recipes
+    NutritionalValue flourNV = new NutritionalValue(1.0, 10.0, 76.0);
+    NutritionalValue eggNV   = new NutritionalValue(11.0, 13.0, 1.0);
+    NutritionalValue milkNV  = new NutritionalValue(1.0, 3.0, 5.0);
+
+    // Create Ingredients
+    Ingredient flour = new Ingredient("Flour", flourNV);
+    Ingredient eggs  = new Ingredient("Eggs", eggNV);
+    Ingredient milk  = new Ingredient("Milk", milkNV);
+
+    // Create RecipeIngredients
+    RecipeIngredient flourIngredient = new RecipeIngredient(200, flour, Unit.Gram);
+    RecipeIngredient eggsIngredient  = new RecipeIngredient(2, eggs, Unit.Piece);
+    RecipeIngredient milkIngredient  = new RecipeIngredient(250, milk, Unit.Milliliter);
+
+    List<RecipeIngredient> ingredients = Arrays.asList(
+            flourIngredient,
+            eggsIngredient,
+            milkIngredient
+    );
+
+    // Create PreparationSteps
+    PreparationSteps steps = new PreparationSteps(
+            Arrays.asList(
+                    "Mix flour and eggs together.",
+                    "Slowly add milk while stirring.",
+                    "Heat a pan and pour in the batter.",
+                    "Cook until golden brown on both sides."
+            )
+    );
+
+    // Create Recipe
+    Recipe pancakeRecipe = new Recipe(
+            1,
+            ingredients,
+            "Pancakes",
+            steps
+    );
+    //-----------------------------------------------------------------------------------
 
     @FXML
     private void initialize(){
@@ -69,7 +110,7 @@ public class MyRecipesCtrl{
     }
 
     private void addRecipeTemporary(String name, List<String> ingredients, List <String> preparation){
-        Recipe recipe=new Recipe(name, new ArrayList<>(ingredients), new ArrayList<>(preparation));
+        RecipeTemp recipe=new RecipeTemp(name, new ArrayList<>(ingredients), new ArrayList<>(preparation));
         recipes.put(name, recipe);
     }
     private void showRecipe(String name){
@@ -79,7 +120,7 @@ public class MyRecipesCtrl{
             preparationList.getItems().clear();
             return;
         }
-        Recipe r=recipes.get(name);
+        RecipeTemp r=recipes.get(name);
         if(r==null){
             return;
         }
@@ -94,7 +135,7 @@ public class MyRecipesCtrl{
         MenuItem download = new MenuItem("Download");
 
         clone.setOnAction(e -> System.out.println("Clone button clicked"));
-        download.setOnAction(e -> System.out.println("Download clicked"));
+        download.setOnAction(e -> System.out.println(pancakeRecipe.toString()));
 
         recipeOptionsMenu = new ContextMenu(clone, download);
     }
@@ -105,7 +146,7 @@ public class MyRecipesCtrl{
         recipeOptionsMenu.show(optionsButton, javafx.geometry.Side.BOTTOM, 0, 0);
     }
 
-    private static class Recipe {
+    private static class RecipeTemp {
         String name;
         List<String> ingredients;
         List<String> preparation;
@@ -116,7 +157,7 @@ public class MyRecipesCtrl{
          * @param ingredients
          * @param preparation
          */
-        public Recipe(String name, List<String> ingredients, List<String> preparation) {
+        public RecipeTemp(String name, List<String> ingredients, List<String> preparation) {
             this.name = name;
             this.ingredients = ingredients;
             this.preparation = preparation;
