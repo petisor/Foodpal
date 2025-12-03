@@ -1,9 +1,7 @@
 package client;
 
 import javafx.fxml.FXML;
-import javafx.scene.control.Label;
-import javafx.scene.control.ListView;
-
+import javafx.scene.control.*;
 
 
 import java.util.ArrayList;
@@ -20,6 +18,10 @@ public class MyRecipesCtrl{
     private ListView<String> ingredientList;
     @FXML
     private ListView<String> preparationList;
+    @FXML
+    private Button optionsButton;
+
+    private ContextMenu recipeOptionsMenu;
 
     private final Map<String, Recipe> recipes=new HashMap<>();
 
@@ -44,6 +46,7 @@ public class MyRecipesCtrl{
         if(!recipeList.getItems().isEmpty()){
             recipeList.getSelectionModel().selectFirst();
         }
+        setupRecipeOptionsMenu();
     }
 
    @FXML
@@ -84,6 +87,22 @@ public class MyRecipesCtrl{
         recipeName.setText(r.name);
         ingredientList.getItems().setAll(r.ingredients);
         preparationList.getItems().setAll(r.preparation);
+    }
+    // method for setting up the options per recipe menu(opens when 3 dots in the top right is clicked)
+    private void setupRecipeOptionsMenu() {
+        MenuItem clone = new MenuItem("Clone");
+        MenuItem download = new MenuItem("Download");
+
+        clone.setOnAction(e -> System.out.println("Clone button clicked"));
+        download.setOnAction(e -> System.out.println("Download clicked"));
+
+        recipeOptionsMenu = new ContextMenu(clone, download);
+    }
+    //opens the recipe options
+    @FXML
+    private void openRecipeOptions() {
+        //this sets the menu to align with the options button
+        recipeOptionsMenu.show(optionsButton, javafx.geometry.Side.BOTTOM, 0, 0);
     }
 
     private static class Recipe {
