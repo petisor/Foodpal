@@ -1,10 +1,15 @@
-package client;
+package client.scenes;
 
 import commons.*;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.stage.Stage;
 
 
+import java.io.IOException;
 import java.util.*;
 
 
@@ -107,6 +112,37 @@ public class MyRecipesCtrl{
     @FXML
     private void clickShoppingList(){
         System.out.println("Shopping list button clicked");
+    }
+
+    @FXML
+    private void clickAddIngredient() {
+        System.out.println("Add Ingredient button clicked!");
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/client/scenes/AddIngredient.fxml"));
+            Parent root = loader.load();
+
+            AddIngredient addIngredientCtrl = loader.getController();
+            addIngredientCtrl.setMyRecipesCtrl(this);
+
+            Stage stage = new Stage();
+            stage.setTitle("Add ingredient");
+            stage.setScene(new Scene(root));
+            stage.show();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    @FXML
+    private void clickAddPreparation(){
+        System.out.println("Add preparation step button clicked");
+    }
+
+
+    public void addIngredientToRecipe(String ingredient) {
+        if (ingredient != null && !ingredient.isEmpty()) {
+            ingredientList.getItems().add(ingredient);
+        }
     }
 
     private void addRecipeTemporary(String name, List<String> ingredients, List <String> preparation){
