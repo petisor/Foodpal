@@ -1,8 +1,13 @@
 Hi everyone! Here we will have our log book. If you have done something on our project, please write it down with time stamps here. 
 
-
 26/11 Anastasiia
     - added WelcomeCtrl class for our "home page". For now the recipies are hardcoded.
 
 27/11 Mohamed
     - Implemented the classes Unit, Ingredient, NutritionalValue, ShoppingItem and ShoppingList.
+
+3/12 Mees
+    - Implemented the downloading of recipes
+
+4/12 
+    - I have added DBRecipesCtrl. It looks the same as MyRecipesCtrl , exept you are only allowed to preview the recipe (so you won't be able to change the recipe untill you add it to the MyRecipes).I also have added AddIngredientCtrl. It allows to search for a particular ingredient to add to MyRecipes. For now the ingredients are hardcoded

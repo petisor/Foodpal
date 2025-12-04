@@ -45,11 +45,11 @@ public class Main extends Application {
 			return;
 		}
 
-        //Anastasiia
         var welcomePair = FXML.load(client.scenes.WelcomeCtrl.class, "client", "scenes", "Welcome.fxml");
         Parent welcome = welcomePair.getValue();
         primaryStage.setTitle("Welcome");
         primaryStage.setScene(new Scene(welcome));
+//        primaryStage.setMaximized(true); // now you can open the window on full screen :))))
         primaryStage.show();
     }
 }

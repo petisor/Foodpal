@@ -53,10 +53,8 @@ public class RecipeIngredient {
 
     @Override
     public String toString() {
-        return "Recipe_Ingredient{" +
-                "amount=" + amount +
-                ", ingredient=" + ingredient +
-                ", unit=" + unit +
-                '}';
+        String ingredientName = ingredient.getName();
+        double kcal = ingredient.getKcal(); // kcal per 100g
+        return amount + " " + unit + " " + ingredientName + " (" + kcal + " kcal/100g)";
     }
 }
