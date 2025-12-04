@@ -53,7 +53,8 @@ public class MyRecipesCtrl{
 
     @FXML
     private void clickAddRecipe(){
-        System.out.println("Add Recipe button clicked");
+        AddRecipeCtrl addRecipeCtrl = new AddRecipeCtrl();
+        addRecipeCtrl.addRecipeDetails();
     }
     @FXML
     private void clickDeleteRecipe(){

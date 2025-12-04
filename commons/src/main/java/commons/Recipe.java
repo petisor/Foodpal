@@ -1,83 +1,50 @@
 package commons;
 
+import jakarta.persistence.*;
+import jakarta.persistence.criteria.CriteriaBuilder;
+
 import java.util.List;
-import java.util.Objects;
-
+@Entity
 public class Recipe {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private int id;
-    private String name;
-    private PreparationSteps preparationSteps;
-    private List<RecipeIngredient> ingredients;
+    private String title;
     private boolean favorite;
+    private boolean isPublic;
+    private String createdBy;
+    private String description;
 
-    public Recipe(int id, List<RecipeIngredient> ingredients, String name, PreparationSteps preparationSteps) {
-        this.id = id;
-        this.ingredients = ingredients;
-        this.name = name;
-        this.preparationSteps = preparationSteps;
+
+    public Recipe() {
+        // JAX-RS / Jackson needs this
+    }
+
+    public Recipe( String title, String description, boolean isPublic, String createdBy) {
+        this.title = title;
         this.favorite = false;
+        this.isPublic = isPublic;
+        this.createdBy = createdBy;
+        this.description = description;
     }
 
-    public int getId() {
-        return id;
-    }
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
 
-    public List<RecipeIngredient> getIngredients() {
-        return ingredients;
-    }
+    public String getTitle() { return title; }
+    public void setTitle(String title) { this.title = title; }
 
-    public void setIngredients(List<RecipeIngredient> ingredients) {
-        this.ingredients = ingredients;
-    }
+    public boolean isFavorite() { return favorite; }
+    public void setFavorite(boolean favorite) { this.favorite = favorite; }
 
-    public String getName() {
-        return name;
-    }
+    public boolean isPublic() { return isPublic; }
+    public void setPublic(boolean aPublic) { this.isPublic = aPublic; }
 
-    public void setName(String name) {
-        this.name = name;
-    }
+    public String getCreatedBy() { return createdBy; }
+    public void setCreatedBy(String createdBy) { this.createdBy = createdBy; }
 
-    public PreparationSteps getPreparationSteps() {
-        return preparationSteps;
-    }
 
-    public void setPreparationSteps(PreparationSteps preparationSteps) {
-        this.preparationSteps = preparationSteps;
-    }
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
 
-    public boolean isFavorite() {
-        return favorite;
-    }
-
-    public void setFavorite(boolean favorite) {
-        this.favorite = favorite;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        Recipe recipe = (Recipe) o;
-        return id == recipe.id && favorite == recipe.favorite
-                && Objects.equals(name, recipe.name)
-                && Objects.equals(preparationSteps, recipe.preparationSteps)
-                && Objects.equals(ingredients, recipe.ingredients);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, name, preparationSteps, ingredients, favorite);
-    }
-
-    @Override
-    public String toString() {
-        return "Recipe{" +
-                "favorite=" + favorite +
-                ", id=" + id +
-                ", name='" + name + '\'' +
-                ", preparationSteps=" + preparationSteps +
-                ", ingredients=" + ingredients +
-                '}';
-    }
 }
