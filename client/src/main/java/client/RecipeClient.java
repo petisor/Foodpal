@@ -1,7 +1,6 @@
 package client;
 
 import commons.Recipe;
-import commons.RecipeMock;
 import jakarta.ws.rs.client.ClientBuilder;
 import jakarta.ws.rs.client.Entity;
 import jakarta.ws.rs.core.MediaType;

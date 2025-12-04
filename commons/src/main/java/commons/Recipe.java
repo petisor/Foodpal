@@ -1,9 +1,7 @@
 package commons;
 
 import jakarta.persistence.*;
-import jakarta.persistence.criteria.CriteriaBuilder;
 
-import java.util.List;
 @Entity
 public class Recipe {
     @Id
