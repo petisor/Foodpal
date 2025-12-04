@@ -24,6 +24,7 @@
             <Label alignment="CENTER" minHeight="-Infinity" prefHeight="27.0" prefWidth="92.0" style="-fx-font-size: 18; -fx-font-weight: bold;" text="FoodPal" />
             <Pane prefHeight="30.0" prefWidth="150.0" HBox.hgrow="ALWAYS" />
             <Button graphicTextGap="2.0" mnemonicParsing="false" onAction="#clickRefresh" prefHeight="34.0" prefWidth="44.0" style="-fx-font-size: 16; -fx-padding: 1 1 1 1; -fx-font-weight: bold; -fx-background-color: lightblue;" text="⟳" />
+            <Button fx:id="optionsButton" mnemonicParsing="false" onAction="#openRecipeOptions" prefHeight="34.0" prefWidth="44.0" style="-fx-background-color: lightgray; -fx-font-size: 20; -fx-padding: 0;" text="⋮" />
          </children>
       </HBox>
    </top>

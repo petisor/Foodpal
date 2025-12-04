@@ -1,5 +1,8 @@
 package commons;
 
+import java.io.BufferedWriter;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
 
@@ -72,12 +75,35 @@ public class Recipe {
 
     @Override
     public String toString() {
-        return "Recipe{" +
-                "favorite=" + favorite +
-                ", id=" + id +
-                ", name='" + name + '\'' +
-                ", preparationSteps=" + preparationSteps +
-                ", ingredients=" + ingredients +
-                '}';
+        StringBuilder sb = new StringBuilder();
+        sb.append("Recipe: ").append(name).append("\n");
+        sb.append("Favorite: ").append(favorite ? "Yes" : "No").append("\n\n");
+
+        sb.append("Ingredients:\n");
+        for (RecipeIngredient ingredient : ingredients) {
+            sb.append(" - ").append(ingredient.toString()).append("\n");
+        }
+
+        sb.append("\nPreparation Steps:\n");
+        List<String> steps = preparationSteps.getSteps();
+        for (int i = 0; i < steps.size(); i++) {
+            sb.append((i + 1)).append(". ").append(steps.get(i)).append("\n");
+        }
+
+        return sb.toString();
+    }
+    //method to createandsave a file to downloads folder on your pc
+    public void saveToDownloads() {
+        // Get the user's Desktop path using getProperty
+        String userHome = System.getProperty("user.home");
+        String safeName = name.replaceAll("[^a-zA-Z0-9\\-_ ]", "_");
+        String filePath = userHome + "/Downloads/" + safeName + ".txt";
+
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
+            writer.write(this.toString());
+            System.out.println("Recipe saved to Downloads: " + filePath);
+        } catch (IOException e) {
+            System.err.println("Error writing recipe to file: " + e.getMessage());
+        }
     }
 }
