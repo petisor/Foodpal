@@ -27,7 +27,8 @@ public class MyRecipesCtrl{
 
     private ContextMenu recipeOptionsMenu;
 
-    private final Map<String, RecipeTemp> recipes=new HashMap<>();
+    private final Map<String, RecipeTemp> recipes=new HashMap<>();//temporary class
+    private final Map<String,Recipe> recipeMap=new HashMap<>();//this uses the actual recipe class that is good
 
     //-------------------------------------------------------------------------------
     //hardcodes a recipe in for testing download functionality
@@ -70,15 +71,6 @@ public class MyRecipesCtrl{
 
     @FXML
     private void initialize(){
-        addRecipeTemporary("Tomato Sauce",
-                List.of("olive oil", "tomato", "salt"),
-                List.of("Heat", "add tomato", "cook 20 mins"));
-        addRecipeTemporary("Pizza Dough",
-                List.of("flour", "salt", "water"),
-                List.of("mix ingredients", "add water"));
-        addRecipeTemporary("Baklava",
-                List.of("ingredient1", "ingredient 2", "ingredient 3"),
-                List.of("add 1", "mix 2 and 3"));
 
         recipeList.getItems().setAll(recipes.keySet());
 
@@ -99,11 +91,34 @@ public class MyRecipesCtrl{
 
     @FXML
     private void clickAddRecipe(){
-        System.out.println("Add Recipe button clicked");
+
+        Add_Del_RecipeCtrl addDelRecipeCtrl =new Add_Del_RecipeCtrl();
+        Recipe rec=addDelRecipeCtrl.addRecipeDetails();
+        recipeMap.put(rec.getTitle(),rec);
+
     }
     @FXML
     private void clickDeleteRecipe(){
-        System.out.println("Delete Recipe button clicked");
+        String selectedRecipe = recipeList.getSelectionModel().getSelectedItem();
+        Recipe recipe=recipeMap.get(selectedRecipe);
+        Add_Del_RecipeCtrl addDelRecipeCtrl =new Add_Del_RecipeCtrl();
+        boolean ok=addDelRecipeCtrl.confirmDeleteRecipe(recipe);
+        if(ok) {
+
+            if (selectedRecipe != null) {
+                System.out.println("Recipe selected: " + selectedRecipe);
+                recipeMap.remove(selectedRecipe);
+                recipeList.getItems().remove(selectedRecipe);
+
+                if (!recipeList.getItems().isEmpty()) {
+                    recipeList.getSelectionModel().selectFirst();
+                } else {
+                    showRecipe(null);
+                }
+            } else {
+                System.out.println("No recipe is selected.");
+            }
+        }
     }
 
     @FXML
@@ -142,10 +157,6 @@ public class MyRecipesCtrl{
         }
     }
 
-    private void addRecipeTemporary(String name, List<String> ingredients, List <String> preparation){
-        RecipeTemp recipe=new RecipeTemp(name, new ArrayList<>(ingredients), new ArrayList<>(preparation));
-        recipes.put(name, recipe);
-    }
     private void showRecipe(String name){
         if(name==null){
             recipeName.setText("");

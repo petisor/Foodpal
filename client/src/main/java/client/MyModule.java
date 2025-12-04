@@ -15,6 +15,7 @@
  */
 package client;
 
+import client.scenes.Add_Del_RecipeCtrl;
 import com.google.inject.Binder;
 import com.google.inject.Module;
 import com.google.inject.Scopes;
@@ -24,7 +25,7 @@ public class MyModule implements Module {
 
     @Override
     public void configure(Binder binder) {
-        binder.bind(AddRecipeCtrl.class).in(Scopes.SINGLETON);
+        binder.bind(Add_Del_RecipeCtrl.class).in(Scopes.SINGLETON);
     }
 
 }

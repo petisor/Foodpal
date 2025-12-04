@@ -6,7 +6,8 @@ import jakarta.persistence.*;
 public class Recipe {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
-    private int id;
+    private long id;
+
     private String title;
     private boolean favorite;
     private boolean isPublic;
@@ -26,7 +27,7 @@ public class Recipe {
         this.description = description;
     }
 
-    public int getId() { return id; }
+    public long getId() { return id; }
     public void setId(int id) { this.id = id; }
 
     public String getTitle() { return title; }

@@ -66,4 +66,13 @@ public class RecipeController {
             return ResponseEntity.badRequest().build();
         return ResponseEntity.ok(recipe);
     }
+    @DeleteMapping("/{id}/delete")
+    public ResponseEntity<Recipe> deleteRecipe(@PathVariable long id) {
+        if (!db.existsById(id)) {
+            return ResponseEntity.notFound().build();
+        }
+
+        db.deleteById(id);
+        return ResponseEntity.ok().build();
+    }
 }
