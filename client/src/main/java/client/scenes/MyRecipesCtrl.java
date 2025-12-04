@@ -64,10 +64,7 @@ public class MyRecipesCtrl{
 
     // Create Recipe
     Recipe pancakeRecipe = new Recipe(
-            1,
-            ingredients,
-            "Pancakes",
-            steps
+            "pizza","something",true,"me"
     );
     //-----------------------------------------------------------------------------------
 

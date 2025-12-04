@@ -1,109 +1,50 @@
 package commons;
 
-import java.io.BufferedWriter;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.util.List;
-import java.util.Objects;
+import jakarta.persistence.*;
 
+@Entity
 public class Recipe {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private int id;
-    private String name;
-    private PreparationSteps preparationSteps;
-    private List<RecipeIngredient> ingredients;
+    private String title;
     private boolean favorite;
+    private boolean isPublic;
+    private String createdBy;
+    private String description;
 
-    public Recipe(int id, List<RecipeIngredient> ingredients, String name, PreparationSteps preparationSteps) {
-        this.id = id;
-        this.ingredients = ingredients;
-        this.name = name;
-        this.preparationSteps = preparationSteps;
+
+    public Recipe() {
+        // JAX-RS / Jackson needs this
+    }
+
+    public Recipe( String title, String description, boolean isPublic, String createdBy) {
+        this.title = title;
         this.favorite = false;
+        this.isPublic = isPublic;
+        this.createdBy = createdBy;
+        this.description = description;
     }
 
-    public int getId() {
-        return id;
-    }
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
 
-    public List<RecipeIngredient> getIngredients() {
-        return ingredients;
-    }
+    public String getTitle() { return title; }
+    public void setTitle(String title) { this.title = title; }
 
-    public void setIngredients(List<RecipeIngredient> ingredients) {
-        this.ingredients = ingredients;
-    }
+    public boolean isFavorite() { return favorite; }
+    public void setFavorite(boolean favorite) { this.favorite = favorite; }
 
-    public String getName() {
-        return name;
-    }
+    public boolean isPublic() { return isPublic; }
+    public void setPublic(boolean aPublic) { this.isPublic = aPublic; }
 
-    public void setName(String name) {
-        this.name = name;
-    }
+    public String getCreatedBy() { return createdBy; }
+    public void setCreatedBy(String createdBy) { this.createdBy = createdBy; }
 
-    public PreparationSteps getPreparationSteps() {
-        return preparationSteps;
-    }
 
-    public void setPreparationSteps(PreparationSteps preparationSteps) {
-        this.preparationSteps = preparationSteps;
-    }
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
 
-    public boolean isFavorite() {
-        return favorite;
-    }
-
-    public void setFavorite(boolean favorite) {
-        this.favorite = favorite;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        Recipe recipe = (Recipe) o;
-        return id == recipe.id && favorite == recipe.favorite
-                && Objects.equals(name, recipe.name)
-                && Objects.equals(preparationSteps, recipe.preparationSteps)
-                && Objects.equals(ingredients, recipe.ingredients);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, name, preparationSteps, ingredients, favorite);
-    }
-
-    @Override
-    public String toString() {
-        StringBuilder sb = new StringBuilder();
-        sb.append("Recipe: ").append(name).append("\n");
-        sb.append("Favorite: ").append(favorite ? "Yes" : "No").append("\n\n");
-
-        sb.append("Ingredients:\n");
-        for (RecipeIngredient ingredient : ingredients) {
-            sb.append(" - ").append(ingredient.toString()).append("\n");
-        }
-
-        sb.append("\nPreparation Steps:\n");
-        List<String> steps = preparationSteps.getSteps();
-        for (int i = 0; i < steps.size(); i++) {
-            sb.append((i + 1)).append(". ").append(steps.get(i)).append("\n");
-        }
-
-        return sb.toString();
-    }
-    //method to createandsave a file to downloads folder on your pc
     public void saveToDownloads() {
-        // Get the user's Desktop path using getProperty
-        String userHome = System.getProperty("user.home");
-        String safeName = name.replaceAll("[^a-zA-Z0-9\\-_ ]", "_");
-        String filePath = userHome + "/Downloads/" + safeName + ".txt";
-
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
-            writer.write(this.toString());
-            System.out.println("Recipe saved to Downloads: " + filePath);
-        } catch (IOException e) {
-            System.err.println("Error writing recipe to file: " + e.getMessage());
-        }
     }
 }

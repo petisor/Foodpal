@@ -49,7 +49,7 @@ public class DBRecipesCtrl implements Initializable {
             "Cook until golden brown on both sides."
     ));
 
-    Recipe pancakeRecipe = new Recipe(1, ingredients, "Pancakes", steps);
+    Recipe pancakeRecipe = new Recipe("pizza","something",true,"me");
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
