@@ -49,6 +49,42 @@
 - Closure (1 mins)
 
 
+Minute_taker Notes 5-12-2025
+
+
+-meeting opened at 14:47
+-Holiday season is thriving !
+
+
+-Ta Announcements:
+  -Buddy Check reminder
+  -Pull before next Wednesday
+  -Any final issues need to be addressed before Monday 24:00
+
+-Misconceptions and Tasks:
+  -Maria fixed the pop up issue
+  -Nicholas finished add and delete buttons with functionality, and added them to main recipes view
+  -Mees worked on dB recipe compatibility
+  -Fixing misconceptions about public/private recipes
+
+-Next week's work:
+  -Delete add/delete buttons from public recipes
+  -preparation step to be implemented
+  -hardcoded recipes need to be replaced with actual working recipes(that work with the new recipe class)
+  -Use issues to organize task better and not overlap
+  -Remove any extra mains(kill children ig?)
+  -meeting after midterms in weekend
+  -catch up on issues
+
+-Division work today:
+  -Mees needs to change some tests 
+  -Nicholas, Mohamed, Anastasia for comments
+  -Finish issues
+
+-Overall we are fine!
+
+
+
 
 
 
