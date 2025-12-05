@@ -1,6 +1,7 @@
 package client.scenes;
 
 import commons.*;
+import jakarta.inject.Inject;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -27,6 +28,7 @@ public class MyRecipesCtrl{
 
     private ContextMenu recipeOptionsMenu;
 
+    private final PrimaryCtrl primaryCtrl; // in order to be able to go back
     private final Map<String, RecipeTemp> recipes=new HashMap<>();//temporary class
     private final Map<String,Recipe> recipeMap=new HashMap<>();//this uses the actual recipe class that is good
 
@@ -68,6 +70,16 @@ public class MyRecipesCtrl{
             "pizza","something",true,"me"
     );
     //-----------------------------------------------------------------------------------
+    @Inject // basic injection
+    public MyRecipesCtrl(PrimaryCtrl primaryCtrl) {
+        this.primaryCtrl = primaryCtrl;
+    }
+
+    //make clickBack work by binding it to primaryCtrl
+    @FXML
+    public void clickBack() {
+        primaryCtrl.showWelcome();
+    }
 
     @FXML
     private void initialize(){
@@ -120,6 +132,8 @@ public class MyRecipesCtrl{
             }
         }
     }
+
+
 
     @FXML
     private void clickShoppingList(){
