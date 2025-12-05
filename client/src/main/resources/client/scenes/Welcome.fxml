@@ -15,7 +15,7 @@
          </content>
         </ScrollPane>
 
-        <Label layoutX="26.0" layoutY="7.0" style="-fx-font: ti;" text="What do you want to cook today?">
+        <Label layoutX="26.0" layoutY="7.0" style="-fx-font-size: 20;" text="What do you want to cook today?">
          <font>
             <Font size="20.0" />
          </font></Label>

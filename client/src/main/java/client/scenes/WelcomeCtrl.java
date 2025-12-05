@@ -1,5 +1,6 @@
 package client.scenes;
 
+import com.google.inject.Inject;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -18,6 +19,13 @@ public class WelcomeCtrl implements Initializable {
 
     @FXML
     private ListView<RecipeData> recipeListView;
+
+    private PrimaryCtrl pc;
+    @Inject
+    public WelcomeCtrl(PrimaryCtrl pc)
+    {
+        this.pc=pc;
+    }
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
@@ -95,22 +103,13 @@ public class WelcomeCtrl implements Initializable {
         }
     }
 
-    @FXML
+  @FXML
     private void clickMyRecipes() {
         System.out.println("My recipes button clicked!");
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/client/scenes/myRecipes.fxml"));
-            Parent root = loader.load();
-            Stage stage = new Stage();
-            stage.setTitle("My Recipes");
-            stage.setScene(new Scene(root));
-            stage.show();
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+        pc.showMyRecipes();
     }
 
-    @FXML
+   @FXML
     private void clickShoppingList() {
         System.out.println("Shopping list button clicked!");
     }
