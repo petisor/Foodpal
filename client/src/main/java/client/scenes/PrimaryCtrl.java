@@ -1,6 +1,6 @@
 package client.scenes;
 
-import client.AddRecipeCtrl;
+
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
