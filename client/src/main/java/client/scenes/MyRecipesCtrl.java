@@ -110,10 +110,7 @@ public class MyRecipesCtrl implements Initializable {
 
     @FXML
     private void clickAddRecipe(){
-
         System.out.println("Add Recipe button clicked! In My Recipes");
-        AddRecipeCtrl addRecipeCtrl=new AddRecipeCtrl();
-        addRecipeCtrl.addRecipeDetails();
     }
     @FXML
     private void clickDeleteRecipe(){
@@ -157,10 +154,6 @@ public class MyRecipesCtrl implements Initializable {
         }
     }
 
-    private void addRecipeTemporary(String name, List<String> ingredients, List <String> preparation){
-        RecipeTemp recipe=new RecipeTemp(name, new ArrayList<>(ingredients), new ArrayList<>(preparation));
-        recipes.put(name, recipe);
-    }
     private void showRecipe(String name){
         if(name==null){
             recipeName.setText("");
@@ -210,5 +203,9 @@ public class MyRecipesCtrl implements Initializable {
             this.ingredients = ingredients;
             this.preparation = preparation;
         }
+    }
+    private void addRecipeTemporary(String name, List<String> ingredients, List <String> preparation){
+        RecipeTemp recipe=new RecipeTemp(name, new ArrayList<>(ingredients), new ArrayList<>(preparation));
+        recipes.put(name, recipe);
     }
 }
