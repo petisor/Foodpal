@@ -125,7 +125,7 @@ public class RecipeController {
                 boolean  foundInDescription = description.contains(word);
                 boolean foundInIngredients = ingredientText.contains(word);
                 /**
-                 * if the word was not found in either the title or the descirption then there is no match
+                 * if the word was not found in either the title or the description then there is no match
                  */
                 if (!foundInTitle && !foundInDescription && !foundInIngredients) {
                     wordMatch = false;
