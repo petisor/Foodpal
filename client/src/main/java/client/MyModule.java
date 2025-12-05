@@ -32,7 +32,7 @@ public class MyModule implements Module {
        binder.bind(AddIngredient.class).in(Scopes.SINGLETON);
        binder.bind(DBRecipesCtrl.class).in(Scopes.SINGLETON);
         binder.bind(RecipeListItemCtrl.class).in(Scopes.SINGLETON);
-        binder.bind(AddRecipeCtrl.class).in(Scopes.SINGLETON);
+        binder.bind(Add_Del_RecipeCtrl.class).in(Scopes.SINGLETON);
     }
 
 }

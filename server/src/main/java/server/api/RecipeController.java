@@ -75,7 +75,7 @@ public class RecipeController {
     @GetMapping("/search")
     public List<Recipe> SearchRecipes(@RequestParam String search) {
         /**  Whilst the search bar is empty, all the recipes will be returned */
-        if (search==null || search.isEmpty())
+        if (search == null || search.isEmpty())
             return db.findAll();
         /** Formatting the search into separate words and lowercase */
         String lowerCaseSearch = search.toLowerCase();
@@ -98,7 +98,7 @@ public class RecipeController {
             String description = recipe.getDescription();
             if (description == null) {
                 description = "";
-            } else  {
+            } else {
                 description = description.toLowerCase();
             }
 
@@ -122,7 +122,7 @@ public class RecipeController {
             /* goes through every word **/
             for (String word : words) {
                 boolean foundInTitle = title.contains(word);
-                boolean  foundInDescription = description.contains(word);
+                boolean foundInDescription = description.contains(word);
                 boolean foundInIngredients = ingredientText.contains(word);
                 /**
                  * if the word was not found in either the title or the description then there is no match
@@ -137,5 +137,14 @@ public class RecipeController {
             }
         }
         return results;
+    }
+    @DeleteMapping("/{id}/delete")
+    public ResponseEntity<Recipe> deleteRecipe(@PathVariable long id) {
+        if (!db.existsById(id)) {
+            return ResponseEntity.notFound().build();
+        }
+
+        db.deleteById(id);
+        return ResponseEntity.ok().build();
     }
 }

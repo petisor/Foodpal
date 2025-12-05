@@ -1,19 +1,16 @@
 package client.scenes;
 
-import client.AddRecipeCtrl;
-import com.google.inject.Inject;
 import commons.*;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.fxml.Initializable;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
+import com.google.inject.Inject;
 
 
 import java.io.IOException;
-import java.net.URL;
 import java.util.*;
 
 import jakarta.ws.rs.client.ClientBuilder;
@@ -21,7 +18,7 @@ import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.MediaType;
 
 
-public class MyRecipesCtrl implements Initializable {
+public class MyRecipesCtrl{
     @FXML
     private ListView<String> recipeList;
     @FXML
@@ -36,15 +33,15 @@ public class MyRecipesCtrl implements Initializable {
     private TextField searchField;
 
     private ContextMenu recipeOptionsMenu;
-
+    
     private final Map<String, RecipeTemp> recipes=new HashMap<>();
-
+    private final Map<String,Recipe> recipeMap=new HashMap<>();//this uses the actual recipe class that is good
     private PrimaryCtrl pc;
+
     @Inject
     public MyRecipesCtrl(PrimaryCtrl pc){
         this.pc=pc;
     }
-
     //-------------------------------------------------------------------------------
     //hardcodes a recipe in for testing download functionality
     // can be deleted when we have adding recipes
@@ -84,17 +81,8 @@ public class MyRecipesCtrl implements Initializable {
     );
     //-----------------------------------------------------------------------------------
 
-    @Override
-    public void initialize(URL url, ResourceBundle resourceBundle){
-        addRecipeTemporary("Tomato Sauce",
-                List.of("olive oil", "tomato", "salt"),
-                List.of("Heat", "add tomato", "cook 20 mins"));
-        addRecipeTemporary("Pizza Dough",
-                List.of("flour", "salt", "water"),
-                List.of("mix ingredients", "add water"));
-        addRecipeTemporary("Baklava",
-                List.of("ingredient1", "ingredient 2", "ingredient 3"),
-                List.of("add 1", "mix 2 and 3"));
+    @FXML
+    private void initialize(){
 
         recipeList.getItems().setAll(recipes.keySet());
 
@@ -116,19 +104,38 @@ public class MyRecipesCtrl implements Initializable {
     @FXML
     private void clickAddRecipe(){
 
-        System.out.println("Add Recipe button clicked! In My Recipes");
-        AddRecipeCtrl addRecipeCtrl=new AddRecipeCtrl();
-        addRecipeCtrl.addRecipeDetails();
+        Add_Del_RecipeCtrl addDelRecipeCtrl =new Add_Del_RecipeCtrl();
+        Recipe rec=addDelRecipeCtrl.addRecipeDetails();
+        recipeMap.put(rec.getTitle(),rec);
+
     }
     @FXML
     private void clickDeleteRecipe(){
-        System.out.println("Delete Recipe button clicked");
+        String selectedRecipe = recipeList.getSelectionModel().getSelectedItem();
+        Recipe recipe=recipeMap.get(selectedRecipe);
+        Add_Del_RecipeCtrl addDelRecipeCtrl =new Add_Del_RecipeCtrl();
+        boolean ok=addDelRecipeCtrl.confirmDeleteRecipe(recipe);
+        if(ok) {
+
+            if (selectedRecipe != null) {
+                System.out.println("Recipe selected: " + selectedRecipe);
+                recipeMap.remove(selectedRecipe);
+                recipeList.getItems().remove(selectedRecipe);
+
+                if (!recipeList.getItems().isEmpty()) {
+                    recipeList.getSelectionModel().selectFirst();
+                } else {
+                    showRecipe(null);
+                }
+            } else {
+                System.out.println("No recipe is selected.");
+            }
+        }
     }
 
     @FXML
-    private void clickBack(){
-        System.out.println("Back button clicked");
-        pc.showWelcome();
+    private void clickShoppingList(){
+        System.out.println("Shopping list button clicked");
     }
 
     @FXML
@@ -162,10 +169,6 @@ public class MyRecipesCtrl implements Initializable {
         }
     }
 
-    private void addRecipeTemporary(String name, List<String> ingredients, List <String> preparation){
-        RecipeTemp recipe=new RecipeTemp(name, new ArrayList<>(ingredients), new ArrayList<>(preparation));
-        recipes.put(name, recipe);
-    }
     private void showRecipe(String name){
         if(name==null){
             recipeName.setText("");

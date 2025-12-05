@@ -1,4 +1,4 @@
-package client;
+package client.scenes;
 
 import commons.Recipe;
 import jakarta.ws.rs.client.ClientBuilder;
@@ -10,12 +10,14 @@ import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 
-public class AddRecipeCtrl {
+import java.util.Optional;
+
+public class Add_Del_RecipeCtrl {
     @FXML
     /**
      * adds a recipe, creates a dialog where user fills in data,then calls a post function
      */
-    public void addRecipeDetails() {
+    public Recipe addRecipeDetails() {
         Dialog<Recipe> dialog = new Dialog<>();
         dialog.setTitle("Create New Recipe");
 
@@ -49,6 +51,40 @@ public class AddRecipeCtrl {
         });
 
         dialog.showAndWait().ifPresent(recipe -> sendPost(recipe));
+        Recipe recipe=dialog.getResult();
+        return recipe;
+    }
+    @FXML
+    public void deleteRecipe(long recipe_id){
+        var client = ClientBuilder.newClient();
+        var response = client.target("/"+recipe_id+"/delete")
+                .request()
+                .delete();
+        Platform.runLater(() -> {
+                    if (response.getStatus() == 200) {
+                        Recipe saved = response.readEntity(Recipe.class);
+                        showAlert("Succes", "Recipe deleted: " + saved.getTitle());
+                    } else {
+                        showAlert("Fail", "Recipe failed to delete: " + response.getStatus());
+                    }
+                }
+        );
+
+    }
+
+    public boolean confirmDeleteRecipe(Recipe recipe) {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle("Delete Recipe");
+        alert.setHeaderText("Are you sure you want to delete this recipe?");
+        alert.setContentText(recipe.getTitle());
+
+        Optional<ButtonType> result = alert.showAndWait();
+
+        if (result.isPresent() && result.get() == ButtonType.OK) {
+            deleteRecipe(recipe.getId());
+            return true;
+        }
+        return false;
     }
     /**
      * sends a post with the recipe to the target url, where it will get stored in the database
