@@ -1,6 +1,5 @@
 package client.scenes;
 
-import client.AddRecipeCtrl;
 import com.google.inject.Inject;
 import commons.*;
 import javafx.fxml.FXML;
