@@ -2,6 +2,11 @@ package commons;
 
 import jakarta.persistence.*;
 
+import java.io.BufferedWriter;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.util.Objects;
+
 @Entity
 public class Recipe {
     @Id
@@ -47,5 +52,44 @@ public class Recipe {
     public void setDescription(String description) { this.description = description; }
 
     public void saveToDownloads() {
+        // Get the user's Desktop path using getProperty
+        String userHome = System.getProperty("user.home");
+        String safeName = title.replaceAll("[^a-zA-Z0-9\\-_ ]", "_");
+        String filePath = userHome + "/Downloads/" + safeName + ".txt";
+
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
+            writer.write(this.toString());
+            System.out.println("Recipe saved to Downloads: " + filePath);
+        } catch (IOException e) {
+            System.err.println("Error writing recipe to file: " + e.getMessage());
+        }
     }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Recipe recipe = (Recipe) o;
+        return id == recipe.id && favorite == recipe.favorite && isPublic == recipe.isPublic && Objects.equals(title, recipe.title) && Objects.equals(createdBy, recipe.createdBy) && Objects.equals(description, recipe.description);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, title, favorite, isPublic, createdBy, description);
+    }
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+
+        sb.append("Recipe: ").append(title).append("\n");
+        sb.append("Created By: ").append(createdBy).append("\n");
+        sb.append("Public: ").append(isPublic ? "Yes" : "No").append("\n");
+        sb.append("Favorite: ").append(favorite ? "Yes" : "No").append("\n\n");
+
+        sb.append("Description:\n");
+        sb.append(description == null ? "(No description)" : description).append("\n");
+
+        return sb.toString();
+    }
+
 }
