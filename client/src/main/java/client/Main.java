@@ -19,6 +19,10 @@ import static com.google.inject.Guice.createInjector;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
+
+import client.scenes.MyRecipesCtrl;
+import client.scenes.PrimaryCtrl;
+import client.scenes.WelcomeCtrl;
 import com.google.inject.Injector;
 import client.utils.ServerUtils;
 import javafx.application.Application;
@@ -45,11 +49,16 @@ public class Main extends Application {
 			return;
 		}
 
-        var welcomePair = FXML.load(client.scenes.WelcomeCtrl.class, "client", "scenes", "Welcome.fxml");
-        Parent welcome = welcomePair.getValue();
+        var welcome = FXML.load(WelcomeCtrl.class, "client", "scenes", "Welcome.fxml");
+        var myRecipes=FXML.load(MyRecipesCtrl.class, "client", "scenes", "myRecipes.fxml");
+
+        var primaryCtrl=INJECTOR.getInstance(PrimaryCtrl.class);
+        primaryCtrl.init(primaryStage, welcome, myRecipes);
+
+        /*Parent welcome = welcomePair.getValue();
         primaryStage.setTitle("Welcome");
         primaryStage.setScene(new Scene(welcome));
-//        primaryStage.setMaximized(true); // now you can open the window on full screen :))))
-        primaryStage.show();
+        primaryStage.setMaximized(true); // now you can open the window on full screen :))))
+        primaryStage.show(); */
     }
 }

@@ -15,6 +15,7 @@
  */
 package client;
 
+import client.scenes.*;
 import com.google.inject.Binder;
 import com.google.inject.Module;
 import com.google.inject.Scopes;
@@ -24,7 +25,14 @@ public class MyModule implements Module {
 
     @Override
     public void configure(Binder binder) {
-        binder.bind(AddRecipeCtrl.class).in(Scopes.SINGLETON);
+
+        binder.bind(PrimaryCtrl.class).in(Scopes.SINGLETON);
+       binder.bind(MyRecipesCtrl.class).in(Scopes.SINGLETON);
+        binder.bind(WelcomeCtrl.class).in(Scopes.SINGLETON);
+       // binder.bind(AddIngredient.class).in(Scopes.SINGLETON);
+       // binder.bind(DBRecipesCtrl.class).in(Scopes.SINGLETON);
+        //binder.bind(RecipeListItemCtrl.class).in(Scopes.SINGLETON);
+        //binder.bind(AddRecipeCtrl.class).in(Scopes.SINGLETON);
     }
 
 }
