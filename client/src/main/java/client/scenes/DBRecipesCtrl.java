@@ -87,10 +87,7 @@ public class DBRecipesCtrl implements Initializable {
     }
 
     @FXML
-    private void clickAddRecipe(ActionEvent event) {
-        System.out.println("Add Recipe button clicked");
-    }
-
+    private void clickAddRecipe(ActionEvent event) {System.out.println("Add Recipe button clicked! Get Inspiration");}
     @FXML
     private void clickDeleteRecipe(ActionEvent event) {
         System.out.println("Delete Recipe button clicked");

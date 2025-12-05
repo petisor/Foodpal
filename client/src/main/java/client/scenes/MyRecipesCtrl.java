@@ -1,8 +1,11 @@
 package client.scenes;
 
+import client.AddRecipeCtrl;
+import com.google.inject.Inject;
 import commons.*;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.fxml.Initializable;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
@@ -10,10 +13,11 @@ import javafx.stage.Stage;
 
 
 import java.io.IOException;
+import java.net.URL;
 import java.util.*;
 
 
-public class MyRecipesCtrl{
+public class MyRecipesCtrl implements Initializable {
     @FXML
     private ListView<String> recipeList;
     @FXML
@@ -28,6 +32,13 @@ public class MyRecipesCtrl{
     private ContextMenu recipeOptionsMenu;
 
     private final Map<String, RecipeTemp> recipes=new HashMap<>();
+
+    private PrimaryCtrl pc;
+
+    @Inject
+    public MyRecipesCtrl(PrimaryCtrl pc){
+        this.pc=pc;
+    }
 
     //-------------------------------------------------------------------------------
     //hardcodes a recipe in for testing download functionality
@@ -68,8 +79,8 @@ public class MyRecipesCtrl{
     );
     //-----------------------------------------------------------------------------------
 
-    @FXML
-    private void initialize(){
+    @Override
+    public void initialize(URL url, ResourceBundle resourceBundle){
         addRecipeTemporary("Tomato Sauce",
                 List.of("olive oil", "tomato", "salt"),
                 List.of("Heat", "add tomato", "cook 20 mins"));
@@ -99,7 +110,10 @@ public class MyRecipesCtrl{
 
     @FXML
     private void clickAddRecipe(){
-        System.out.println("Add Recipe button clicked");
+
+        System.out.println("Add Recipe button clicked! In My Recipes");
+        AddRecipeCtrl addRecipeCtrl=new AddRecipeCtrl();
+        addRecipeCtrl.addRecipeDetails();
     }
     @FXML
     private void clickDeleteRecipe(){
@@ -107,8 +121,9 @@ public class MyRecipesCtrl{
     }
 
     @FXML
-    private void clickShoppingList(){
-        System.out.println("Shopping list button clicked");
+    private void clickBack(){
+        System.out.println("Back button clicked");
+        pc.showWelcome();
     }
 
     @FXML
