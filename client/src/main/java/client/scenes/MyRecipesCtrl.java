@@ -7,10 +7,15 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
+import com.google.inject.Inject;
 
 
 import java.io.IOException;
 import java.util.*;
+
+import jakarta.ws.rs.client.ClientBuilder;
+import jakarta.ws.rs.core.GenericType;
+import jakarta.ws.rs.core.MediaType;
 
 
 public class MyRecipesCtrl{
@@ -24,12 +29,19 @@ public class MyRecipesCtrl{
     private ListView<String> preparationList;
     @FXML
     private Button optionsButton;
+    @FXML
+    private TextField searchField;
 
     private ContextMenu recipeOptionsMenu;
-
-    private final Map<String, RecipeTemp> recipes=new HashMap<>();//temporary class
+    
+    private final Map<String, RecipeTemp> recipes=new HashMap<>();
     private final Map<String,Recipe> recipeMap=new HashMap<>();//this uses the actual recipe class that is good
+    private PrimaryCtrl pc;
 
+    @Inject
+    public MyRecipesCtrl(PrimaryCtrl pc){
+        this.pc=pc;
+    }
     //-------------------------------------------------------------------------------
     //hardcodes a recipe in for testing download functionality
     // can be deleted when we have adding recipes
@@ -205,6 +217,38 @@ public class MyRecipesCtrl{
             this.name = name;
             this.ingredients = ingredients;
             this.preparation = preparation;
+        }
+    }
+
+    @FXML
+    private void searchRecipes() {
+        String text = searchField.getText().trim();
+        
+        if (text.isEmpty()) {
+            recipeList.getItems().setAll(recipes.keySet());
+        }
+        try {
+            var client = ClientBuilder.newClient();
+            var target = client.target("http://localhost:8080/api/recipe/search")
+                    .queryParam("search", text);
+
+            List<Recipe> found = target
+                    .request(MediaType.APPLICATION_JSON)
+                    .get(new GenericType<List<Recipe>>() {});
+
+            recipeList.getItems().clear();
+
+            if(found.isEmpty()){
+                recipeList.getItems().add("No recipes found");
+            } else {
+                for (Recipe recipe : found) {
+                    recipeList.getItems().add(recipe.getTitle());
+                }
+            }
+        } catch (Exception e) {
+            recipeList.getItems().clear();
+            recipeList.getItems().add("Error connecting to server");
+            e.printStackTrace();
         }
     }
 }
