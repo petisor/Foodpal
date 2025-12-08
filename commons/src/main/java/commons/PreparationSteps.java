@@ -1,23 +1,22 @@
 package commons;
 
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 public class PreparationSteps {
-    private List<String> steps;
+    private ArrayList<String> steps;
 
-    public PreparationSteps(List<String> steps) {
+    public PreparationSteps(ArrayList<String> steps) {
         if (steps == null) {
             throw new IllegalArgumentException("You can not make a list with 0 steps");
         }
         this.steps = steps;
     }
 
-    public List<String> getSteps() {
+    public ArrayList<String> getSteps() {
         return steps;
     }
 
-    public void setSteps(List<String> steps) {
+    public void setSteps(ArrayList<String> steps) {
         this.steps = steps;
     }
 

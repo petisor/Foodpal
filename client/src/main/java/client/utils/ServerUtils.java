@@ -15,6 +15,11 @@
  */
 package client.utils;
 
+import commons.Recipe;
+import jakarta.ws.rs.client.Client;
+import jakarta.ws.rs.core.GenericType;
+import java.util.*;
+
 import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 
 import java.io.BufferedReader;
@@ -27,10 +32,16 @@ import org.glassfish.jersey.client.ClientConfig;
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.client.ClientBuilder;
 
+
 public class ServerUtils {
 
     private static final String SERVER = "http://localhost:8080/";
 
+    // this is useless now since we don't work with the Quets and stuff but I did not
+    // delete it just in case someone wants to works with the server
+    // this can be like a small guide
+
+    /*
     public void getQuotesTheHardWay() throws IOException, URISyntaxException {
         var url = new URI("http://localhost:8080/api/quotes").toURL();
         var is = url.openConnection().getInputStream();
@@ -39,6 +50,20 @@ public class ServerUtils {
         while ((line = br.readLine()) != null) {
             System.out.println(line);
         }
+
+    }
+     */
+
+    /**
+     * this converts requests a JSON file and converts it into
+     * java objects by using "GenericType".
+     * @return all the recipes in the database as an ArrayList
+     */
+    public ArrayList<Recipe> getAllRecipesFromDatabase() {
+        return ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER + "api/recipe/view_all")
+                .request(APPLICATION_JSON)
+                .get(new GenericType<ArrayList<Recipe>>() {});
     }
 
 

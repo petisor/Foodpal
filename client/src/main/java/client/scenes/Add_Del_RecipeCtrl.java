@@ -54,10 +54,12 @@ public class Add_Del_RecipeCtrl {
         Recipe recipe=dialog.getResult();
         return recipe;
     }
+
     @FXML
     public void deleteRecipe(long recipe_id){
         var client = ClientBuilder.newClient();
-        var response = client.target("/"+recipe_id+"/delete")
+        // I think this was the wrong url so I changed it
+        var response = client.target("http://localhost:8080/api/recipe/" + recipe_id + "/delete")
                 .request()
                 .delete();
         Platform.runLater(() -> {
