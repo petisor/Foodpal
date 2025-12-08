@@ -5,6 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import server.database.RecipeRepository;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @RestController
@@ -19,6 +20,10 @@ public class RecipeController {
      */
     public RecipeController (RecipeRepository db ) {
         this.db = db;
+        /** test recipes to test search functionality, will be removed later*/
+        db.save(new Recipe("Pizza", "tomato pizza", true, "me"));
+        db.save(new Recipe("Chocolate Cake", "chocolate dessert", true, "me"));
+        db.save(new Recipe("Pancake", "breakfast treat", true, "me"));
     }
 
     /**
@@ -65,6 +70,73 @@ public class RecipeController {
         if(recipe.isEmpty())
             return ResponseEntity.badRequest().build();
         return ResponseEntity.ok(recipe);
+    }
+
+    @GetMapping("/search")
+    public List<Recipe> SearchRecipes(@RequestParam String search) {
+        /**  Whilst the search bar is empty, all the recipes will be returned */
+        if (search == null || search.isEmpty())
+            return db.findAll();
+        /** Formatting the search into separate words and lowercase */
+        String lowerCaseSearch = search.toLowerCase();
+        String[] words = lowerCaseSearch.split(" ");
+
+        /** Creates a list with all recipes and a list to store the results in */
+        List<Recipe> allRecipes = db.findAll();
+        List<Recipe> results = new ArrayList<>();
+
+        /** Goes through every recipe */
+        for (Recipe recipe : allRecipes) {
+            /* gets the recipe title **/
+            String title = recipe.getTitle();
+            if (title == null) {
+                title = "";
+            } else {
+                title = title.toLowerCase();
+            }
+            /* gets the recipe description **/
+            String description = recipe.getDescription();
+            if (description == null) {
+                description = "";
+            } else {
+                description = description.toLowerCase();
+            }
+
+            /**
+             * This section is for getting the ingredient names from the recipe
+             * it is hardcoded for now because I do not see a getIngredients method in the recipe class
+             * This part should be replaced will be replaced with the proper method after recipe class has been fixed
+             */
+            String ingredientText = "";
+            if (title.contains("cake")) {
+                ingredientText = "flour sugar egg butter";
+            } else if (title.contains("pizza")) {
+                ingredientText = "flour tomato cheese";
+            } else if (title.contains("pancake")) {
+                ingredientText = "milk flour egg";
+            }
+
+            /** assumes all words match until proven otherwise */
+            boolean wordMatch = true;
+
+            /* goes through every word **/
+            for (String word : words) {
+                boolean foundInTitle = title.contains(word);
+                boolean foundInDescription = description.contains(word);
+                boolean foundInIngredients = ingredientText.contains(word);
+                /**
+                 * if the word was not found in either the title or the description then there is no match
+                 */
+                if (!foundInTitle && !foundInDescription && !foundInIngredients) {
+                    wordMatch = false;
+                }
+            }
+            /** Add recipe to results if the words match */
+            if (wordMatch) {
+                results.add(recipe);
+            }
+        }
+        return results;
     }
     @DeleteMapping("/{id}/delete")
     public ResponseEntity<Recipe> deleteRecipe(@PathVariable long id) {
