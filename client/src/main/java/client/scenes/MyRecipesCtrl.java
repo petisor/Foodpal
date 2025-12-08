@@ -14,6 +14,10 @@ import javafx.stage.Stage;
 import java.io.IOException;
 import java.util.*;
 
+import jakarta.ws.rs.client.ClientBuilder;
+import jakarta.ws.rs.core.GenericType;
+import jakarta.ws.rs.core.MediaType;
+
 
 public class MyRecipesCtrl{
     @FXML
@@ -26,6 +30,8 @@ public class MyRecipesCtrl{
     private ListView<String> preparationList;
     @FXML
     private Button optionsButton;
+    @FXML
+    private TextField searchField;
 
     private ContextMenu recipeOptionsMenu;
 
@@ -166,8 +172,6 @@ public class MyRecipesCtrl{
         }
     }
 
-
-
     @FXML
     private void clickShoppingList(){
         System.out.println("Shopping list button clicked");
@@ -291,6 +295,38 @@ public class MyRecipesCtrl{
             this.name = name;
             this.ingredients = ingredients;
             this.preparation = preparation;
+        }
+    }
+
+    @FXML
+    private void searchRecipes() {
+        String text = searchField.getText().trim();
+
+        if (text.isEmpty()) {
+            recipeList.getItems().setAll(recipes.keySet());
+        }
+        try {
+            var client = ClientBuilder.newClient();
+            var target = client.target("http://localhost:8080/api/recipe/search")
+                    .queryParam("search", text);
+
+            List<Recipe> found = target
+                    .request(MediaType.APPLICATION_JSON)
+                    .get(new GenericType<List<Recipe>>() {});
+
+            recipeList.getItems().clear();
+
+            if(found.isEmpty()){
+                recipeList.getItems().add("No recipes found");
+            } else {
+                for (Recipe recipe : found) {
+                    recipeList.getItems().add(recipe.getTitle());
+                }
+            }
+        } catch (Exception e) {
+            recipeList.getItems().clear();
+            recipeList.getItems().add("Error connecting to server");
+            e.printStackTrace();
         }
     }
 }
