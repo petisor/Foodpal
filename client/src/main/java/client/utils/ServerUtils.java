@@ -16,18 +16,13 @@
 package client.utils;
 
 import commons.Recipe;
-import jakarta.ws.rs.client.Client;
 import jakarta.ws.rs.core.GenericType;
 import java.util.*;
 
 import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
+
 import java.net.ConnectException;
-import java.net.URI;
-import java.net.URISyntaxException;
 import org.glassfish.jersey.client.ClientConfig;
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.client.ClientBuilder;
