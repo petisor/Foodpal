@@ -329,4 +329,8 @@ public class MyRecipesCtrl{
             e.printStackTrace();
         }
     }
+    private void addRecipeTemporary(String name, List<String> ingredients, List <String> preparation){
+        RecipeTemp recipe=new RecipeTemp(name, new ArrayList<>(ingredients), new ArrayList<>(preparation));
+        recipes.put(name, recipe);
+    }
 }
