@@ -42,7 +42,7 @@ public class DBRecipesCtrl implements Initializable {
 
     List<RecipeIngredient> ingredients = Arrays.asList(flourIngredient, eggsIngredient, milkIngredient);
 
-    PreparationSteps steps = new PreparationSteps(Arrays.asList(
+    PreparationSteps steps = new PreparationSteps((ArrayList<String>) Arrays.asList(
             "Mix flour and eggs together.",
             "Slowly add milk while stirring.",
             "Heat a pan and pour in the batter.",
