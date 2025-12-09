@@ -1,13 +1,14 @@
 package client.scenes;
 
+import client.utils.ServerUtils;
 import commons.*;
+import jakarta.inject.Inject;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
-import com.google.inject.Inject;
 
 
 import java.io.IOException;
@@ -33,15 +34,15 @@ public class MyRecipesCtrl{
     private TextField searchField;
 
     private ContextMenu recipeOptionsMenu;
-    
-    private final Map<String, RecipeTemp> recipes=new HashMap<>();
-    private final Map<String,Recipe> recipeMap=new HashMap<>();//this uses the actual recipe class that is good
-    private PrimaryCtrl pc;
 
-    @Inject
-    public MyRecipesCtrl(PrimaryCtrl pc){
-        this.pc=pc;
-    }
+    private final PrimaryCtrl primaryCtrl; // in order to be able to go back
+    private final ServerUtils server;
+    private final Add_Del_RecipeCtrl addDelRecipeCtrl;
+
+    private final Map<String, RecipeTemp> recipes=new HashMap<>();//temporary class
+    private final Map<String,Recipe> recipeMap=new HashMap<>();//this uses the actual recipe class that is good
+
+
     //-------------------------------------------------------------------------------
     //hardcodes a recipe in for testing download functionality
     // can be deleted when we have adding recipes
@@ -67,12 +68,12 @@ public class MyRecipesCtrl{
 
     // Create PreparationSteps
     PreparationSteps steps = new PreparationSteps(
-            Arrays.asList(
+                new ArrayList<>(Arrays.asList(
                     "Mix flour and eggs together.",
                     "Slowly add milk while stirring.",
                     "Heat a pan and pour in the batter.",
                     "Cook until golden brown on both sides."
-            )
+            ))
     );
 
     // Create Recipe
@@ -80,11 +81,45 @@ public class MyRecipesCtrl{
             "pizza","something",true,"me"
     );
     //-----------------------------------------------------------------------------------
+    @Inject // basic injection
+    public MyRecipesCtrl(PrimaryCtrl primaryCtrl, ServerUtils server, Add_Del_RecipeCtrl addDelRecipeCtrl) {
+        this.primaryCtrl = primaryCtrl;
+        this.server = server;
+        this.addDelRecipeCtrl = addDelRecipeCtrl;
+    }
+
+    //make clickBack work by binding it to primaryCtrl
+    @FXML
+    public void clickBack() {
+        primaryCtrl.showWelcome();
+    }
 
     @FXML
     private void initialize(){
 
-        recipeList.getItems().setAll(recipes.keySet());
+        // automatically click the refresh button to retrieve the current data from the server
+        recipeList.getItems().clear();
+        clickRefresh();
+
+
+        //hardcode stuff to the actual recipe class to check if it works or not
+        NutritionalValue iceCreamNV = new NutritionalValue(1.0, 10.0, 42.0);
+        Ingredient iceCream = new Ingredient("Ice Cream", iceCreamNV);
+        RecipeIngredient iceCreamIngredient = new RecipeIngredient(50, iceCream, Unit.Milliliter);
+        Recipe testRecipe = new Recipe("Cool Ice Cream", iceCreamIngredient.toString(), true, "Gumball");
+        // Testing for recipeMap with Cool Ice Cream
+        // Sending it to the database, this creates a pop-up everytime
+        // we open it but it is okay just to test for now,
+        // hardcoded recipes are going to be deleted later on
+        addDelRecipeCtrl.sendPost(testRecipe);
+        recipeMap.put(testRecipe.getTitle(), testRecipe);
+        recipeList.getItems().add(testRecipe.getTitle());
+        if (!recipes.isEmpty()) {
+            recipeList.getItems().addAll(recipes.keySet());
+        }
+
+        //recipeList.getItems().add(testRecipe.getTitle());
+        //showRecipe(testRecipe.getTitle());
 
         recipeList.getSelectionModel().selectedItemProperty().addListener(
                 (observed, oldName, newName) -> showRecipe(newName)
@@ -98,16 +133,20 @@ public class MyRecipesCtrl{
 
    @FXML
     private void clickRefresh(){
-        System.out.println("Refresh button clicked");
+        ArrayList<Recipe> retrievedRecipeList = server.getAllRecipesFromDatabase();
+        recipeMap.clear();
+        // without this it adds the newly added things again and again lol
+        recipeList.getItems().clear();
+        for(int i = 0; i < retrievedRecipeList.size(); i++){
+            recipeMap.put(retrievedRecipeList.get(i).getTitle(), retrievedRecipeList.get(i));
+            recipeList.getItems().add(retrievedRecipeList.get(i).getTitle());
+        }
     }
 
     @FXML
     private void clickAddRecipe(){
-
-        Add_Del_RecipeCtrl addDelRecipeCtrl =new Add_Del_RecipeCtrl();
-        Recipe rec=addDelRecipeCtrl.addRecipeDetails();
-        recipeMap.put(rec.getTitle(),rec);
-
+        addDelRecipeCtrl.addRecipeDetails();
+        clickRefresh();
     }
     @FXML
     private void clickDeleteRecipe(){
@@ -160,12 +199,37 @@ public class MyRecipesCtrl{
     @FXML
     private void clickAddPreparation(){
         System.out.println("Add preparation step button clicked");
+        try {
+            // same implementation as in clickAddIngredient
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/client/scenes/addPreparationStep.fxml"));
+            Parent root = loader.load();
+
+            AddPreparationStepCtrl ctrl = loader.getController();
+            ctrl.setMyRecipesCtrl(this);
+
+            Stage stage = new Stage();
+            stage.setTitle("Add Preparation Step");
+            stage.setScene(new Scene(root));
+            stage.show();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
 
     public void addIngredientToRecipe(String ingredient) {
         if (ingredient != null && !ingredient.isEmpty()) {
             ingredientList.getItems().add(ingredient);
+        }
+    }
+
+    /**
+     * This is to add the addition of user's step in the UI
+     * @param step is the string user types in the addPrepStep field
+     */
+    public void addPreparationStep(String step) {
+        if (step != null && !step.isEmpty()) {
+            preparationList.getItems().add(step);
         }
     }
 
@@ -177,13 +241,27 @@ public class MyRecipesCtrl{
             return;
         }
         RecipeTemp r=recipes.get(name);
-        if(r==null){
+        if(r!=null){
+            recipeName.setText(r.name);
+            ingredientList.getItems().setAll(r.ingredients);
+            preparationList.getItems().setAll(r.preparation);
             return;
         }
 
-        recipeName.setText(r.name);
-        ingredientList.getItems().setAll(r.ingredients);
-        preparationList.getItems().setAll(r.preparation);
+        Recipe recipe = recipeMap.get(name);
+        if(recipe != null){
+            recipeName.setText(recipe.getTitle());
+            if (recipe.getDescription() != null) {
+                ingredientList.getItems().setAll(recipe.getDescription());
+            } else {
+                ingredientList.getItems().clear();
+            }
+
+
+            preparationList.getItems().clear();
+        }
+
+
     }
     // method for setting up the options per recipe menu(opens when 3 dots in the top right is clicked)
     private void setupRecipeOptionsMenu() {
@@ -223,7 +301,7 @@ public class MyRecipesCtrl{
     @FXML
     private void searchRecipes() {
         String text = searchField.getText().trim();
-        
+
         if (text.isEmpty()) {
             recipeList.getItems().setAll(recipes.keySet());
         }
