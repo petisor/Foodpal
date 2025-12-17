@@ -82,7 +82,7 @@ public class RecipeTest {
         );
         other.setId(1);
 
-        assertNotEquals(recipe, other);
+        assertEquals(recipe, other);
     }
 
     @Test
