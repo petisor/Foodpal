@@ -38,14 +38,16 @@ public class MyRecipesCtrl{
     private final PrimaryCtrl primaryCtrl; // in order to be able to go back
     private final ServerUtils server;
     private final Add_Del_RecipeCtrl addDelRecipeCtrl;
+    private final Edit_Update_RecipeCtrl editUpdateRecipeCtrl;
 
     private final Map<String,Recipe> recipeMap=new HashMap<>();//this uses the actual recipe class that is good
 
     @Inject // basic injection
-    public MyRecipesCtrl(PrimaryCtrl primaryCtrl, ServerUtils server, Add_Del_RecipeCtrl addDelRecipeCtrl) {
+    public MyRecipesCtrl(PrimaryCtrl primaryCtrl, ServerUtils server, Add_Del_RecipeCtrl addDelRecipeCtrl,Edit_Update_RecipeCtrl editUpdateRecipeCtrl) {
         this.primaryCtrl = primaryCtrl;
         this.server = server;
         this.addDelRecipeCtrl = addDelRecipeCtrl;
+        this.editUpdateRecipeCtrl = editUpdateRecipeCtrl;
     }
 
     //make clickBack work by binding it to primaryCtrl
