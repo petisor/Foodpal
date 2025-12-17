@@ -21,9 +21,9 @@ public class RecipeController {
     public RecipeController (RecipeRepository db ) {
         this.db = db;
         /** test recipes to test search functionality, will be removed later*/
-        db.save(new Recipe("Pizza", "tomato pizza", true, "me"));
-        db.save(new Recipe("Chocolate Cake", "chocolate dessert", true, "me"));
-        db.save(new Recipe("Pancake", "breakfast treat", true, "me"));
+        db.save(new Recipe("Pizza", "tomato pizza",  "me"));
+        db.save(new Recipe("Chocolate Cake", "chocolate dessert","me"));
+        db.save(new Recipe("Pancake", "breakfast treat", "me"));
     }
 
     /**
@@ -57,6 +57,20 @@ public class RecipeController {
         if(recipe.isEmpty())
             return ResponseEntity.badRequest().build();
         return ResponseEntity.ok(recipe);
+    }
+
+    @PutMapping("/edit")
+    public ResponseEntity<Recipe> updateRecipe(@RequestBody Recipe recipe) {
+        Recipe existing = db.findById(recipe.getId())
+                .orElseThrow(() -> new RuntimeException("Recipe not found"));
+
+        existing.setTitle(recipe.getTitle());
+        existing.setDescription(recipe.getDescription());
+        existing.setCreatedBy(recipe.getCreatedBy());
+        existing.setFavorite(recipe.isFavorite());
+
+        db.save(existing);
+        return ResponseEntity.ok(existing);
     }
 
     /**

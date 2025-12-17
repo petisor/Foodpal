@@ -16,7 +16,6 @@ public class RecipeTest {
         recipe = new Recipe(
                 "Cake",
                 "A simple cake recipe",
-                true,
                 "Alice"
         );
         recipe.setId(1);
@@ -27,7 +26,6 @@ public class RecipeTest {
         Recipe r = new Recipe(
                 "Pudding",
                 "vanilla pudding",
-                false,
                 "Bob"
         );
         r.setId(10);
@@ -35,7 +33,6 @@ public class RecipeTest {
         assertEquals(10, r.getId());
         assertEquals("Pudding", r.getTitle());
         assertEquals("vanilla pudding", r.getDescription());
-        assertFalse(r.isPublic());
         assertEquals("Bob", r.getCreatedBy());
         assertFalse(r.isFavorite());
     }
@@ -45,7 +42,6 @@ public class RecipeTest {
         Recipe other = new Recipe(
                 "Cake",
                 "A simple cake recipe",
-                true,
                 "Alice"
         );
         other.setId(2);
@@ -58,7 +54,6 @@ public class RecipeTest {
         Recipe other = new Recipe(
                 "NotCake",
                 "A simple cake recipe",
-                true,
                 "Alice"
         );
         other.setId(1);
@@ -71,7 +66,6 @@ public class RecipeTest {
         Recipe other = new Recipe(
                 "Cake",
                 "Different description",
-                true,
                 "Alice"
         );
         other.setId(1);
@@ -84,7 +78,6 @@ public class RecipeTest {
         Recipe other = new Recipe(
                 "Cake",
                 "A simple cake recipe",
-                false,
                 "Alice"
         );
         other.setId(1);
