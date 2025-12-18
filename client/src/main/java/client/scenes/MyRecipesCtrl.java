@@ -87,7 +87,6 @@ public class MyRecipesCtrl{
     private void clickEditRecipe() {
         String selectedRecipe = recipeList.getSelectionModel().getSelectedItem();
         Recipe recipe = recipeMap.get(selectedRecipe);
-        Edit_Update_RecipeCtrl editUpdateRecipeCtrl = new Edit_Update_RecipeCtrl();
 
 
         if (selectedRecipe != null) {
@@ -102,7 +101,8 @@ public class MyRecipesCtrl{
     }
     @FXML
     private void clickAddRecipe(){
-        addDelRecipeCtrl.addRecipeDetails();
+        Recipe r=addDelRecipeCtrl.addRecipeDetails();
+        recipeMap.put(r.getTitle(), r);
         clickRefresh();
     }
     @FXML
