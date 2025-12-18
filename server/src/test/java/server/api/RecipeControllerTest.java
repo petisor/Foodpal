@@ -83,7 +83,6 @@ class RecipeControllerTest {
                 .andExpect(jsonPath("$[0].title", is("Pizza")));
     }
 
-    /* ---------------- UPDATE ---------------- */
 
     @Test
     void updateRecipe_success() throws Exception {
@@ -96,7 +95,7 @@ class RecipeControllerTest {
         Mockito.when(db.findById(1L)).thenReturn(Optional.of(existing));
         Mockito.when(db.save(Mockito.any(Recipe.class))).thenReturn(updated);
 
-        mockMvc.perform(put("/api/recipe/api/edit/recipe/")
+        mockMvc.perform(put("/api/recipe/edit")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updated)))
                 .andExpect(status().isOk())

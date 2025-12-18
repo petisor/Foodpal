@@ -49,7 +49,7 @@
 //        return lookup(".button")
 //                .queryAllAs(Button.class)
 //                .stream()
-//                .filter(b -> text.equals(b.getText()))
+//               .filter(b -> text.equals(b.getText()))
 //                .findFirst()
 //                .orElseThrow(() -> new RuntimeException("Button not found: " + text));
 //    }

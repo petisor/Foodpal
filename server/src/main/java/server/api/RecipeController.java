@@ -47,17 +47,7 @@ public class RecipeController {
         return db.findAll();
     }
 
-    /**
-     * returns recipes that are public
-     * @return response entity
-     */
-    @GetMapping("/view_public")
-    public ResponseEntity<List<Recipe>> getPublicRecipes() {
-        List<Recipe> recipe = db.getAllPublicRecipes();
-        if(recipe.isEmpty())
-            return ResponseEntity.badRequest().build();
-        return ResponseEntity.ok(recipe);
-    }
+
 
     @PutMapping("/edit")
     public ResponseEntity<Recipe> updateRecipe(@RequestBody Recipe recipe) {
@@ -73,18 +63,7 @@ public class RecipeController {
         return ResponseEntity.ok(existing);
     }
 
-    /**
-     * returns recipes that are private
-     *
-     * @return response entity
-     */
-    @GetMapping("/view_private")
-    public ResponseEntity<List<Recipe>> getPrivateRecipes() {
-        List<Recipe> recipe = db.getAllPrivateRecipes();
-        if(recipe.isEmpty())
-            return ResponseEntity.badRequest().build();
-        return ResponseEntity.ok(recipe);
-    }
+
 
     @GetMapping("/search")
     public List<Recipe> SearchRecipes(@RequestParam String search) {

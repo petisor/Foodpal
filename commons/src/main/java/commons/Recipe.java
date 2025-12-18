@@ -60,19 +60,19 @@ public class Recipe {
 
     public void addIngredient(Ingredient ingredient) {
         ingredients.add(ingredient);
+        ingredient.setRecipe(this);
     }
 
     public void removeIngredient(Ingredient ingredient) {
         ingredients.remove(ingredient);
-    }
-
-    public void addStep(PreparationStep step) {
-        steps.add(step);
+        ingredient.setRecipe(null);
     }
 
     public void removeStep(PreparationStep step) {
         steps.remove(step);
+        step.setRecipe(null);
     }
+
     public void saveToDownloads() {
         // Get the user's Desktop path using getProperty
         String userHome = System.getProperty("user.home");
