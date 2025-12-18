@@ -2,12 +2,13 @@
 
 | | |  
 |  ---  |  ---  |  
-|  Date :  |  21.11.2025 |  
+|  Date :  |  18.12.2025 |  
 |  Time :  |  14.45  |  
-|  Location :  |  DW PC Hall 2  |  
+|  Location :  |  online  |  
 |  Chair  | Anastasiia Yakovleva  |  
 |  Minute  Taker  |  Maria Peterca  |  
-|  Attendees :  | Nicholas Onica, İlke Özyıldız, Mohamed Srour, Eylul Dogan|  
+|  Attendees :  | Nicholas Onica, İlke Özyıldız, Mohamed Srour, Eylul Dogan| 
+ 
 # Agenda  Items :
 
 -  Opening  by  chair  (1  min)  
