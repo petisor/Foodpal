@@ -7,7 +7,7 @@
 |  Location :  |  online  |  
 |  Chair  | Anastasiia Yakovleva  |  
 |  Minute  Taker  |  Maria Peterca  |  
-|  Attendees :  | Nicholas Onica, İlke Özyıldız, Mohamed Srour, Eylul Dogan| 
+|  Attendees :  | Mees Leguit, Nicholas Onica, İlke Özyıldız, Mohamed Srour, Eylul Dogan| 
  
 # Agenda  Items :
 
