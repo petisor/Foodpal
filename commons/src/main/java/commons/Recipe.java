@@ -6,6 +6,9 @@ import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.Objects;
+import java.util.List;
+import java.util.ArrayList;
+
 
 @Entity
 public class Recipe {
@@ -15,19 +18,22 @@ public class Recipe {
 
     private String title;
     private boolean favorite;
-    private boolean isPublic;
     private String createdBy;
     private String description;
 
+    @OneToMany(mappedBy = "recipe", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Ingredient> ingredients = new ArrayList<>();
+
+    @OneToMany(mappedBy = "recipe", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<PreparationStep> steps = new ArrayList<>();
 
     public Recipe() {
         // JAX-RS / Jackson needs this
     }
 
-    public Recipe( String title, String description, boolean isPublic, String createdBy) {
+    public Recipe( String title, String description, String createdBy) {
         this.title = title;
         this.favorite = false;
-        this.isPublic = isPublic;
         this.createdBy = createdBy;
         this.description = description;
     }
@@ -41,8 +47,6 @@ public class Recipe {
     public boolean isFavorite() { return favorite; }
     public void setFavorite(boolean favorite) { this.favorite = favorite; }
 
-    public boolean isPublic() { return isPublic; }
-    public void setPublic(boolean aPublic) { this.isPublic = aPublic; }
 
     public String getCreatedBy() { return createdBy; }
     public void setCreatedBy(String createdBy) { this.createdBy = createdBy; }
@@ -50,6 +54,24 @@ public class Recipe {
 
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
+
+    public List<Ingredient> getIngredients() { return ingredients; }
+    public List<PreparationStep> getSteps() { return steps; }
+
+    public void addIngredient(Ingredient ingredient) {
+        ingredients.add(ingredient);
+        ingredient.setRecipe(this);
+    }
+
+    public void removeIngredient(Ingredient ingredient) {
+        ingredients.remove(ingredient);
+        ingredient.setRecipe(null);
+    }
+
+    public void removeStep(PreparationStep step) {
+        steps.remove(step);
+        step.setRecipe(null);
+    }
 
     public void saveToDownloads() {
         // Get the user's Desktop path using getProperty
@@ -70,12 +92,12 @@ public class Recipe {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Recipe recipe = (Recipe) o;
-        return id == recipe.id && favorite == recipe.favorite && isPublic == recipe.isPublic && Objects.equals(title, recipe.title) && Objects.equals(createdBy, recipe.createdBy) && Objects.equals(description, recipe.description);
+        return id == recipe.id && favorite == recipe.favorite  && Objects.equals(title, recipe.title) && Objects.equals(createdBy, recipe.createdBy) && Objects.equals(description, recipe.description);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, title, favorite, isPublic, createdBy, description);
+        return Objects.hash(id, title, favorite,  createdBy, description);
     }
     @Override
     public String toString() {
@@ -83,7 +105,6 @@ public class Recipe {
 
         sb.append("Recipe: ").append(title).append("\n");
         sb.append("Created By: ").append(createdBy).append("\n");
-        sb.append("Public: ").append(isPublic ? "Yes" : "No").append("\n");
         sb.append("Favorite: ").append(favorite ? "Yes" : "No").append("\n\n");
 
         sb.append("Description:\n");

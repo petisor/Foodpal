@@ -43,7 +43,6 @@ public class Add_Del_RecipeCtrl {
                 return new Recipe(
                         titleField.getText(),
                         descField.getText(),
-                        publicField.isSelected(),
                         createdByField.getText()
                 );
             }
@@ -58,7 +57,7 @@ public class Add_Del_RecipeCtrl {
     @FXML
     public void deleteRecipe(long recipe_id){
         var client = ClientBuilder.newClient();
-        // I think this was the wrong url so I changed it
+        // I think this was the wrong url, so I changed it
         var response = client.target("http://localhost:8080/api/recipe/" + recipe_id + "/delete")
                 .request()
                 .delete();

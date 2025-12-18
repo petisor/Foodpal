@@ -42,14 +42,11 @@ public class DBRecipesCtrl implements Initializable {
 
     List<RecipeIngredient> ingredients = Arrays.asList(flourIngredient, eggsIngredient, milkIngredient);
 
-    PreparationSteps steps = new PreparationSteps((ArrayList<String>) Arrays.asList(
-            "Mix flour and eggs together.",
-            "Slowly add milk while stirring.",
-            "Heat a pan and pour in the batter.",
-            "Cook until golden brown on both sides."
-    ));
+    PreparationStep steps = new PreparationStep (
+            "Mix flour and eggs together."
+    );
 
-    Recipe pancakeRecipe = new Recipe("pizza","something",true,"me");
+    Recipe pancakeRecipe = new Recipe("pizza","something","me");
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {

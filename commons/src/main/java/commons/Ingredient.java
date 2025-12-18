@@ -16,6 +16,10 @@ public class Ingredient {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private long id;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "recipe_id") // this is the foreign key column
+    private Recipe recipe;
+
     private String name;
 
     // with the embed, this creates columns with nutritionalValue's attributes
@@ -30,6 +34,8 @@ public class Ingredient {
 
     public Ingredient() {
     }
+    public Recipe getRecipe() { return recipe; }
+    public void setRecipe(Recipe recipe) {this.recipe = recipe;}
 
     public Long getId() {
         return id;

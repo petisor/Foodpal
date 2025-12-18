@@ -21,9 +21,9 @@ public class RecipeController {
     public RecipeController (RecipeRepository db ) {
         this.db = db;
         /** test recipes to test search functionality, will be removed later*/
-        db.save(new Recipe("Pizza", "tomato pizza", true, "me"));
-        db.save(new Recipe("Chocolate Cake", "chocolate dessert", true, "me"));
-        db.save(new Recipe("Pancake", "breakfast treat", true, "me"));
+        db.save(new Recipe("Pizza", "tomato pizza",  "me"));
+        db.save(new Recipe("Chocolate Cake", "chocolate dessert","me"));
+        db.save(new Recipe("Pancake", "breakfast treat", "me"));
     }
 
     /**
@@ -47,30 +47,23 @@ public class RecipeController {
         return db.findAll();
     }
 
-    /**
-     * returns recipes that are public
-     * @return response entity
-     */
-    @GetMapping("/view_public")
-    public ResponseEntity<List<Recipe>> getPublicRecipes() {
-        List<Recipe> recipe = db.getAllPublicRecipes();
-        if(recipe.isEmpty())
-            return ResponseEntity.badRequest().build();
-        return ResponseEntity.ok(recipe);
+
+
+    @PutMapping("/edit")
+    public ResponseEntity<Recipe> updateRecipe(@RequestBody Recipe recipe) {
+        Recipe existing = db.findById(recipe.getId())
+                .orElseThrow(() -> new RuntimeException("Recipe not found"));
+
+        existing.setTitle(recipe.getTitle());
+        existing.setDescription(recipe.getDescription());
+        existing.setCreatedBy(recipe.getCreatedBy());
+        existing.setFavorite(recipe.isFavorite());
+
+        db.save(existing);
+        return ResponseEntity.ok(existing);
     }
 
-    /**
-     * returns recipes that are private
-     *
-     * @return response entity
-     */
-    @GetMapping("/view_private")
-    public ResponseEntity<List<Recipe>> getPrivateRecipes() {
-        List<Recipe> recipe = db.getAllPrivateRecipes();
-        if(recipe.isEmpty())
-            return ResponseEntity.badRequest().build();
-        return ResponseEntity.ok(recipe);
-    }
+
 
     @GetMapping("/search")
     public List<Recipe> SearchRecipes(@RequestParam String search) {
