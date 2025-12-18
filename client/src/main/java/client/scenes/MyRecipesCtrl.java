@@ -64,6 +64,7 @@ public class MyRecipesCtrl{
         recipeList.getSelectionModel().selectedItemProperty().addListener(
                 (observed, oldName, newName) -> showRecipe(newName)
         );
+        searchField.setOnAction(event -> searchRecipes());
 
         if (!recipeList.getItems().isEmpty()) {
             recipeList.getSelectionModel().selectFirst();

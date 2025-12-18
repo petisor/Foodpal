@@ -1,5 +1,7 @@
 package server.api;
 
+import commons.Ingredient;
+import commons.PreparationStep;
 import commons.Recipe;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,10 +22,6 @@ public class RecipeController {
      */
     public RecipeController (RecipeRepository db ) {
         this.db = db;
-        /** test recipes to test search functionality, will be removed later*/
-        db.save(new Recipe("Pizza", "tomato pizza",  "me"));
-        db.save(new Recipe("Chocolate Cake", "chocolate dessert","me"));
-        db.save(new Recipe("Pancake", "breakfast treat", "me"));
     }
 
     /**
@@ -94,20 +92,27 @@ public class RecipeController {
             } else {
                 description = description.toLowerCase();
             }
-
-            /**
-             * This section is for getting the ingredient names from the recipe
-             * it is hardcoded for now because I do not see a getIngredients method in the recipe class
-             * This part should be replaced will be replaced with the proper method after recipe class has been fixed
-             */
-            String ingredientText = "";
-            if (title.contains("cake")) {
-                ingredientText = "flour sugar egg butter";
-            } else if (title.contains("pizza")) {
-                ingredientText = "flour tomato cheese";
-            } else if (title.contains("pancake")) {
-                ingredientText = "milk flour egg";
+            /* Gathers all ingredient names into a single searchable string */
+            StringBuilder ingredientBuilder = new StringBuilder();
+            if (recipe.getIngredients() != null) {
+                for (Ingredient ingredient : recipe.getIngredients()) {
+                    if (ingredient != null && ingredient.getName() != null) {
+                        ingredientBuilder.append(ingredient.getName().toLowerCase()).append(" ");
+                    }
+                }
             }
+            String ingredientText = ingredientBuilder.toString();
+            StringBuilder stepBuilder = new StringBuilder();
+            if (recipe.getSteps() != null) {
+                for (PreparationStep step : recipe.getSteps()) {
+                    if (step != null && step.getDescription() != null) {
+                        stepBuilder.append(step.getDescription().toLowerCase()).append(" ");
+                    }
+                }
+            }
+            String stepText = stepBuilder.toString();
+
+
 
             /** assumes all words match until proven otherwise */
             boolean wordMatch = true;
@@ -117,10 +122,11 @@ public class RecipeController {
                 boolean foundInTitle = title.contains(word);
                 boolean foundInDescription = description.contains(word);
                 boolean foundInIngredients = ingredientText.contains(word);
+                boolean foundInSteps = stepText.contains(word);
                 /**
                  * if the word was not found in either the title or the description then there is no match
                  */
-                if (!foundInTitle && !foundInDescription && !foundInIngredients) {
+                if (!foundInTitle && !foundInDescription && !foundInIngredients &&!foundInSteps) {
                     wordMatch = false;
                 }
             }
