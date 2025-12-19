@@ -1,5 +1,6 @@
 package client.scenes;
 
+import client.utils.ConfigService;
 import client.utils.ServerUtils;
 import commons.*;
 import jakarta.inject.Inject;
@@ -26,6 +27,7 @@ public class RecipesCtrl {
     private final Add_Del_RecipeCtrl addDelRecipeCtrl;
     private final Edit_Update_RecipeCtrl editUpdateRecipeCtrl;
     private final Map<String, Recipe> recipeMap = new HashMap<>();
+    private final ConfigService configService;
 
     @FXML
     private ListView<String> recipeList;
@@ -46,11 +48,13 @@ public class RecipesCtrl {
     public RecipesCtrl(PrimaryCtrl primaryCtrl,
                        ServerUtils server,
                        Add_Del_RecipeCtrl addDelRecipeCtrl,
-                       Edit_Update_RecipeCtrl editUpdateRecipeCtrl) {
+                       Edit_Update_RecipeCtrl editUpdateRecipeCtrl,
+                       ConfigService configService) {
         this.primaryCtrl = primaryCtrl;
         this.server = server;
         this.addDelRecipeCtrl = addDelRecipeCtrl;
         this.editUpdateRecipeCtrl = editUpdateRecipeCtrl;
+        this.configService = configService;
     }
 
     // Navigation
@@ -69,7 +73,17 @@ public class RecipesCtrl {
         clickRefresh();
 
         recipeList.getSelectionModel().selectedItemProperty().addListener(
-                (observed, oldName, newName) -> showRecipe(newName)
+                (observed, oldName, newName) -> {
+                    if (newName == null) {
+                        return;
+                    }
+                    // We have to do this or else the initialize method breaks with the stars
+                    // basically we are cleaning up the stars for here
+                    // this does not do anything else if it not favorited beacuse
+                    // recipes without favorites won't have stars
+                    String cleanName = newName.replace("★ ", "");
+                    showRecipe(cleanName);
+                }
         );
         searchField.setOnAction(event -> searchRecipes());
 
@@ -87,8 +101,23 @@ public class RecipesCtrl {
         recipeList.getItems().clear();
 
         for (Recipe recipe : retrievedRecipeList) {
+            // this needs to be added since everytime the refresh happens,
+            // it should check if there is a change in the favorites
+            // or no (for example the config file might be changed)
+            // and refresh button should make this visible
+            if (configService.getConfig().isFavorite(recipe.getId())) {
+                recipe.setFavorite(true);
+            }
+
             recipeMap.put(recipe.getTitle(), recipe);
-            recipeList.getItems().add(recipe.getTitle());
+
+            String displayName = recipe.getTitle();
+            // this is to show the recipe is favorited (at least for now)
+            if(recipe.isFavorite()){
+                displayName += " ★";
+            }
+
+            recipeList.getItems().add(displayName);
         }
     }
 
@@ -175,6 +204,18 @@ public class RecipesCtrl {
         }
     }
 
+    @FXML
+    private void clickToggleFavorite() {
+        Recipe selected = getSelectedRecipe();
+        if (selected == null) {
+            return;
+        }
+        selected.setFavorite(configService.toggleFavorite(selected.getId()));
+        // we need this because we want to see the change when we favorite
+        // something
+        clickRefresh();
+    }
+
     public void addIngredientToRecipe(String ingredient) {
         if (ingredient != null && !ingredient.isEmpty()) {
             ingredientList.getItems().add(ingredient);
@@ -183,7 +224,12 @@ public class RecipesCtrl {
 
     private Recipe getSelectedRecipe() {
         String title = recipeList.getSelectionModel().getSelectedItem();
-        return (title != null) ? recipeMap.get(title) : null;
+        if(title == null) {
+            return null;
+        }
+        // we also have to clean here
+        String cleanTitle = title.replace(" ★", "");
+        return recipeMap.get(cleanTitle);
     }
 
     public void addPreparationStep(String step) {
@@ -222,9 +268,14 @@ public class RecipesCtrl {
     private void setupRecipeOptionsMenu() {
         MenuItem clone = new MenuItem("Clone");
         MenuItem download = new MenuItem("Download");
+        // we can put favoruting to a different place but this works for now
+        MenuItem favorite = new MenuItem("Toggle Favorite");
+
 
         clone.setOnAction(e -> clickClone());
-        recipeOptionsMenu = new ContextMenu(clone, download);
+        favorite.setOnAction(e -> clickToggleFavorite());
+
+        recipeOptionsMenu = new ContextMenu(clone, download, favorite);
     }
 
     private void clickClone() {
