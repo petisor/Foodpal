@@ -22,6 +22,7 @@ import java.net.URISyntaxException;
 
 import client.scenes.RecipesCtrl;
 import client.scenes.PrimaryCtrl;
+import client.scenes.ShoppingListCtrl;
 import client.scenes.WelcomeCtrl;
 import com.google.inject.Injector;
 import client.utils.ServerUtils;
@@ -50,9 +51,10 @@ public class Main extends Application {
 
         var welcome = FXML.load(WelcomeCtrl.class, "client", "scenes", "Welcome.fxml");
         var myRecipes=FXML.load(RecipesCtrl.class, "client", "scenes", "Recipes.fxml");
+        var shoppingList = FXML.load(ShoppingListCtrl.class, "client", "scenes", "ShoppingList.fxml");
 
         var primaryCtrl=INJECTOR.getInstance(PrimaryCtrl.class);
-        primaryCtrl.init(primaryStage, welcome, myRecipes);
+        primaryCtrl.init(primaryStage, welcome, myRecipes, shoppingList);
 
         /*Parent welcome = welcomePair.getValue();
         primaryStage.setTitle("Welcome");

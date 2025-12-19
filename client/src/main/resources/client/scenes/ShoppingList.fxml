@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="client.scenes.ShoppingListCtrl">
+    <top>
+        <ToolBar>
+            <Button text="← Back" onAction="#clickBack"/>
+            <Label text="Shopping List" style="-fx-font-size:18; -fx-font-weight:bold;" />
+        </ToolBar>
+    </top>
+    <center>
+        <ListView fx:id="shoppingListView" prefHeight="400"/>
+    </center>
+    <bottom>
+        <ToolBar>
+            <Button text="Add Item" onAction="#clickAddIngredient"/>
+            <Button text="Remove" onAction="#clickRemove"/>
+            <Button text="Reset" onAction="#clickReset"/>
+            <Button text="Download" onAction="#clickDownload"/>
+        </ToolBar>
+    </bottom>
+</BorderPane>

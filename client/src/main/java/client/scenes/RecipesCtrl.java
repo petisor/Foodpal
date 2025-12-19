@@ -35,7 +35,7 @@ public class RecipesCtrl {
 
     private ContextMenu recipeOptionsMenu;
 
-    private final PrimaryCtrl primaryCtrl; // in order to be able to go back
+    private PrimaryCtrl primaryCtrl; // in order to be able to go back
     private final ServerUtils server;
     private final Add_Del_RecipeCtrl addDelRecipeCtrl;
     private final Edit_Update_RecipeCtrl editUpdateRecipeCtrl;
@@ -49,6 +49,11 @@ public class RecipesCtrl {
         this.addDelRecipeCtrl = addDelRecipeCtrl;
         this.editUpdateRecipeCtrl = editUpdateRecipeCtrl;
     }
+
+    public void setPrimaryCtrl(PrimaryCtrl primaryCtrl) {
+        this.primaryCtrl = primaryCtrl;
+    }
+
 
     //make clickBack work by binding it to primaryCtrl
     @FXML
@@ -286,6 +291,46 @@ public class RecipesCtrl {
             recipeList.getItems().clear();
             recipeList.getItems().add("Error connecting to server");
             e.printStackTrace();
+        }
+    }
+
+    /**
+     * When adding ingredients from recipes the unit/amount is shown as "1 pcs"
+     * This is because the ingredients in the recipes currently do not have an amount/unit option when adding them
+     * once this gets fixed, the proper ingredient units/amount can be added instead of the hardcoded "1 pcs"
+     */
+    @FXML
+    private void clickAddToShoppingList() {
+        System.out.println("Add to shopping list clicked.");
+
+        Recipe recipe = getSelectedRecipe();
+        if (recipe == null) {
+            System.out.println("No recipe selected.");
+            return;
+        }
+
+        List<Ingredient> ingredients = recipe.getIngredients();
+        if (ingredients == null || ingredients.isEmpty()) {
+            ingredients = new ArrayList<>();
+            for (String name : ingredientList.getItems()) {
+                if (name != null && !name.isBlank()) {
+                    ingredients.add(new Ingredient(name.trim(), new NutritionalValue(0, 0, 0)));
+                }
+            }
+        }
+
+        // Add each ingredient manually (default 1 pc amount/unit because of no unit/amount for ingredients in a recipe)
+        if (primaryCtrl != null && primaryCtrl.getShoppingListCtrl() != null) {
+            ShoppingListCtrl shoppingListCtrl = primaryCtrl.getShoppingListCtrl();
+            for (Ingredient ingredient : ingredients) {
+                ShoppingItem item = new ShoppingItem(ingredient, 1, Unit.Piece);
+                shoppingListCtrl.getShoppingList().addItem(item);
+                shoppingListCtrl.getShoppingItems().add("1 " + Unit.Piece.getUnit() + " " + ingredient.getName());
+            }
+            shoppingListCtrl.refreshListView();
+            System.out.println("Added ingredients from '" + recipe.getTitle() + "' to shopping list.");
+        } else {
+            System.out.println("ShoppingListCtrl not ready.");
         }
     }
 }
