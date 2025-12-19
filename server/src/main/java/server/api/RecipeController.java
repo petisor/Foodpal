@@ -14,38 +14,39 @@ import java.util.List;
 @RequestMapping("/api/recipe")
 public class RecipeController {
 
-    private RecipeRepository db;
+    private final RecipeRepository db;
 
     /**
-     * constructor
-     * @param db the database
+     * Constructor
+     *
+     * @param db the recipe repository
      */
-    public RecipeController (RecipeRepository db ) {
+    public RecipeController(RecipeRepository db) {
         this.db = db;
     }
 
     /**
-     * endpoint for adding a recipe to database
+     * Endpoint for adding a recipe to the database.
+     *
      * @param recipe the recipe
      * @return the server response
      */
     @PostMapping("/")
     public ResponseEntity<Recipe> addRecipe(@RequestBody Recipe recipe) {
-        if(recipe.getTitle()==null || recipe.getDescription()==null || recipe.getCreatedBy()==null)
+        if (recipe.getTitle() == null || recipe.getDescription() == null || recipe.getCreatedBy() == null)
             return ResponseEntity.badRequest().build();
         return ResponseEntity.ok(db.save(recipe));
     }
 
     /**
-     * lists all the recipes
+     * Lists all recipes.
+     *
      * @return a list of recipe objects
      */
     @GetMapping("/view_all")
     public List<Recipe> getAllRecipes() {
         return db.findAll();
     }
-
-
 
     @PutMapping("/edit")
     public ResponseEntity<Recipe> updateRecipe(@RequestBody Recipe recipe) {
@@ -61,88 +62,70 @@ public class RecipeController {
         return ResponseEntity.ok(existing);
     }
 
-
-
+    /**
+     * Search endpoint that filters recipes by title, description, ingredients, and preparation steps.
+     */
     @GetMapping("/search")
-    public List<Recipe> SearchRecipes(@RequestParam String search) {
-        /**  Whilst the search bar is empty, all the recipes will be returned */
-        if (search == null || search.isEmpty())
+    public List<Recipe> searchRecipes(@RequestParam String search) {
+        // If search is empty, return all
+        if (search == null || search.isEmpty()) {
             return db.findAll();
-        /** Formatting the search into separate words and lowercase */
-        String lowerCaseSearch = search.toLowerCase();
-        String[] words = lowerCaseSearch.split(" ");
+        }
 
-        /** Creates a list with all recipes and a list to store the results in */
+        String[] words = search.toLowerCase().split(" ");
         List<Recipe> allRecipes = db.findAll();
         List<Recipe> results = new ArrayList<>();
 
-        /** Goes through every recipe */
         for (Recipe recipe : allRecipes) {
-            /* gets the recipe title **/
-            String title = recipe.getTitle();
-            if (title == null) {
-                title = "";
-            } else {
-                title = title.toLowerCase();
-            }
-            /* gets the recipe description **/
-            String description = recipe.getDescription();
-            if (description == null) {
-                description = "";
-            } else {
-                description = description.toLowerCase();
-            }
-            /* Gathers all ingredient names into a single searchable string */
-            StringBuilder ingredientBuilder = new StringBuilder();
+            String title = recipe.getTitle() == null ? "" : recipe.getTitle().toLowerCase();
+            String description = recipe.getDescription() == null ? "" : recipe.getDescription().toLowerCase();
+
+            // Combine all ingredients
+            StringBuilder ingredientsBuilder = new StringBuilder();
             if (recipe.getIngredients() != null) {
-                for (Ingredient ingredient : recipe.getIngredients()) {
-                    if (ingredient != null && ingredient.getName() != null) {
-                        ingredientBuilder.append(ingredient.getName().toLowerCase()).append(" ");
+                for (Ingredient ing : recipe.getIngredients()) {
+                    if (ing != null && ing.getName() != null) {
+                        ingredientsBuilder.append(ing.getName().toLowerCase()).append(" ");
                     }
                 }
             }
-            String ingredientText = ingredientBuilder.toString();
-            StringBuilder stepBuilder = new StringBuilder();
+            String ingredientsText = ingredientsBuilder.toString();
+
+            // Combine all preparation steps
+            StringBuilder stepsBuilder = new StringBuilder();
             if (recipe.getSteps() != null) {
                 for (PreparationStep step : recipe.getSteps()) {
                     if (step != null && step.getDescription() != null) {
-                        stepBuilder.append(step.getDescription().toLowerCase()).append(" ");
+                        stepsBuilder.append(step.getDescription().toLowerCase()).append(" ");
                     }
                 }
             }
-            String stepText = stepBuilder.toString();
+            String stepsText = stepsBuilder.toString();
 
-
-
-            /** assumes all words match until proven otherwise */
-            boolean wordMatch = true;
-
-            /* goes through every word **/
+            boolean match = true;
             for (String word : words) {
-                boolean foundInTitle = title.contains(word);
-                boolean foundInDescription = description.contains(word);
-                boolean foundInIngredients = ingredientText.contains(word);
-                boolean foundInSteps = stepText.contains(word);
-                /**
-                 * if the word was not found in either the title or the description then there is no match
-                 */
-                if (!foundInTitle && !foundInDescription && !foundInIngredients &&!foundInSteps) {
-                    wordMatch = false;
+                if (!(title.contains(word) ||
+                        description.contains(word) ||
+                        ingredientsText.contains(word) ||
+                        stepsText.contains(word))) {
+                    match = false;
+                    break;
                 }
             }
-            /** Add recipe to results if the words match */
-            if (wordMatch) {
+
+            if (match) {
                 results.add(recipe);
             }
         }
+
         return results;
     }
+
     @DeleteMapping("/{id}/delete")
     public ResponseEntity<Recipe> deleteRecipe(@PathVariable long id) {
         if (!db.existsById(id)) {
             return ResponseEntity.notFound().build();
         }
-
         db.deleteById(id);
         return ResponseEntity.ok().build();
     }

@@ -1,12 +1,11 @@
 package server.api;
 
-import java.util.List;
-
+import commons.Ingredient;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import commons.Ingredient;
 import server.database.IngredientRepository;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/ingredients")
@@ -21,15 +20,17 @@ public class IngredientController {
 
     /**
      * basic getAll
+     *
      * @return the list of all ingredients
      */
-    @GetMapping(path = { "", "/" })
+    @GetMapping(path = {"", "/"})
     public List<Ingredient> getAll() {
         return repo.findAll();
     }
 
     /**
      * basic find by id method
+     *
      * @param id is the id of an instance
      * @return a response whether it was able to find it or not, if found it also return the found instance
      */
@@ -43,10 +44,11 @@ public class IngredientController {
 
     /**
      * tries to add an ingredients to the database, only adds if it is a valid ingredient
+     *
      * @param ingredient is the ingredient instance
      * @return a response entity with either fail or success with the last saved ingredient
      */
-    @PostMapping(path = { "", "/" })
+    @PostMapping(path = {"", "/"})
     public ResponseEntity<Ingredient> add(@RequestBody Ingredient ingredient) {
         if (ingredient.getName() == null || ingredient.getName().isEmpty()) {
             return ResponseEntity.badRequest().build();
@@ -64,5 +66,5 @@ public class IngredientController {
         repo.deleteById(id);
         return ResponseEntity.ok("Successfully deleted"); // found and deleted
     }
-    
+
 }

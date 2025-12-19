@@ -1,28 +1,40 @@
 package client.scenes;
 
-
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import javafx.util.Pair;
 
 public class PrimaryCtrl {
+
     private Stage primaryStage;
+
     private Scene welcomeScene;
-    private Scene myRecipesScene;
+    private Scene recipesScene;
     private Scene shoppingListScene;
+    private Scene ingredientsScene;
+
     private ShoppingListCtrl shoppingListCtrl;
 
-    public void init(Stage primaryStage, Pair<WelcomeCtrl, Parent> welcome, Pair<RecipesCtrl, Parent> myRecipes,Pair<ShoppingListCtrl, Parent> shoppingList) {
-        this.primaryStage=primaryStage;
-        this.welcomeScene=new Scene(welcome.getValue());
-        this.myRecipesScene=new Scene(myRecipes.getValue());
-        this.shoppingListScene = new Scene(shoppingList.getValue());
+    public void init(Stage primaryStage,
+                     Pair<WelcomeCtrl, Parent> welcome,
+                     Pair<RecipesCtrl, Parent> recipes,
+                     Pair<ShoppingListCtrl, Parent> shoppingList,
+                     Pair<IngredientsCtrl, Parent> ingredients) {
 
+        this.primaryStage = primaryStage;
+
+        this.welcomeScene = new Scene(welcome.getValue());
+        this.recipesScene = new Scene(recipes.getValue());
+        this.shoppingListScene = new Scene(shoppingList.getValue());
+        this.ingredientsScene = new Scene(ingredients.getValue());
+
+        // Link controllers to primary control for scene switching
+        recipes.getKey().setPrimaryCtrl(this);
         shoppingList.getKey().setPrimaryCtrl(this);
+
         this.setShoppingListCtrl(shoppingList.getKey());
 
-        myRecipes.getKey().setPrimaryCtrl(this);
         showWelcome();
         primaryStage.show();
     }
@@ -32,9 +44,14 @@ public class PrimaryCtrl {
         primaryStage.setScene(welcomeScene);
     }
 
-    public void  showMyRecipes(){
-        primaryStage.setTitle("My Recipes");
-        primaryStage.setScene(myRecipesScene);
+    public void showRecipes() {
+        primaryStage.setTitle("Recipes");
+        primaryStage.setScene(recipesScene);
+    }
+
+    public void showIngredients() {
+        primaryStage.setTitle("Ingredients");
+        primaryStage.setScene(ingredientsScene);
     }
 
     public void showShoppingList() {
@@ -45,7 +62,6 @@ public class PrimaryCtrl {
         primaryStage.setScene(shoppingListScene);
     }
 
-
     public void setShoppingListCtrl(ShoppingListCtrl shoppingListCtrl) {
         this.shoppingListCtrl = shoppingListCtrl;
     }
@@ -53,6 +69,4 @@ public class PrimaryCtrl {
     public ShoppingListCtrl getShoppingListCtrl() {
         return shoppingListCtrl;
     }
-
-
 }

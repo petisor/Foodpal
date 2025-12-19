@@ -1,15 +1,14 @@
 package server.api;
 
-import static org.junit.jupiter.api.Assertions.*;
-
+import commons.Ingredient;
+import commons.NutritionalValue;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-
-
-import commons.Ingredient;
-import commons.NutritionalValue;
 import server.database.IngredientRepository;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
  * A basic test unit for both the controller and the repository's functionality
@@ -22,8 +21,8 @@ public class IngredientDatabaseTest {
 
     @Test
     public void testForRepo() {
-        NutritionalValue nutriVal = new NutritionalValue(5,3.0,7.0);
-        Ingredient ingr = new Ingredient("CoolIngredient",nutriVal);
+        NutritionalValue nutriVal = new NutritionalValue(5, 3.0, 7.0);
+        Ingredient ingr = new Ingredient("CoolIngredient", nutriVal);
 
         Ingredient savedIngr = repo.save(ingr);
         // this ensures that the save was successful

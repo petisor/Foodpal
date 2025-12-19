@@ -1,5 +1,5 @@
-
-Assuming that you have [Maven](https://maven.apache.org/install.html) installed, you can run the project out-of-the-box from your terminal via
+Assuming that you have [Maven](https://maven.apache.org/install.html) installed, you can run the project out-of-the-box
+from your terminal via
 
 	mvn -pl client -am javafx:run
 
@@ -10,7 +10,8 @@ Starting the client within your IDE (Eclipse/IntelliJ) requires setting up OpenJ
 First download (and unzip!) an [OpenJFX SDK](https://openjfx.io).
 Make sure that the download *matches your Java JDK version*.
 
-Then create a *run configuration* for the `Main` class and add the following *VM* commands (which, in IntelliJ, are hidden by default):
+Then create a *run configuration* for the `Main` class and add the following *VM* commands (which, in IntelliJ, are
+hidden by default):
 
 	--module-path="/path/to/javafx-sdk/lib"
 	--add-modules=javafx.controls,javafx.fxml,javafx.web

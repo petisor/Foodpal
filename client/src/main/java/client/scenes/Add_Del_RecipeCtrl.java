@@ -1,5 +1,8 @@
 package client.scenes;
 
+import commons.Ingredient;
+import commons.NutritionalValue;
+import commons.PreparationStep;
 import commons.Recipe;
 import jakarta.ws.rs.client.ClientBuilder;
 import jakarta.ws.rs.client.Entity;
@@ -50,12 +53,12 @@ public class Add_Del_RecipeCtrl {
         });
 
         dialog.showAndWait().ifPresent(recipe -> sendPost(recipe));
-        Recipe recipe=dialog.getResult();
+        Recipe recipe = dialog.getResult();
         return recipe;
     }
 
     @FXML
-    public void deleteRecipe(long recipe_id){
+    public void deleteRecipe(long recipe_id) {
         var client = ClientBuilder.newClient();
         // I think this was the wrong url, so I changed it
         var response = client.target("http://localhost:8080/api/recipe/" + recipe_id + "/delete")
@@ -87,31 +90,75 @@ public class Add_Del_RecipeCtrl {
         }
         return false;
     }
+
+    /**
+     * makes a new recipe based on the selected one
+     * @param original the recipe that is being cloned
+     * @return
+     */
+    public Recipe cloneRecipe(Recipe original) {
+        if (original == null) return null;
+
+        // Create new Recipe, no id copied
+        Recipe cloned = new Recipe(
+                original.getTitle(),
+                original.getDescription(),
+                original.getCreatedBy()
+        );
+        cloned.setFavorite(original.isFavorite());
+        //copy ingredients
+        for (Ingredient ing : original.getIngredients()) {
+
+            //copy nutritional value per ingredient
+            NutritionalValue nv = ing.getNutritionalValue();
+            NutritionalValue nvCopy = null;
+
+            if (nv != null) {
+                nvCopy = new NutritionalValue(
+                        nv.getFat(),
+                        nv.getProtein(),
+                        nv.getCarbohydrates()
+                );
+            }
+            Ingredient copy = new Ingredient(ing.getName(), nvCopy);
+            cloned.addIngredient(copy); // sets recipe correctly
+        }
+        //copy preparation steps
+        for (PreparationStep step : original.getSteps()) {
+            PreparationStep copy = new PreparationStep(step.getDescription());
+            copy.setRecipe(cloned);
+            cloned.getSteps().add(copy);
+        }
+        sendPost(cloned);
+        return cloned;
+    }
     /**
      * sends a post with the recipe to the target url, where it will get stored in the database
+     *
      * @param recipe the recipe that will be sent to the endpoint
      */
     public void sendPost(Recipe recipe) {
-            System.out.println(recipe);
-            var client = ClientBuilder.newClient();
-            var response = client.target("http://localhost:8080/api/recipe/")
-                    .request(MediaType.APPLICATION_JSON)
-                    .post(Entity.entity(recipe, MediaType.APPLICATION_JSON));
-            Platform.runLater(() -> {
-                        if (response.getStatus() == 200) {
-                            Recipe saved = response.readEntity(Recipe.class);
-                            showAlert("Succes", "Recipe saved: " + saved.getTitle());
-                        } else {
-                            showAlert("Fail", "Recipe failed: " + response.getStatus());
-                        }
+        System.out.println(recipe);
+        var client = ClientBuilder.newClient();
+        var response = client.target("http://localhost:8080/api/recipe/")
+                .request(MediaType.APPLICATION_JSON)
+                .post(Entity.entity(recipe, MediaType.APPLICATION_JSON));
+        Platform.runLater(() -> {
+                    if (response.getStatus() == 200) {
+                        Recipe saved = response.readEntity(Recipe.class);
+                        showAlert("Succes", "Recipe saved: " + saved.getTitle());
+                    } else {
+                        showAlert("Fail", "Recipe failed: " + response.getStatus());
                     }
-            );
+                }
+        );
 
     }
 
     /**
      * sends an alert to the user, telling if the post was successful
-     * @param status if the post was successful or not
+     *
+     * @param status  if the post was successful or not
      * @param message the message of the return status
      */
     public void showAlert(String status, String message) {
