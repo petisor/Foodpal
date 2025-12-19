@@ -19,6 +19,8 @@ import static com.google.inject.Guice.createInjector;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
+import java.util.Locale;
+import java.util.ResourceBundle;
 
 import client.scenes.MyRecipesCtrl;
 import client.scenes.PrimaryCtrl;
@@ -32,7 +34,7 @@ public class Main extends Application {
 
     //use this main
 	private static final Injector INJECTOR = createInjector(new MyModule());
-	private static final MyFXML FXML = new MyFXML(INJECTOR);
+	private static final MyFXML FXML = INJECTOR.getInstance(MyFXML.class);
 
 	public static void main(String[] args) throws URISyntaxException, IOException {
 		launch();
@@ -47,17 +49,14 @@ public class Main extends Application {
 			System.err.println(msg);
 			return;
 		}
+        var locale=new Locale("en");
+        var bundle= ResourceBundle.getBundle("messages", locale);
 
-        var welcome = FXML.load(WelcomeCtrl.class, "client", "scenes", "Welcome.fxml");
-        var myRecipes=FXML.load(MyRecipesCtrl.class, "client", "scenes", "myRecipes.fxml");
+        var welcome = FXML.load(WelcomeCtrl.class,bundle, "client", "scenes", "Welcome.fxml");
+        var myRecipes=FXML.load(MyRecipesCtrl.class, bundle, "client", "scenes", "myRecipes.fxml");
 
         var primaryCtrl=INJECTOR.getInstance(PrimaryCtrl.class);
         primaryCtrl.init(primaryStage, welcome, myRecipes);
 
-        /*Parent welcome = welcomePair.getValue();
-        primaryStage.setTitle("Welcome");
-        primaryStage.setScene(new Scene(welcome));
-        primaryStage.setMaximized(true); // now you can open the window on full screen :))))
-        primaryStage.show(); */
     }
 }

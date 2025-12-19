@@ -12,6 +12,7 @@ import javafx.stage.Stage;
 
 
 import java.io.IOException;
+import java.net.URL;
 import java.util.*;
 
 import jakarta.ws.rs.client.ClientBuilder;
@@ -32,6 +33,9 @@ public class MyRecipesCtrl{
     private Button optionsButton;
     @FXML
     private TextField searchField;
+
+    @FXML
+    private MenuButton language;
 
     private ContextMenu recipeOptionsMenu;
 
@@ -57,7 +61,10 @@ public class MyRecipesCtrl{
     }
 
     @FXML
-    private void initialize() {
+    private void initialize(URL location, ResourceBundle resourceBundle) {
+
+        setupLanguageSwitch(resourceBundle);
+
         recipeList.getItems().clear();
         clickRefresh();
 
@@ -72,7 +79,23 @@ public class MyRecipesCtrl{
         setupRecipeOptionsMenu();
     }
 
-   @FXML
+    private void setupLanguageSwitch(ResourceBundle resourceBundle) {
+        if(resourceBundle!=null){
+            language.setText(resourceBundle.getLocale().getDisplayLanguage());
+        }
+
+        MenuItem english=new MenuItem("English");
+        MenuItem dutch=new MenuItem("Dutch");
+        MenuItem romanian=new MenuItem("Romanian");
+
+        english.setOnAction(e -> primaryCtrl.changeLanguage(new Locale("en")));
+        dutch.setOnAction(e -> primaryCtrl.changeLanguage(new Locale("nl")));
+        romanian.setOnAction(e -> primaryCtrl.changeLanguage((new Locale("ro"))));
+
+        language.getItems().setAll(english, dutch, romanian);
+    }
+
+    @FXML
     private void clickRefresh(){
         ArrayList<Recipe> retrievedRecipeList = server.getAllRecipesFromDatabase();
         recipeMap.clear();
