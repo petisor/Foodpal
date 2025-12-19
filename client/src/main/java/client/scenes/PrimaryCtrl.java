@@ -1,6 +1,8 @@
 package client.scenes;
 
 
+import client.MyFXML;
+import com.google.inject.Inject;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
@@ -17,6 +19,13 @@ public class PrimaryCtrl {
     private Scene ingredientsScene;
 
     private ShoppingListCtrl shoppingListCtrl;
+
+    private final MyFXML myFXML;
+
+    @Inject
+    public PrimaryCtrl(MyFXML myFXML){
+        this.myFXML=myFXML;
+    }
 
     public void init(Stage primaryStage,
                      Pair<WelcomeCtrl, Parent> welcome,
@@ -74,15 +83,20 @@ public class PrimaryCtrl {
 
     public void changeLanguage(Locale locale){
         try{
-            ResourceBundle resourceBundle=ResourceBundle.getBundle("message", locale);
-            var welcome=myFXML.load(WelcomeCtrl.class, resourceBundle, "client", "scenes", "Welcome");
-            var recipes=myFXML.load(MyRecipesCtrl.class, resourceBundle, "client", "scenes", "MyRecipes.fxml");
+            ResourceBundle resourceBundle=ResourceBundle.getBundle("client.messages", locale);
+
+            boolean onRecipes= (primaryStage.getScene()==recipesScene);
+
+            var welcome=myFXML.load(WelcomeCtrl.class, resourceBundle, "client", "scenes", "Welcome.fxml");
+            var recipes=myFXML.load(RecipesCtrl.class, resourceBundle, "client", "scenes", "Recipes.fxml");
 
             this.welcomeScene=new Scene(welcome.getValue());
-            this.myRecipesScene=new Scene(recipes.getValue());
+            this.recipesScene=new Scene(recipes.getValue());
 
-            if(primaryStage.getScene()== myRecipesScene){
-                showMyRecipes();
+            recipes.getKey().setPrimaryCtrl(this);
+
+            if(onRecipes){
+                showRecipes();
             } else
             {
                 showWelcome();

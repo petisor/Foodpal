@@ -8,6 +8,7 @@ import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.MediaType;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.fxml.Initializable;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
@@ -21,7 +22,7 @@ import java.util.Map;
 import java.net.URL;
 import java.util.*;
 
-public class RecipesCtrl {
+public class RecipesCtrl implements Initializable {
 
     private final PrimaryCtrl primaryCtrl; // For navigation
     private final ServerUtils server;
@@ -29,7 +30,7 @@ public class RecipesCtrl {
     private final Edit_Update_RecipeCtrl editUpdateRecipeCtrl;
     private final Map<String, Recipe> recipeMap = new HashMap<>();
 
-public class MyRecipesCtrl{
+
     @FXML
     private ListView<String> recipeList;
     @FXML
@@ -69,13 +70,13 @@ public class MyRecipesCtrl{
         primaryCtrl.showWelcome();
     }
 
-    @FXML
-    private void initialize(URL location, ResourceBundle resourceBundle) {
+    @Override
+    public void initialize(URL location, ResourceBundle resourceBundle) {
 
-        setupLanguageSwitch(resourceBundle);
-
-        recipeList.getItems().clear();
-        clickRefresh();
+        if(recipeList!=null){
+            recipeList.getItems().clear();
+            clickRefresh();
+        }
 
         recipeList.getSelectionModel().selectedItemProperty().addListener(
                 (observed, oldName, newName) -> showRecipe(newName)
@@ -87,6 +88,7 @@ public class MyRecipesCtrl{
         }
 
         setupRecipeOptionsMenu();
+        setupLanguageSwitch(resourceBundle);
     }
 
     private void setupLanguageSwitch(ResourceBundle resourceBundle) {
@@ -105,8 +107,7 @@ public class MyRecipesCtrl{
         language.getItems().setAll(english, dutch, romanian);
     }
 
-    @FXML
-    private void clickRefresh(){
+
     @FXML
     private void clickRefresh() {
         ArrayList<Recipe> retrievedRecipeList = server.getAllRecipesFromDatabase();
