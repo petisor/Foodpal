@@ -16,37 +16,39 @@ public class RecipeController {
 
     /**
      * constructor
+     *
      * @param db the database
      */
-    public RecipeController (RecipeRepository db ) {
+    public RecipeController(RecipeRepository db) {
         this.db = db;
         /** test recipes to test search functionality, will be removed later*/
-        db.save(new Recipe("Pizza", "tomato pizza",  "me"));
-        db.save(new Recipe("Chocolate Cake", "chocolate dessert","me"));
+        db.save(new Recipe("Pizza", "tomato pizza", "me"));
+        db.save(new Recipe("Chocolate Cake", "chocolate dessert", "me"));
         db.save(new Recipe("Pancake", "breakfast treat", "me"));
     }
 
     /**
      * endpoint for adding a recipe to database
+     *
      * @param recipe the recipe
      * @return the server response
      */
     @PostMapping("/")
     public ResponseEntity<Recipe> addRecipe(@RequestBody Recipe recipe) {
-        if(recipe.getTitle()==null || recipe.getDescription()==null || recipe.getCreatedBy()==null)
+        if (recipe.getTitle() == null || recipe.getDescription() == null || recipe.getCreatedBy() == null)
             return ResponseEntity.badRequest().build();
         return ResponseEntity.ok(db.save(recipe));
     }
 
     /**
      * lists all the recipes
+     *
      * @return a list of recipe objects
      */
     @GetMapping("/view_all")
     public List<Recipe> getAllRecipes() {
         return db.findAll();
     }
-
 
 
     @PutMapping("/edit")
@@ -62,7 +64,6 @@ public class RecipeController {
         db.save(existing);
         return ResponseEntity.ok(existing);
     }
-
 
 
     @GetMapping("/search")
@@ -131,6 +132,7 @@ public class RecipeController {
         }
         return results;
     }
+
     @DeleteMapping("/{id}/delete")
     public ResponseEntity<Recipe> deleteRecipe(@PathVariable long id) {
         if (!db.existsById(id)) {

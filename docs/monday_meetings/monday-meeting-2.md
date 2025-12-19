@@ -1,25 +1,26 @@
-
 ## Monday meeting 2 (task division)
 
-We outlined the structure of our food pall application, outlining our base classes and the functionality that we will implement along with dividing the tasks.
+We outlined the structure of our food pall application, outlining our base classes and the functionality that we will
+implement along with dividing the tasks.
 
 * 2 People will work on the base classes (Mohamed and Mees)
 * 2 People will work on javaFX (Anastasiia and Maria)
-    -Anastasiia: Welcome scene
-    -Maria: Single recipe scene
+  -Anastasiia: Welcome scene
+  -Maria: Single recipe scene
 * 2 People will work on spring boot (İlke and Nicholas)
 * Someone will copy paste the IP checkstyle for extra lines.
 
 **Ask the TA next friday about:**
+
 * Javadoc
 * Line coverage
 
 **We should start with the base classes:**
+
 * Recipes
 * Shopping list
 * Ingredients (with the nutritional value inside the ingredient class)
 * Preperation
-
 
 Local functionality is handled using the config file.
 
@@ -35,21 +36,22 @@ Local functionality is handled using the config file.
 * edit
 * recipe_id (if there is a match, the user can add/delete/edit the recipeMocks)
 
+**Classes and their fields:**
 
-**Classes and their fields:** 
+**Ingredient(all of the nutrients are per 100 grams):**
 
-**Ingredient(all of the nutrients are per 100 grams):** 
 * Protein
 * Fat
 * Carbs
 * Calories
 
 **Recipe:**
+
 * List of the class recipeMock ingredient.
 * Preperation (as a class)
 * Favourite
 * Listing all of the ingredients.
-* Nutritional value 
+* Nutritional value
 * Quantity list of all the individual ingredients.
 * Name
 * Scaling recipeMocks (servings)

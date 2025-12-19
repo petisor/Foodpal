@@ -1,3 +1,11 @@
+|               |                                                                        |  
+|---------------|------------------------------------------------------------------------|  
+| Date :        | 18.12.2025                                                             |  
+| Time :        | 14.45                                                                  |  
+| Location :    | online                                                                 |  
+| Chair         | Anastasiia Yakovleva                                                   |  
+| Minute  Taker | Maria Peterca                                                          |  
+| Attendees :   | Mees Leguit, Nicholas Onica, İlke Özyıldız, Mohamed Srour, Eylul Dogan | 
 
 
 | | |  

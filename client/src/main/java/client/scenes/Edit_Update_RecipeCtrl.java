@@ -39,11 +39,11 @@ public class Edit_Update_RecipeCtrl {
 
         dialog.setResultConverter(button -> {
             if (button == ButtonType.OK) {
-                if(titleField.getText() != null && !titleField.getText().isEmpty() )
+                if (titleField.getText() != null && !titleField.getText().isEmpty())
                     recipe.setTitle(titleField.getText());
-                if(createdByField.getText() != null && !createdByField.getText().isEmpty() )
+                if (createdByField.getText() != null && !createdByField.getText().isEmpty())
                     recipe.setCreatedBy(createdByField.getText());
-                if(descField.getText()!=null && !descField.getText().isEmpty())
+                if (descField.getText() != null && !descField.getText().isEmpty())
                     recipe.setDescription(descField.getText());
 
                 recipe.setFavorite(favouriteField.isSelected());
@@ -55,8 +55,8 @@ public class Edit_Update_RecipeCtrl {
         dialog.showAndWait().ifPresent(recipe1 -> UpdateRecipe(recipe1));
         return dialog.getResult();
     }
-    public void UpdateRecipe(Recipe recipe)
-    {
+
+    public void UpdateRecipe(Recipe recipe) {
         try {
             var client = ClientBuilder.newClient();
             var response = client.target("http://localhost:8080/api/recipe/edit")
@@ -75,8 +75,8 @@ public class Edit_Update_RecipeCtrl {
             e.printStackTrace();
         }
     }
-    public void alert(String status,String mes)
-    {
+
+    public void alert(String status, String mes) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle(status);
         alert.setHeaderText(null);
