@@ -27,9 +27,9 @@ public class MyModule implements Module {
     public void configure(Binder binder) {
 
         binder.bind(PrimaryCtrl.class).in(Scopes.SINGLETON);
-       binder.bind(RecipesCtrl.class).in(Scopes.SINGLETON);
+        binder.bind(RecipesCtrl.class).in(Scopes.SINGLETON);
         binder.bind(WelcomeCtrl.class).in(Scopes.SINGLETON);
-       binder.bind(AddIngredient.class).in(Scopes.SINGLETON);
+        binder.bind(AddIngredient.class).in(Scopes.SINGLETON);
         binder.bind(Add_Del_RecipeCtrl.class).in(Scopes.SINGLETON);
         binder.bind(Edit_Update_RecipeCtrl.class).in(Scopes.SINGLETON);
     }

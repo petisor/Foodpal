@@ -1,8 +1,13 @@
 package client.scenes;
 
 import client.utils.ServerUtils;
-import commons.*;
+import commons.Ingredient;
+import commons.PreparationStep;
+import commons.Recipe;
 import jakarta.inject.Inject;
+import jakarta.ws.rs.client.ClientBuilder;
+import jakarta.ws.rs.core.GenericType;
+import jakarta.ws.rs.core.MediaType;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -10,16 +15,19 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
 
-
 import java.io.IOException;
-import java.util.*;
-
-import jakarta.ws.rs.client.ClientBuilder;
-import jakarta.ws.rs.core.GenericType;
-import jakarta.ws.rs.core.MediaType;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 
 public class RecipesCtrl {
+    private final PrimaryCtrl primaryCtrl; // in order to be able to go back
+    private final ServerUtils server;
+    private final Add_Del_RecipeCtrl addDelRecipeCtrl;
+    private final Edit_Update_RecipeCtrl editUpdateRecipeCtrl;
+    private final Map<String, Recipe> recipeMap = new HashMap<>();//this uses the actual recipe class that is good
     @FXML
     private ListView<String> recipeList;
     @FXML
@@ -32,15 +40,7 @@ public class RecipesCtrl {
     private Button optionsButton;
     @FXML
     private TextField searchField;
-
     private ContextMenu recipeOptionsMenu;
-
-    private final PrimaryCtrl primaryCtrl; // in order to be able to go back
-    private final ServerUtils server;
-    private final Add_Del_RecipeCtrl addDelRecipeCtrl;
-    private final Edit_Update_RecipeCtrl editUpdateRecipeCtrl;
-
-    private final Map<String,Recipe> recipeMap=new HashMap<>();//this uses the actual recipe class that is good
 
     @Inject // basic injection
     public RecipesCtrl(PrimaryCtrl primaryCtrl, ServerUtils server, Add_Del_RecipeCtrl addDelRecipeCtrl, Edit_Update_RecipeCtrl editUpdateRecipeCtrl) {
@@ -72,17 +72,18 @@ public class RecipesCtrl {
         setupRecipeOptionsMenu();
     }
 
-   @FXML
-    private void clickRefresh(){
+    @FXML
+    private void clickRefresh() {
         ArrayList<Recipe> retrievedRecipeList = server.getAllRecipesFromDatabase();
         recipeMap.clear();
         // without this it adds the newly added things again and again lol
         recipeList.getItems().clear();
-        for(int i = 0; i < retrievedRecipeList.size(); i++){
+        for (int i = 0; i < retrievedRecipeList.size(); i++) {
             recipeMap.put(retrievedRecipeList.get(i).getTitle(), retrievedRecipeList.get(i));
             recipeList.getItems().add(retrievedRecipeList.get(i).getTitle());
         }
     }
+
     @FXML
     private void clickEditRecipe() {
         String selectedRecipe = recipeList.getSelectionModel().getSelectedItem();
@@ -99,19 +100,21 @@ public class RecipesCtrl {
             }
         }
     }
+
     @FXML
-    private void clickAddRecipe(){
-        Recipe r=addDelRecipeCtrl.addRecipeDetails();
+    private void clickAddRecipe() {
+        Recipe r = addDelRecipeCtrl.addRecipeDetails();
         recipeMap.put(r.getTitle(), r);
         clickRefresh();
     }
+
     @FXML
-    private void clickDeleteRecipe(){
+    private void clickDeleteRecipe() {
         String selectedRecipe = recipeList.getSelectionModel().getSelectedItem();
-        Recipe recipe=recipeMap.get(selectedRecipe);
-        Add_Del_RecipeCtrl addDelRecipeCtrl =new Add_Del_RecipeCtrl();
-        boolean ok=addDelRecipeCtrl.confirmDeleteRecipe(recipe);
-        if(ok) {
+        Recipe recipe = recipeMap.get(selectedRecipe);
+        Add_Del_RecipeCtrl addDelRecipeCtrl = new Add_Del_RecipeCtrl();
+        boolean ok = addDelRecipeCtrl.confirmDeleteRecipe(recipe);
+        if (ok) {
 
             if (selectedRecipe != null) {
                 System.out.println("Recipe selected: " + selectedRecipe);
@@ -130,7 +133,7 @@ public class RecipesCtrl {
     }
 
     @FXML
-    private void clickShoppingList(){
+    private void clickShoppingList() {
         System.out.println("Shopping list button clicked");
     }
 
@@ -154,7 +157,7 @@ public class RecipesCtrl {
     }
 
     @FXML
-    private void clickAddPreparation(){
+    private void clickAddPreparation() {
         System.out.println("Add preparation step button clicked");
         try {
             // same implementation as in clickAddIngredient
@@ -182,7 +185,7 @@ public class RecipesCtrl {
 
     private Recipe getSelectedRecipe() {
         String title = recipeList.getSelectionModel().getSelectedItem();
-        if(title != null && recipeMap.get(title) != null) {
+        if (title != null && recipeMap.get(title) != null) {
             return recipeMap.get(title);
         }
         return null;
@@ -190,6 +193,7 @@ public class RecipesCtrl {
 
     /**
      * This is to add the addition of user's step in the UI
+     *
      * @param step is the string user types in the addPrepStep field
      */
     public void addPreparationStep(String step) {
@@ -198,8 +202,8 @@ public class RecipesCtrl {
         }
     }
 
-    private void showRecipe(String name){
-        if(name==null){
+    private void showRecipe(String name) {
+        if (name == null) {
             recipeName.setText("");
             ingredientList.getItems().clear();
             preparationList.getItems().clear();
@@ -213,7 +217,7 @@ public class RecipesCtrl {
             // Show all ingredients
             if (r.getIngredients() != null) {
                 for (Ingredient ing : r.getIngredients()) {
-                    ingredientList.getItems().add( ing.getName());
+                    ingredientList.getItems().add(ing.getName());
                 }
             }
 
@@ -228,7 +232,7 @@ public class RecipesCtrl {
         }
 
         Recipe recipe = recipeMap.get(name);
-        if(recipe != null){
+        if (recipe != null) {
             recipeName.setText(recipe.getTitle());
             if (recipe.getDescription() != null) {
                 ingredientList.getItems().setAll(recipe.getDescription());
@@ -239,6 +243,7 @@ public class RecipesCtrl {
             preparationList.getItems().clear();
         }
     }
+
     // method for setting up the options per recipe menu(opens when 3 dots in the top right is clicked)
     private void setupRecipeOptionsMenu() {
         MenuItem clone = new MenuItem("Clone");
@@ -248,6 +253,7 @@ public class RecipesCtrl {
 
         recipeOptionsMenu = new ContextMenu(clone, download);
     }
+
     //opens the recipe options
     @FXML
     private void openRecipeOptions() {
@@ -270,11 +276,12 @@ public class RecipesCtrl {
 
             List<Recipe> found = target
                     .request(MediaType.APPLICATION_JSON)
-                    .get(new GenericType<List<Recipe>>() {});
+                    .get(new GenericType<List<Recipe>>() {
+                    });
 
             recipeList.getItems().clear();
 
-            if(found.isEmpty()){
+            if (found.isEmpty()) {
                 recipeList.getItems().add("No recipes found");
             } else {
                 for (Recipe recipe : found) {

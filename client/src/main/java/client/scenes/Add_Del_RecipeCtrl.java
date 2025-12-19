@@ -50,12 +50,12 @@ public class Add_Del_RecipeCtrl {
         });
 
         dialog.showAndWait().ifPresent(recipe -> sendPost(recipe));
-        Recipe recipe=dialog.getResult();
+        Recipe recipe = dialog.getResult();
         return recipe;
     }
 
     @FXML
-    public void deleteRecipe(long recipe_id){
+    public void deleteRecipe(long recipe_id) {
         var client = ClientBuilder.newClient();
         // I think this was the wrong url, so I changed it
         var response = client.target("http://localhost:8080/api/recipe/" + recipe_id + "/delete")
@@ -87,31 +87,34 @@ public class Add_Del_RecipeCtrl {
         }
         return false;
     }
+
     /**
      * sends a post with the recipe to the target url, where it will get stored in the database
+     *
      * @param recipe the recipe that will be sent to the endpoint
      */
     public void sendPost(Recipe recipe) {
-            System.out.println(recipe);
-            var client = ClientBuilder.newClient();
-            var response = client.target("http://localhost:8080/api/recipe/")
-                    .request(MediaType.APPLICATION_JSON)
-                    .post(Entity.entity(recipe, MediaType.APPLICATION_JSON));
-            Platform.runLater(() -> {
-                        if (response.getStatus() == 200) {
-                            Recipe saved = response.readEntity(Recipe.class);
-                            showAlert("Succes", "Recipe saved: " + saved.getTitle());
-                        } else {
-                            showAlert("Fail", "Recipe failed: " + response.getStatus());
-                        }
+        System.out.println(recipe);
+        var client = ClientBuilder.newClient();
+        var response = client.target("http://localhost:8080/api/recipe/")
+                .request(MediaType.APPLICATION_JSON)
+                .post(Entity.entity(recipe, MediaType.APPLICATION_JSON));
+        Platform.runLater(() -> {
+                    if (response.getStatus() == 200) {
+                        Recipe saved = response.readEntity(Recipe.class);
+                        showAlert("Succes", "Recipe saved: " + saved.getTitle());
+                    } else {
+                        showAlert("Fail", "Recipe failed: " + response.getStatus());
                     }
-            );
+                }
+        );
 
     }
 
     /**
      * sends an alert to the user, telling if the post was successful
-     * @param status if the post was successful or not
+     *
+     * @param status  if the post was successful or not
      * @param message the message of the return status
      */
     public void showAlert(String status, String message) {

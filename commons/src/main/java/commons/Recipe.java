@@ -5,9 +5,9 @@ import jakarta.persistence.*;
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.util.Objects;
-import java.util.List;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 
 
 @Entity
@@ -31,32 +31,62 @@ public class Recipe {
         // JAX-RS / Jackson needs this
     }
 
-    public Recipe( String title, String description, String createdBy) {
+    public Recipe(String title, String description, String createdBy) {
         this.title = title;
         this.favorite = false;
         this.createdBy = createdBy;
         this.description = description;
     }
 
-    public long getId() { return id; }
-    public void setId(int id) { this.id = id; }
+    public long getId() {
+        return id;
+    }
 
-    public String getTitle() { return title; }
-    public void setTitle(String title) { this.title = title; }
+    public void setId(int id) {
+        this.id = id;
+    }
 
-    public boolean isFavorite() { return favorite; }
-    public void setFavorite(boolean favorite) { this.favorite = favorite; }
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public boolean isFavorite() {
+        return favorite;
+    }
+
+    public void setFavorite(boolean favorite) {
+        this.favorite = favorite;
+    }
 
 
-    public String getCreatedBy() { return createdBy; }
-    public void setCreatedBy(String createdBy) { this.createdBy = createdBy; }
+    public String getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(String createdBy) {
+        this.createdBy = createdBy;
+    }
 
 
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
+    public String getDescription() {
+        return description;
+    }
 
-    public List<Ingredient> getIngredients() { return ingredients; }
-    public List<PreparationStep> getSteps() { return steps; }
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public List<Ingredient> getIngredients() {
+        return ingredients;
+    }
+
+    public List<PreparationStep> getSteps() {
+        return steps;
+    }
 
     public void addIngredient(Ingredient ingredient) {
         ingredients.add(ingredient);
@@ -92,13 +122,14 @@ public class Recipe {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Recipe recipe = (Recipe) o;
-        return id == recipe.id && favorite == recipe.favorite  && Objects.equals(title, recipe.title) && Objects.equals(createdBy, recipe.createdBy) && Objects.equals(description, recipe.description);
+        return id == recipe.id && favorite == recipe.favorite && Objects.equals(title, recipe.title) && Objects.equals(createdBy, recipe.createdBy) && Objects.equals(description, recipe.description);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, title, favorite,  createdBy, description);
+        return Objects.hash(id, title, favorite, createdBy, description);
     }
+
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
