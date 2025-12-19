@@ -19,7 +19,7 @@ import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.MediaType;
 
 
-public class MyRecipesCtrl{
+public class RecipesCtrl {
     @FXML
     private ListView<String> recipeList;
     @FXML
@@ -43,7 +43,7 @@ public class MyRecipesCtrl{
     private final Map<String,Recipe> recipeMap=new HashMap<>();//this uses the actual recipe class that is good
 
     @Inject // basic injection
-    public MyRecipesCtrl(PrimaryCtrl primaryCtrl, ServerUtils server, Add_Del_RecipeCtrl addDelRecipeCtrl,Edit_Update_RecipeCtrl editUpdateRecipeCtrl) {
+    public RecipesCtrl(PrimaryCtrl primaryCtrl, ServerUtils server, Add_Del_RecipeCtrl addDelRecipeCtrl, Edit_Update_RecipeCtrl editUpdateRecipeCtrl) {
         this.primaryCtrl = primaryCtrl;
         this.server = server;
         this.addDelRecipeCtrl = addDelRecipeCtrl;
