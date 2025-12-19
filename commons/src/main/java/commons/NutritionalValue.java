@@ -22,7 +22,9 @@ public class NutritionalValue {
     public NutritionalValue() {
     }
 
-    /** Constructs an object with the fat/protein/carbohydrate amounts inputted */
+    /**
+     * Constructs an object with the fat/protein/carbohydrate amounts inputted
+     */
     public NutritionalValue(double fat, double protein, double carbohydrates) {
         this.fat = fat;
         this.protein = protein;
@@ -30,28 +32,33 @@ public class NutritionalValue {
     }
 
 
-
     public double getFat() {
         return fat;
-    }
-    public double getProtein() {
-        return protein;
-    }
-    public double getCarbohydrates() {
-        return carbohydrates;
     }
 
     public void setFat(double fat) {
         this.fat = fat;
     }
+
+    public double getProtein() {
+        return protein;
+    }
+
     public void setProtein(double protein) {
         this.protein = protein;
     }
+
+    public double getCarbohydrates() {
+        return carbohydrates;
+    }
+
     public void setCarbohydrates(double carbohydrates) {
         this.carbohydrates = carbohydrates;
     }
 
-    /** Gives the amount of calories per 100 grams */
+    /**
+     * Gives the amount of calories per 100 grams
+     */
     public double getKcal() {
         return fat * 9 + protein * 4 + carbohydrates * 4;
     }
@@ -73,6 +80,6 @@ public class NutritionalValue {
     @Override
     public String toString() {
         return "fat: " + fat + "g, " + "protein: " + protein + "g, "
-        + "carbohydrates: " + carbohydrates + "g, "+ "Kcal/100g: " + getKcal();
+                + "carbohydrates: " + carbohydrates + "g, " + "Kcal/100g: " + getKcal();
     }
 }

@@ -1,8 +1,6 @@
 package client.scenes;
 
 
-import client.MyFXML;
-import com.google.inject.Inject;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
@@ -14,18 +12,31 @@ import java.util.ResourceBundle;
 public class PrimaryCtrl {
     private Stage primaryStage;
     private Scene welcomeScene;
-    private Scene myRecipesScene;
-    private final MyFXML myFXML;
+    private Scene recipesScene;
+    private Scene shoppingListScene;
+    private Scene ingredientsScene;
 
+    private ShoppingListCtrl shoppingListCtrl;
 
-    @Inject
-    public PrimaryCtrl(MyFXML myFXML){
-        this.myFXML=myFXML;
-    }
-    public void init(Stage primaryStage, Pair<WelcomeCtrl, Parent> welcome, Pair<MyRecipesCtrl, Parent> myRecipes) {
-        this.primaryStage=primaryStage;
-        this.welcomeScene=new Scene(welcome.getValue());
-        this.myRecipesScene=new Scene(myRecipes.getValue());
+    public void init(Stage primaryStage,
+                     Pair<WelcomeCtrl, Parent> welcome,
+                     Pair<RecipesCtrl, Parent> recipes,
+                     Pair<ShoppingListCtrl, Parent> shoppingList,
+                     Pair<IngredientsCtrl, Parent> ingredients) {
+
+        this.primaryStage = primaryStage;
+
+        this.welcomeScene = new Scene(welcome.getValue());
+        this.recipesScene = new Scene(recipes.getValue());
+        this.shoppingListScene = new Scene(shoppingList.getValue());
+        this.ingredientsScene = new Scene(ingredients.getValue());
+
+        // Link controllers to primary control for scene switching
+        recipes.getKey().setPrimaryCtrl(this);
+        shoppingList.getKey().setPrimaryCtrl(this);
+
+        this.setShoppingListCtrl(shoppingList.getKey());
+
         showWelcome();
         primaryStage.show();
     }
@@ -35,9 +46,30 @@ public class PrimaryCtrl {
         primaryStage.setScene(welcomeScene);
     }
 
-    public void  showMyRecipes(){
-        primaryStage.setTitle("My Recipes");
-        primaryStage.setScene(myRecipesScene);
+    public void showRecipes() {
+        primaryStage.setTitle("Recipes");
+        primaryStage.setScene(recipesScene);
+    }
+
+    public void showIngredients() {
+        primaryStage.setTitle("Ingredients");
+        primaryStage.setScene(ingredientsScene);
+    }
+
+    public void showShoppingList() {
+        primaryStage.setTitle("Shopping List");
+        if (shoppingListCtrl != null) {
+            shoppingListCtrl.refreshListView();
+        }
+        primaryStage.setScene(shoppingListScene);
+    }
+
+    public void setShoppingListCtrl(ShoppingListCtrl shoppingListCtrl) {
+        this.shoppingListCtrl = shoppingListCtrl;
+    }
+
+    public ShoppingListCtrl getShoppingListCtrl() {
+        return shoppingListCtrl;
     }
 
     public void changeLanguage(Locale locale){

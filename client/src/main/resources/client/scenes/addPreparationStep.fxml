@@ -5,16 +5,21 @@
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.AnchorPane?>
 
-<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="56.0" prefWidth="517.0" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="client.scenes.AddPreparationStepCtrl">
+<AnchorPane xmlns:fx="http://javafx.com/fxml/1" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
+            prefHeight="56.0" prefWidth="517.0" xmlns="http://javafx.com/javafx/25"
+            fx:controller="client.scenes.AddPreparationStepCtrl">
     <children>
-        <TextField fx:id="fieldStepString" layoutX="14.0" layoutY="15.0" prefHeight="27.0" prefWidth="359.0" promptText="Please provide your preparation step (a single line at a time)" AnchorPane.topAnchor="15.0" />
+        <TextField fx:id="fieldStepString" layoutX="14.0" layoutY="15.0" prefHeight="27.0" prefWidth="359.0"
+                   promptText="Please provide your preparation step (a single line at a time)"
+                   AnchorPane.topAnchor="15.0"/>
 
-        <Button cancelButton="true" layoutX="383.0" layoutY="16.0" mnemonicParsing="false" onAction="#onCancel" text="Cancel">
+        <Button cancelButton="true" layoutX="383.0" layoutY="16.0" mnemonicParsing="false" onAction="#onCancel"
+                text="Cancel">
             <opaqueInsets>
-                <Insets />
+                <Insets/>
             </opaqueInsets>
         </Button>
 
-        <Button layoutX="443.0" layoutY="16.0" mnemonicParsing="false" onAction="#onAddStep" text="Add Step" />
+        <Button layoutX="443.0" layoutY="16.0" mnemonicParsing="false" onAction="#onAddStep" text="Add Step"/>
     </children>
 </AnchorPane>

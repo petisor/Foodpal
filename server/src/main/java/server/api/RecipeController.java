@@ -1,5 +1,7 @@
 package server.api;
 
+import commons.Ingredient;
+import commons.PreparationStep;
 import commons.Recipe;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -12,42 +14,39 @@ import java.util.List;
 @RequestMapping("/api/recipe")
 public class RecipeController {
 
-    private RecipeRepository db;
+    private final RecipeRepository db;
 
     /**
-     * constructor
-     * @param db the database
+     * Constructor
+     *
+     * @param db the recipe repository
      */
-    public RecipeController (RecipeRepository db ) {
+    public RecipeController(RecipeRepository db) {
         this.db = db;
-        /** test recipes to test search functionality, will be removed later*/
-        db.save(new Recipe("Pizza", "tomato pizza",  "me"));
-        db.save(new Recipe("Chocolate Cake", "chocolate dessert","me"));
-        db.save(new Recipe("Pancake", "breakfast treat", "me"));
     }
 
     /**
-     * endpoint for adding a recipe to database
+     * Endpoint for adding a recipe to the database.
+     *
      * @param recipe the recipe
      * @return the server response
      */
     @PostMapping("/")
     public ResponseEntity<Recipe> addRecipe(@RequestBody Recipe recipe) {
-        if(recipe.getTitle()==null || recipe.getDescription()==null || recipe.getCreatedBy()==null)
+        if (recipe.getTitle() == null || recipe.getDescription() == null || recipe.getCreatedBy() == null)
             return ResponseEntity.badRequest().build();
         return ResponseEntity.ok(db.save(recipe));
     }
 
     /**
-     * lists all the recipes
+     * Lists all recipes.
+     *
      * @return a list of recipe objects
      */
     @GetMapping("/view_all")
     public List<Recipe> getAllRecipes() {
         return db.findAll();
     }
-
-
 
     @PutMapping("/edit")
     public ResponseEntity<Recipe> updateRecipe(@RequestBody Recipe recipe) {
@@ -63,80 +62,70 @@ public class RecipeController {
         return ResponseEntity.ok(existing);
     }
 
-
-
+    /**
+     * Search endpoint that filters recipes by title, description, ingredients, and preparation steps.
+     */
     @GetMapping("/search")
-    public List<Recipe> SearchRecipes(@RequestParam String search) {
-        /**  Whilst the search bar is empty, all the recipes will be returned */
-        if (search == null || search.isEmpty())
+    public List<Recipe> searchRecipes(@RequestParam String search) {
+        // If search is empty, return all
+        if (search == null || search.isEmpty()) {
             return db.findAll();
-        /** Formatting the search into separate words and lowercase */
-        String lowerCaseSearch = search.toLowerCase();
-        String[] words = lowerCaseSearch.split(" ");
+        }
 
-        /** Creates a list with all recipes and a list to store the results in */
+        String[] words = search.toLowerCase().split(" ");
         List<Recipe> allRecipes = db.findAll();
         List<Recipe> results = new ArrayList<>();
 
-        /** Goes through every recipe */
         for (Recipe recipe : allRecipes) {
-            /* gets the recipe title **/
-            String title = recipe.getTitle();
-            if (title == null) {
-                title = "";
-            } else {
-                title = title.toLowerCase();
-            }
-            /* gets the recipe description **/
-            String description = recipe.getDescription();
-            if (description == null) {
-                description = "";
-            } else {
-                description = description.toLowerCase();
-            }
+            String title = recipe.getTitle() == null ? "" : recipe.getTitle().toLowerCase();
+            String description = recipe.getDescription() == null ? "" : recipe.getDescription().toLowerCase();
 
-            /**
-             * This section is for getting the ingredient names from the recipe
-             * it is hardcoded for now because I do not see a getIngredients method in the recipe class
-             * This part should be replaced will be replaced with the proper method after recipe class has been fixed
-             */
-            String ingredientText = "";
-            if (title.contains("cake")) {
-                ingredientText = "flour sugar egg butter";
-            } else if (title.contains("pizza")) {
-                ingredientText = "flour tomato cheese";
-            } else if (title.contains("pancake")) {
-                ingredientText = "milk flour egg";
-            }
-
-            /** assumes all words match until proven otherwise */
-            boolean wordMatch = true;
-
-            /* goes through every word **/
-            for (String word : words) {
-                boolean foundInTitle = title.contains(word);
-                boolean foundInDescription = description.contains(word);
-                boolean foundInIngredients = ingredientText.contains(word);
-                /**
-                 * if the word was not found in either the title or the description then there is no match
-                 */
-                if (!foundInTitle && !foundInDescription && !foundInIngredients) {
-                    wordMatch = false;
+            // Combine all ingredients
+            StringBuilder ingredientsBuilder = new StringBuilder();
+            if (recipe.getIngredients() != null) {
+                for (Ingredient ing : recipe.getIngredients()) {
+                    if (ing != null && ing.getName() != null) {
+                        ingredientsBuilder.append(ing.getName().toLowerCase()).append(" ");
+                    }
                 }
             }
-            /** Add recipe to results if the words match */
-            if (wordMatch) {
+            String ingredientsText = ingredientsBuilder.toString();
+
+            // Combine all preparation steps
+            StringBuilder stepsBuilder = new StringBuilder();
+            if (recipe.getSteps() != null) {
+                for (PreparationStep step : recipe.getSteps()) {
+                    if (step != null && step.getDescription() != null) {
+                        stepsBuilder.append(step.getDescription().toLowerCase()).append(" ");
+                    }
+                }
+            }
+            String stepsText = stepsBuilder.toString();
+
+            boolean match = true;
+            for (String word : words) {
+                if (!(title.contains(word) ||
+                        description.contains(word) ||
+                        ingredientsText.contains(word) ||
+                        stepsText.contains(word))) {
+                    match = false;
+                    break;
+                }
+            }
+
+            if (match) {
                 results.add(recipe);
             }
         }
+
         return results;
     }
+
     @DeleteMapping("/{id}/delete")
     public ResponseEntity<Recipe> deleteRecipe(@PathVariable long id) {
         if (!db.existsById(id)) {
             return ResponseEntity.notFound().build();
         }
-
         db.deleteById(id);
         return ResponseEntity.ok().build();
     }

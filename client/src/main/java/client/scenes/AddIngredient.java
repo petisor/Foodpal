@@ -18,7 +18,7 @@ public class AddIngredient implements Initializable {
 
     //hardcoded ingredients
     ArrayList<String> ingredients = new ArrayList<>(
-            Arrays.asList("chocolate", "cucumber","egg", "milk", "fish")
+            Arrays.asList("chocolate", "cucumber", "egg", "milk", "fish")
     );
 
     @FXML
@@ -27,10 +27,10 @@ public class AddIngredient implements Initializable {
     @FXML
     private ListView<String> listView;
 
-    private MyRecipesCtrl myRecipesCtrl;
+    private RecipesCtrl recipesCtrl;
 
-    public void setMyRecipesCtrl(MyRecipesCtrl ctrl) {
-        this.myRecipesCtrl = ctrl;
+    public void setMyRecipesCtrl(RecipesCtrl ctrl) {
+        this.recipesCtrl = ctrl;
     }
 
 
@@ -47,8 +47,8 @@ public class AddIngredient implements Initializable {
         listView.setOnMouseClicked(event -> {
             if (event.getClickCount() == 2) {
                 String selected = listView.getSelectionModel().getSelectedItem();
-                if (selected != null && myRecipesCtrl != null) {
-                    myRecipesCtrl.addIngredientToRecipe(selected);
+                if (selected != null && recipesCtrl != null) {
+                    recipesCtrl.addIngredientToRecipe(selected);
 
                     Stage stage = (Stage) listView.getScene().getWindow();
                     stage.close();

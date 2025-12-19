@@ -16,20 +16,33 @@ public class PreparationStep {
     @JoinColumn(name = "recipe_id")
     private Recipe recipe;
 
-    public PreparationStep() {}
+    public PreparationStep() {
+    }
 
-    public PreparationStep( String description) {
+    public PreparationStep(String description) {
         this.description = description;
     }
 
-    public long getId() { return id; }
+    public long getId() {
+        return id;
+    }
 
 
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
+    public String getDescription() {
+        return description;
+    }
 
-    public Recipe getRecipe() { return recipe; }
-    public void setRecipe(Recipe recipe) { this.recipe = recipe; }
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public Recipe getRecipe() {
+        return recipe;
+    }
+
+    public void setRecipe(Recipe recipe) {
+        this.recipe = recipe;
+    }
 
     @Override
     public boolean equals(Object o) {

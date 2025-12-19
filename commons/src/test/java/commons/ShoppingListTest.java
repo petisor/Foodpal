@@ -13,8 +13,8 @@ public class ShoppingListTest {
 
     @BeforeEach
     void setup() {
-        Ingredient flour = new Ingredient("flour", new NutritionalValue(1,2,3));
-        Ingredient sugar = new Ingredient("sugar", new NutritionalValue(0,0,100));
+        Ingredient flour = new Ingredient("flour", new NutritionalValue(1, 2, 3));
+        Ingredient sugar = new Ingredient("sugar", new NutritionalValue(0, 0, 100));
         item1 = new ShoppingItem(flour, 300, Unit.Gram);
         item2 = new ShoppingItem(sugar, 3, Unit.Kilogram);
         list = new ShoppingList();

@@ -15,48 +15,46 @@
  */
 package client;
 
-import static com.google.inject.Guice.createInjector;
-
-import java.io.IOException;
-import java.net.URISyntaxException;
-import java.util.Locale;
-import java.util.ResourceBundle;
-
-import client.scenes.MyRecipesCtrl;
+import client.scenes.IngredientsCtrl;
 import client.scenes.PrimaryCtrl;
+import client.scenes.RecipesCtrl;
+import client.scenes.ShoppingListCtrl;
 import client.scenes.WelcomeCtrl;
-import com.google.inject.Injector;
 import client.utils.ServerUtils;
+import com.google.inject.Injector;
 import javafx.application.Application;
 import javafx.stage.Stage;
 
+import java.io.IOException;
+import java.net.URISyntaxException;
+
+import static com.google.inject.Guice.createInjector;
+
 public class Main extends Application {
 
-    //use this main
-	private static final Injector INJECTOR = createInjector(new MyModule());
-	private static final MyFXML FXML = INJECTOR.getInstance(MyFXML.class);
+    private static final Injector INJECTOR = createInjector(new MyModule());
+    private static final MyFXML FXML = new MyFXML(INJECTOR);
 
-	public static void main(String[] args) throws URISyntaxException, IOException {
-		launch();
-	}
+    public static void main(String[] args) throws URISyntaxException, IOException {
+        launch();
+    }
 
-	@Override
-	public void start(Stage primaryStage) throws Exception {
+    @Override
+    public void start(Stage primaryStage) throws Exception {
 
-		var serverUtils = INJECTOR.getInstance(ServerUtils.class);
-		if (!serverUtils.isServerAvailable()) {
-			var msg = "Server needs to be started before the client, but it does not seem to be available. Shutting down.";
-			System.err.println(msg);
-			return;
-		}
-        var locale=new Locale("en");
-        var bundle= ResourceBundle.getBundle("messages", locale);
+        var serverUtils = INJECTOR.getInstance(ServerUtils.class);
+        if (!serverUtils.isServerAvailable()) {
+            var msg = "Server needs to be started before the client, but it does not seem to be available. Shutting down.";
+            System.err.println(msg);
+            return;
+        }
 
-        var welcome = FXML.load(WelcomeCtrl.class,bundle, "client", "scenes", "Welcome.fxml");
-        var myRecipes=FXML.load(MyRecipesCtrl.class, bundle, "client", "scenes", "myRecipes.fxml");
+        var welcome = FXML.load(WelcomeCtrl.class, "client", "scenes", "Welcome.fxml");
+        var recipes = FXML.load(RecipesCtrl.class, "client", "scenes", "Recipes.fxml");
+        var shoppingList = FXML.load(ShoppingListCtrl.class, "client", "scenes", "ShoppingList.fxml");
+        var ingredients = FXML.load(IngredientsCtrl.class, "client", "scenes", "Ingredients.fxml");
 
-        var primaryCtrl=INJECTOR.getInstance(PrimaryCtrl.class);
-        primaryCtrl.init(primaryStage, welcome, myRecipes);
-
+        var primaryCtrl = INJECTOR.getInstance(PrimaryCtrl.class);
+        primaryCtrl.init(primaryStage, welcome, recipes, shoppingList, ingredients);
     }
 }

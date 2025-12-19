@@ -26,7 +26,9 @@ public class Ingredient {
     @Embedded
     private NutritionalValue nutritionalValue;
 
-    /** Creates a new ingredient with a name and nutritional */
+    /**
+     * Creates a new ingredient with a name and nutritional
+     */
     public Ingredient(String name, NutritionalValue nutritionalValue) {
         this.name = name;
         this.nutritionalValue = nutritionalValue;
@@ -34,8 +36,14 @@ public class Ingredient {
 
     public Ingredient() {
     }
-    public Recipe getRecipe() { return recipe; }
-    public void setRecipe(Recipe recipe) {this.recipe = recipe;}
+
+    public Recipe getRecipe() {
+        return recipe;
+    }
+
+    public void setRecipe(Recipe recipe) {
+        this.recipe = recipe;
+    }
 
     public Long getId() {
         return id;
@@ -49,19 +57,21 @@ public class Ingredient {
         return this.name;
     }
 
-    public NutritionalValue getNutritionalValue() {
-        return this.nutritionalValue;
-    }
-
     public void setName(String name) {
         this.name = name;
+    }
+
+    public NutritionalValue getNutritionalValue() {
+        return this.nutritionalValue;
     }
 
     public void setNutritionalValue(NutritionalValue nutritionalValue) {
         this.nutritionalValue = nutritionalValue;
     }
 
-    /** Returns kcal per 100g derived from the nutritional value. */
+    /**
+     * Returns kcal per 100g derived from the nutritional value.
+     */
     public double getKcal() {
         if (nutritionalValue == null) {
             return 0;
