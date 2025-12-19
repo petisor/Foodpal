@@ -21,6 +21,8 @@ import java.util.List;
 import java.util.Map;
 import java.net.URL;
 import java.util.*;
+import com.deepl.api.Translator;
+import com.deepl.api.TextResult;
 
 public class RecipesCtrl implements Initializable {
 
@@ -29,7 +31,8 @@ public class RecipesCtrl implements Initializable {
     private final Add_Del_RecipeCtrl addDelRecipeCtrl;
     private final Edit_Update_RecipeCtrl editUpdateRecipeCtrl;
     private final Map<String, Recipe> recipeMap = new HashMap<>();
-
+    private final Map<String, String> translationCache=new HashMap<>();
+    private Translator translator;
 
     @FXML
     private ListView<String> recipeList;
@@ -114,9 +117,14 @@ public class RecipesCtrl implements Initializable {
         recipeMap.clear();
         recipeList.getItems().clear();
 
+        Locale currentLocale=Locale.ENGLISH;
+        if (language != null && language.getText().equalsIgnoreCase("Dutch")) currentLocale = new Locale("nl");
+        if (language != null && language.getText().equalsIgnoreCase("Romanian")) currentLocale = new Locale("ro");
         for (Recipe recipe : retrievedRecipeList) {
             recipeMap.put(recipe.getTitle(), recipe);
-            recipeList.getItems().add(recipe.getTitle());
+
+            String displayTitle=translateTitle(recipe.getTitle(), currentLocale);
+            recipeList.getItems().add(displayTitle);
         }
     }
 
@@ -340,5 +348,31 @@ public class RecipesCtrl implements Initializable {
         } else {
             System.out.println("ShoppingListCtrl not ready.");
         }
+    }
+
+    private String translateTitle(String text, Locale locale){
+        if(text==null || text.isEmpty())
+            return "";
+
+        if(locale.getLanguage().equals("en"))
+            return text;
+
+        String cacheKey=locale.getLanguage()+":"+text;
+        if(translationCache.containsKey(cacheKey)){
+            return translationCache.get(cacheKey);
+        }
+
+        try{
+            if(translator==null)
+                translator=new Translator("896ce36f-3671-4891-b615-c1f16494872f:fx");
+            TextResult result=translator.translateText(text, "en", locale.getLanguage());
+            String translated=result.getText();
+            translationCache.put(cacheKey, translated);
+            return translated;
+        } catch (Exception e){
+            e.printStackTrace();
+            return text;
+        }
+
     }
 }
