@@ -9,13 +9,13 @@ public class AddPreparationStepCtrl {
     @FXML
     private TextField fieldStepString;
 
-    private MyRecipesCtrl myRecipesCtrl;
+    private RecipesCtrl recipesCtrl;
 
     /**
      * Sets the reference to the main controller so we can pass data back.
      */
-    public void setMyRecipesCtrl(MyRecipesCtrl myRecipesCtrl) {
-        this.myRecipesCtrl = myRecipesCtrl;
+    public void setMyRecipesCtrl(RecipesCtrl recipesCtrl) {
+        this.recipesCtrl = recipesCtrl;
     }
 
     /**
@@ -26,7 +26,7 @@ public class AddPreparationStepCtrl {
         String step = fieldStepString.getText();
         // Only add if the text is not empty
         if (step != null && !step.trim().isEmpty()) {
-            myRecipesCtrl.addPreparationStep(step);
+            recipesCtrl.addPreparationStep(step);
             close();
         }
     }

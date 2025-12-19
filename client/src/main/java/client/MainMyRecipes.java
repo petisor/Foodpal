@@ -17,7 +17,7 @@ public class MainMyRecipes extends Application {
     public void start(Stage primaryStage){
         try{
         FXMLLoader fxml=new FXMLLoader();
-        fxml.setLocation(getLocation("client/scenes/myRecipes.fxml"));
+        fxml.setLocation(getLocation("client/scenes/Recipes.fxml"));
         Scene scene =new Scene(fxml.load());
         primaryStage.setScene(scene);
         primaryStage.setTitle("FoodPal");

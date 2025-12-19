@@ -11,7 +11,7 @@ public class PrimaryCtrl {
     private Scene welcomeScene;
     private Scene myRecipesScene;
 
-    public void init(Stage primaryStage, Pair<WelcomeCtrl, Parent> welcome, Pair<MyRecipesCtrl, Parent> myRecipes) {
+    public void init(Stage primaryStage, Pair<WelcomeCtrl, Parent> welcome, Pair<RecipesCtrl, Parent> myRecipes) {
         this.primaryStage=primaryStage;
         this.welcomeScene=new Scene(welcome.getValue());
         this.myRecipesScene=new Scene(myRecipes.getValue());
