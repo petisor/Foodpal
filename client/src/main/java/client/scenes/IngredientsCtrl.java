@@ -15,10 +15,10 @@ public class IngredientsCtrl {
     private final ServerUtils server;
 
     @FXML
-    private ListView<String> ingredientListView;
+    ListView<String> ingredientListView;
 
     @FXML
-    private TextField searchField;
+    TextField searchField;
 
     @Inject
     public IngredientsCtrl(PrimaryCtrl primaryCtrl, ServerUtils server) {
@@ -38,7 +38,7 @@ public class IngredientsCtrl {
     }
 
     @FXML
-    private void clickRefresh() {
+    void clickRefresh() {
         try {
             ArrayList<Ingredient> ingredients = server.getAllIngredientsFromDatabase();
             ingredientListView.getItems().clear();
@@ -53,7 +53,7 @@ public class IngredientsCtrl {
     }
 
     @FXML
-    private void searchIngredient() {
+    void searchIngredient() {
         String query = searchField.getText().trim().toLowerCase();
         try {
             ArrayList<Ingredient> ingredients = server.getAllIngredientsFromDatabase();
