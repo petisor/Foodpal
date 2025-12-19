@@ -18,6 +18,7 @@ package client;
 import client.scenes.IngredientsCtrl;
 import client.scenes.PrimaryCtrl;
 import client.scenes.RecipesCtrl;
+import client.scenes.ShoppingListCtrl;
 import client.scenes.WelcomeCtrl;
 import client.utils.ServerUtils;
 import com.google.inject.Injector;
@@ -31,7 +32,6 @@ import static com.google.inject.Guice.createInjector;
 
 public class Main extends Application {
 
-    //use this main
     private static final Injector INJECTOR = createInjector(new MyModule());
     private static final MyFXML FXML = new MyFXML(INJECTOR);
 
@@ -51,16 +51,10 @@ public class Main extends Application {
 
         var welcome = FXML.load(WelcomeCtrl.class, "client", "scenes", "Welcome.fxml");
         var recipes = FXML.load(RecipesCtrl.class, "client", "scenes", "Recipes.fxml");
+        var shoppingList = FXML.load(ShoppingListCtrl.class, "client", "scenes", "ShoppingList.fxml");
         var ingredients = FXML.load(IngredientsCtrl.class, "client", "scenes", "Ingredients.fxml");
 
-
         var primaryCtrl = INJECTOR.getInstance(PrimaryCtrl.class);
-        primaryCtrl.init(primaryStage, welcome, recipes, ingredients);
-
-        /*Parent welcome = welcomePair.getValue();
-        primaryStage.setTitle("Welcome");
-        primaryStage.setScene(new Scene(welcome));
-        primaryStage.setMaximized(true); // now you can open the window on full screen :))))
-        primaryStage.show(); */
+        primaryCtrl.init(primaryStage, welcome, recipes, shoppingList, ingredients);
     }
 }

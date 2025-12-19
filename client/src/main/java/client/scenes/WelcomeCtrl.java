@@ -25,6 +25,7 @@ public class WelcomeCtrl implements Initializable {
     @FXML
     private void clickShoppingList() {
         System.out.println("Shopping list button clicked!");
+        pc.showShoppingList();
     }
 
     @FXML
