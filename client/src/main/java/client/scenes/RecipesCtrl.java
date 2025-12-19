@@ -244,9 +244,21 @@ public class RecipesCtrl {
         MenuItem clone = new MenuItem("Clone");
         MenuItem download = new MenuItem("Download");
 
-        clone.setOnAction(e -> System.out.println("Clone button clicked"));
+        clone.setOnAction(e -> clickClone());
 
         recipeOptionsMenu = new ContextMenu(clone, download);
+    }
+    // method for clicking the clone button calls the actual clone method
+    private void clickClone() {
+        Recipe currentRecipe = getSelectedRecipe();
+        if (currentRecipe == null){
+            System.out.println("Cant clone NULL recipe");
+            return;}
+        Recipe clonedRecipe = addDelRecipeCtrl.cloneRecipe(currentRecipe);
+        recipeMap.put(clonedRecipe.getTitle(), clonedRecipe);
+        clickRefresh();
+
+        System.out.println("Recipe cloned");
     }
     //opens the recipe options
     @FXML

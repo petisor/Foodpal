@@ -1,5 +1,8 @@
 package client.scenes;
 
+import commons.Ingredient;
+import commons.NutritionalValue;
+import commons.PreparationStep;
 import commons.Recipe;
 import jakarta.ws.rs.client.ClientBuilder;
 import jakarta.ws.rs.client.Entity;
@@ -86,6 +89,48 @@ public class Add_Del_RecipeCtrl {
             return true;
         }
         return false;
+    }
+
+    /**
+     * makes a new recipe based on the selected one
+     * @param original the recipe that is being cloned
+     * @return
+     */
+    public Recipe cloneRecipe(Recipe original) {
+        if (original == null) return null;
+
+        // Create new Recipe, no id copied
+        Recipe cloned = new Recipe(
+                original.getTitle(),
+                original.getDescription(),
+                original.getCreatedBy()
+        );
+        cloned.setFavorite(original.isFavorite());
+        //copy ingredients
+        for (Ingredient ing : original.getIngredients()) {
+
+            //copy nutritional value per ingredient
+            NutritionalValue nv = ing.getNutritionalValue();
+            NutritionalValue nvCopy = null;
+
+            if (nv != null) {
+                nvCopy = new NutritionalValue(
+                        nv.getFat(),
+                        nv.getProtein(),
+                        nv.getCarbohydrates()
+                );
+            }
+            Ingredient copy = new Ingredient(ing.getName(), nvCopy);
+            cloned.addIngredient(copy); // sets recipe correctly
+        }
+        //copy preparation steps
+        for (PreparationStep step : original.getSteps()) {
+            PreparationStep copy = new PreparationStep(step.getDescription());
+            copy.setRecipe(cloned);
+            cloned.getSteps().add(copy);
+        }
+        sendPost(cloned);
+        return cloned;
     }
     /**
      * sends a post with the recipe to the target url, where it will get stored in the database
