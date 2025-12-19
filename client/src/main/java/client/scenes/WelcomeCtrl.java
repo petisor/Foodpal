@@ -3,27 +3,34 @@ package client.scenes;
 import com.google.inject.Inject;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+
 import java.net.URL;
 import java.util.ResourceBundle;
 
 public class WelcomeCtrl implements Initializable {
 
     private PrimaryCtrl pc;
+
     @Inject
-    public WelcomeCtrl(PrimaryCtrl pc)
-    {
-        this.pc=pc;
+    public WelcomeCtrl(PrimaryCtrl pc) {
+        this.pc = pc;
     }
 
-  @FXML
+    @FXML
     private void clickMyRecipes() {
         System.out.println("My recipes button clicked!");
-        pc.showMyRecipes();
+        pc.showRecipes();
     }
 
-   @FXML
+    @FXML
     private void clickShoppingList() {
         System.out.println("Shopping list button clicked!");
+    }
+
+    @FXML
+    private void clickIngredients() {
+        System.out.println("Ingredients button clicked!");
+        pc.showIngredients();
     }
 
     @Override

@@ -2,6 +2,7 @@ package server.database;
 
 import commons.Recipe;
 import org.springframework.data.jpa.repository.JpaRepository;
+
 /**
  * defines queries that interact with database
  */

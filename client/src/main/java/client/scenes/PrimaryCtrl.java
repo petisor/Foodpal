@@ -1,20 +1,30 @@
 package client.scenes;
 
-
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import javafx.util.Pair;
 
 public class PrimaryCtrl {
-    private Stage primaryStage;
-    private Scene welcomeScene;
-    private Scene myRecipesScene;
 
-    public void init(Stage primaryStage, Pair<WelcomeCtrl, Parent> welcome, Pair<RecipesCtrl, Parent> myRecipes) {
-        this.primaryStage=primaryStage;
-        this.welcomeScene=new Scene(welcome.getValue());
-        this.myRecipesScene=new Scene(myRecipes.getValue());
+    private Stage primaryStage;
+
+    private Scene welcomeScene;
+    private Scene recipesScene;
+    private Scene ingredientsScene;
+
+
+    public void init(Stage primaryStage,
+                     Pair<WelcomeCtrl, Parent> welcome,
+                     Pair<RecipesCtrl, Parent> recipes,
+                     Pair<IngredientsCtrl, Parent> ingredients) {
+
+        this.primaryStage = primaryStage;
+
+        this.welcomeScene = new Scene(welcome.getValue());
+        this.recipesScene = new Scene(recipes.getValue());
+        this.ingredientsScene = new Scene(ingredients.getValue());
+
         showWelcome();
         primaryStage.show();
     }
@@ -24,8 +34,13 @@ public class PrimaryCtrl {
         primaryStage.setScene(welcomeScene);
     }
 
-    public void  showMyRecipes(){
-        primaryStage.setTitle("My Recipes");
-        primaryStage.setScene(myRecipesScene);
+    public void showRecipes() {
+        primaryStage.setTitle("Recipes");
+        primaryStage.setScene(recipesScene);
+    }
+
+    public void showIngredients() {
+        primaryStage.setTitle("Ingredients");
+        primaryStage.setScene(ingredientsScene);
     }
 }

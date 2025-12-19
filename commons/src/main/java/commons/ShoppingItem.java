@@ -23,20 +23,20 @@ public class ShoppingItem {
         return ingredient;
     }
 
-    public double getAmount() {
-        return amount;
-    }
-
-    public Unit getUnit() {
-        return unit;
-    }
-
     public void setIngredient(Ingredient ingredient) {
         this.ingredient = ingredient;
     }
 
+    public double getAmount() {
+        return amount;
+    }
+
     public void setAmount(double amount) {
         this.amount = amount;
+    }
+
+    public Unit getUnit() {
+        return unit;
     }
 
     public void setUnit(Unit unit) {

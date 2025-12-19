@@ -18,7 +18,7 @@ public class AddIngredient implements Initializable {
 
     //hardcoded ingredients
     ArrayList<String> ingredients = new ArrayList<>(
-            Arrays.asList("chocolate", "cucumber","egg", "milk", "fish")
+            Arrays.asList("chocolate", "cucumber", "egg", "milk", "fish")
     );
 
     @FXML

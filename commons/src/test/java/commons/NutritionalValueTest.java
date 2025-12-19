@@ -1,9 +1,9 @@
 package commons;
 
+import org.junit.jupiter.api.Test;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
-
-import org.junit.jupiter.api.Test;
 
 public class NutritionalValueTest {
 
@@ -12,7 +12,7 @@ public class NutritionalValueTest {
         NutritionalValue nutri = new NutritionalValue(5, 2, 3.5);
         assertEquals(5.0, nutri.getFat());
         assertEquals(2.0, nutri.getProtein());
-        assertEquals(3.5,nutri.getCarbohydrates());
+        assertEquals(3.5, nutri.getCarbohydrates());
     }
 
     @Test

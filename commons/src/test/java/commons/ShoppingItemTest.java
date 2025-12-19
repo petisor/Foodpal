@@ -3,7 +3,8 @@ package commons;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 public class ShoppingItemTest {
 
@@ -12,9 +13,9 @@ public class ShoppingItemTest {
 
     @BeforeEach
     void setup() {
-        NutritionalValue nv = new NutritionalValue(1,2,3);
+        NutritionalValue nv = new NutritionalValue(1, 2, 3);
         flour = new Ingredient("flour", nv);
-        item = new ShoppingItem(flour,67, Unit.Gram);
+        item = new ShoppingItem(flour, 67, Unit.Gram);
     }
 
     @Test
@@ -26,7 +27,7 @@ public class ShoppingItemTest {
 
     @Test
     void setterTest() {
-        Ingredient sugar = new Ingredient("sugar", new NutritionalValue(0,0,100));
+        Ingredient sugar = new Ingredient("sugar", new NutritionalValue(0, 0, 100));
         item.setIngredient(sugar);
         item.setAmount(200);
         item.setUnit(Unit.Gram);
@@ -39,7 +40,7 @@ public class ShoppingItemTest {
     @Test
     void equalsTrueSameItem() {
         ShoppingItem same = new ShoppingItem(
-                new Ingredient("flour", new NutritionalValue(1,2,3)),
+                new Ingredient("flour", new NutritionalValue(1, 2, 3)),
                 67,
                 Unit.Gram
         );
@@ -50,7 +51,7 @@ public class ShoppingItemTest {
     @Test
     void equalsFalseDifferentIngredient() {
         ShoppingItem other = new ShoppingItem(
-                new Ingredient("sugar", new NutritionalValue(1,2,3)),
+                new Ingredient("sugar", new NutritionalValue(1, 2, 3)),
                 67,
                 Unit.Gram
         );
@@ -59,7 +60,7 @@ public class ShoppingItemTest {
 
     @Test
     void equalsFalseDifferentAmount() {
-        ShoppingItem other = new ShoppingItem(flour,300,Unit.Gram);
+        ShoppingItem other = new ShoppingItem(flour, 300, Unit.Gram);
         assertNotEquals(item, other);
     }
 }
