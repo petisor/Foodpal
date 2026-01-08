@@ -28,7 +28,7 @@ public class Add_Del_RecipeCtrl {
 
         TextField titleField = new TextField();
         TextArea descField = new TextArea();
-        CheckBox publicField = new CheckBox("Public?");
+        CheckBox favouriteField = new CheckBox("Favourite?");
         TextField createdByField = new TextField();
 
         titleField.setPromptText("Title");
@@ -37,17 +37,19 @@ public class Add_Del_RecipeCtrl {
 
         VBox box = new VBox(10);
         box.setPadding(new Insets(10, 10, 10, 10));
-        box.getChildren().addAll(titleField, descField, publicField, createdByField);
+        box.getChildren().addAll(titleField, descField, favouriteField, createdByField);
         dialog.getDialogPane().setContent(box);
 
 
         dialog.setResultConverter(button -> {
             if (button == ButtonType.OK) {
-                return new Recipe(
+                Recipe recipe1=new Recipe(
                         titleField.getText(),
                         descField.getText(),
                         createdByField.getText()
                 );
+                recipe1.setFavorite(favouriteField.isSelected());
+                return recipe1;
             }
             return null;
         });
