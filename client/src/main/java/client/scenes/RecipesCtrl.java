@@ -254,6 +254,13 @@ public class RecipesCtrl implements Initializable {
         if (ingredient != null && !ingredient.isEmpty()) {
             ingredientList.getItems().add(ingredient);
         }
+
+        Recipe currentRecipe=getSelectedRecipe();
+        if(currentRecipe!=null)
+        {
+            Ingredient newIngredient=new Ingredient(ingredient, new NutritionalValue(0, 0, 0));
+            currentRecipe.addIngredient(newIngredient);
+        }
     }
 
     private Recipe getSelectedRecipe() {
@@ -267,8 +274,16 @@ public class RecipesCtrl implements Initializable {
     }
 
     public void addPreparationStep(String step) {
+        //for updating the UI
         if (step != null && !step.isEmpty()) {
             preparationList.getItems().add(step);
+        }
+        //adding the preparation step in the selected recipe
+        Recipe currentRecipe= getSelectedRecipe();
+        if(currentRecipe!=null){
+            PreparationStep preparationStep= new PreparationStep(step);
+            currentRecipe.getSteps().add(preparationStep);
+            preparationStep.setRecipe(currentRecipe); // we do this so they are both related to one another
         }
     }
 

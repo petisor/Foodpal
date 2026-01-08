@@ -3,7 +3,7 @@ package commons;
 import jakarta.persistence.*;
 
 @Entity
-public class PreparationStep {
+public class    PreparationStep {
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
