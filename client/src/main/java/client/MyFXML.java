@@ -15,6 +15,13 @@
  */
 package client;
 
+import java.io.IOException;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.util.ResourceBundle;
+
+import com.google.inject.Inject;
 import com.google.inject.Injector;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -28,23 +35,60 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 
+
 public class MyFXML {
 
     private Injector injector;
 
+    @Inject
     public MyFXML(Injector injector) {
         this.injector = injector;
     }
 
-    public <T> Pair<T, Parent> load(Class<T> c, String... parts) {
+    public <T> Pair<T, Parent> load(Class<T> c, ResourceBundle bundle, String... parts) {
+        System.out.println("MyFXMl Start Loading: "+ c.getSimpleName());
         try {
-            var loader = new FXMLLoader(getLocation(parts), null, null, new MyFactory(), StandardCharsets.UTF_8);
+            var loader = new FXMLLoader(getLocation(parts));
+
+            if(bundle==null){
+                System.err.println("Bundle passed to load is null");
+            } else{
+                System.out.println("Bundle Recived. Testing key 'label.title: "+
+                        (bundle.containsKey("label.title") ? "Found" : "Missing") );
+                loader.setResources(bundle);
+
+                if (loader.getResources() == null) {
+                    System.err.println(" [MyFXML DEBUG] ERROR: loader.getResources() is NULL after setting it!");
+                } else {
+                    System.out.println(" [MyFXML DEBUG] Loader has resources attached.");
+                }
+
+            }
+            /*if(bundle!=null){
+                loader.setResources(bundle);
+            }*/
+
+
+            loader.setControllerFactory(new MyFactory());
+            loader.setCharset(StandardCharsets.UTF_8);
             Parent parent = loader.load();
             T ctrl = loader.getController();
+
+            System.out.println("--- [MyFXML DEBUG] Finished Loading ---\n");
+
             return new Pair<>(ctrl, parent);
         } catch (IOException e) {
+            System.err.println(" [MyFXML DEBUG] CRASH during loading!");
+            e.printStackTrace();
             throw new RuntimeException(e);
         }
+    }
+
+    public <T> Pair<T, Parent> load(Class<T> c, String... parts){
+
+        System.out.println("[MyFXML DEBUG] Warning: Calling load() without bundle for \" + c.getSimpleName()");
+
+        return load(c, null, parts);
     }
 
     private URL getLocation(String... parts) {

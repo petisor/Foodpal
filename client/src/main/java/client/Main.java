@@ -27,13 +27,15 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
+import java.util.Locale;
+import java.util.ResourceBundle;
 
 import static com.google.inject.Guice.createInjector;
 
 public class Main extends Application {
 
     private static final Injector INJECTOR = createInjector(new MyModule());
-    private static final MyFXML FXML = new MyFXML(INJECTOR);
+    private static final MyFXML FXML = INJECTOR.getInstance(MyFXML.class);
 
     public static void main(String[] args) throws URISyntaxException, IOException {
         launch();
@@ -49,10 +51,15 @@ public class Main extends Application {
             return;
         }
 
-        var welcome = FXML.load(WelcomeCtrl.class, "client", "scenes", "Welcome.fxml");
-        var recipes = FXML.load(RecipesCtrl.class, "client", "scenes", "Recipes.fxml");
-        var shoppingList = FXML.load(ShoppingListCtrl.class, "client", "scenes", "ShoppingList.fxml");
-        var ingredients = FXML.load(IngredientsCtrl.class, "client", "scenes", "Ingredients.fxml");
+        var locale=new Locale("en");
+        var bundle= ResourceBundle.getBundle("client.messages", locale);
+
+        System.out.println("test bundle:" + bundle.getString("label.title"));
+
+        var welcome = FXML.load(WelcomeCtrl.class, bundle,  "client", "scenes", "Welcome.fxml");
+        var recipes = FXML.load(RecipesCtrl.class, bundle, "client", "scenes", "Recipes.fxml");
+        var shoppingList = FXML.load(ShoppingListCtrl.class,bundle, "client", "scenes", "ShoppingList.fxml");
+        var ingredients = FXML.load(IngredientsCtrl.class, bundle, "client", "scenes", "Ingredients.fxml");
 
         var primaryCtrl = INJECTOR.getInstance(PrimaryCtrl.class);
         primaryCtrl.init(primaryStage, welcome, recipes, shoppingList, ingredients);

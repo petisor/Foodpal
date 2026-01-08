@@ -9,6 +9,7 @@ import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.MediaType;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.fxml.Initializable;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
@@ -19,14 +20,20 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.net.URL;
+import java.util.*;
+import com.deepl.api.Translator;
+import com.deepl.api.TextResult;
 
-public class RecipesCtrl {
+public class RecipesCtrl implements Initializable {
 
     private final PrimaryCtrl primaryCtrl; // For navigation
     private final ServerUtils server;
     private final Add_Del_RecipeCtrl addDelRecipeCtrl;
     private final Edit_Update_RecipeCtrl editUpdateRecipeCtrl;
     private final Map<String, Recipe> recipeMap = new HashMap<>();
+    private final Map<String, String> translationCache=new HashMap<>();
+    private Translator translator;
     private final ConfigService configService;
 
     @FXML
@@ -41,6 +48,9 @@ public class RecipesCtrl {
     private Button optionsButton;
     @FXML
     private TextField searchField;
+
+    @FXML
+    private MenuButton language;
 
     private ContextMenu recipeOptionsMenu;
 
@@ -67,10 +77,13 @@ public class RecipesCtrl {
         primaryCtrl.showWelcome();
     }
 
-    @FXML
-    private void initialize() {
-        recipeList.getItems().clear();
-        clickRefresh();
+    @Override
+    public void initialize(URL location, ResourceBundle resourceBundle) {
+
+        if(recipeList!=null){
+            recipeList.getItems().clear();
+            clickRefresh();
+        }
 
         recipeList.getSelectionModel().selectedItemProperty().addListener(
                 (observed, oldName, newName) -> {
@@ -92,7 +105,25 @@ public class RecipesCtrl {
         }
 
         setupRecipeOptionsMenu();
+        setupLanguageSwitch(resourceBundle);
     }
+
+    private void setupLanguageSwitch(ResourceBundle resourceBundle) {
+        if(resourceBundle!=null){
+            language.setText(resourceBundle.getLocale().getDisplayLanguage());
+        }
+
+        MenuItem english=new MenuItem("English");
+        MenuItem dutch=new MenuItem("Dutch");
+        MenuItem romanian=new MenuItem("Romanian");
+
+        english.setOnAction(e -> primaryCtrl.changeLanguage(new Locale("en")));
+        dutch.setOnAction(e -> primaryCtrl.changeLanguage(new Locale("nl")));
+        romanian.setOnAction(e -> primaryCtrl.changeLanguage((new Locale("ro"))));
+
+        language.getItems().setAll(english, dutch, romanian);
+    }
+
 
     @FXML
     private void clickRefresh() {
@@ -100,6 +131,9 @@ public class RecipesCtrl {
         recipeMap.clear();
         recipeList.getItems().clear();
 
+        Locale currentLocale=Locale.ENGLISH;
+        if (language != null && language.getText().equalsIgnoreCase("Dutch")) currentLocale = new Locale("nl");
+        if (language != null && language.getText().equalsIgnoreCase("Romanian")) currentLocale = new Locale("ro");
         for (Recipe recipe : retrievedRecipeList) {
             // this needs to be added since everytime the refresh happens,
             // it should check if there is a change in the favorites
@@ -111,7 +145,7 @@ public class RecipesCtrl {
 
             recipeMap.put(recipe.getTitle(), recipe);
 
-            String displayName = recipe.getTitle();
+            String displayName = translateTitle(recipe.getTitle(), currentLocale);
             // this is to show the recipe is favorited (at least for now)
             if(recipe.isFavorite()){
                 displayName += " ★";
@@ -363,5 +397,31 @@ public class RecipesCtrl {
         } else {
             System.out.println("ShoppingListCtrl not ready.");
         }
+    }
+
+    private String translateTitle(String text, Locale locale){
+        if(text==null || text.isEmpty())
+            return "";
+
+        if(locale.getLanguage().equals("en"))
+            return text;
+
+        String cacheKey=locale.getLanguage()+":"+text;
+        if(translationCache.containsKey(cacheKey)){
+            return translationCache.get(cacheKey);
+        }
+
+        try{
+            if(translator==null)
+                translator=new Translator("896ce36f-3671-4891-b615-c1f16494872f:fx");
+            TextResult result=translator.translateText(text, "en", locale.getLanguage());
+            String translated=result.getText();
+            translationCache.put(cacheKey, translated);
+            return translated;
+        } catch (Exception e){
+            e.printStackTrace();
+            return text;
+        }
+
     }
 }
