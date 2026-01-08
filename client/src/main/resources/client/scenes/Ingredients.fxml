@@ -50,9 +50,9 @@
             <children>
                 <HBox prefHeight="27.0" prefWidth="406.0">
                     <children>
-                  <Label prefHeight="27.0" prefWidth="109.0" text="Chocolate">
+                        <Label fx:id="nameLabel" prefHeight="27.0" prefWidth="109.0" text="Chocolate">
                      <font>
-                        <Font size="18.0" />
+                        <Font size="22.0" />
                      </font>
                   </Label>
                         <Label alignment="CENTER_RIGHT" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" prefHeight="48.0" prefWidth="266.0" text="per 100 g  " HBox.hgrow="ALWAYS" />
@@ -63,7 +63,7 @@
                 </HBox>
                 <HBox prefHeight="182.0" prefWidth="406.0">
                     <children>
-                        <VBox alignment="CENTER_RIGHT" prefHeight="228.0" prefWidth="323.0" spacing="15.0">
+                        <VBox alignment="CENTER_RIGHT" prefHeight="182.0" prefWidth="293.0" spacing="15.0">
                             <children>
                                 <Label alignment="CENTER_RIGHT" text="Protein:">
                                     <font>
@@ -87,7 +87,7 @@
                         </VBox>
                         <VBox alignment="CENTER_LEFT" prefHeight="277.0" prefWidth="305.0" spacing="15.0">
                             <children>
-                                <TextField fx:id="proteinField" promptText="Protein (g)" />
+                                <TextField fx:id="proteinField" prefHeight="25.0" prefWidth="34.0" promptText="Protein (g)" />
                                 <TextField fx:id="fatField" promptText="Fat (g)" />
                                 <TextField fx:id="carbsField" promptText="Carbohydrates (g)" />
                             </children>
@@ -103,12 +103,12 @@
                     </padding>
                     <children>
                         <Label text="Inferred kcal:" />
-                        <Label alignment="TOP_RIGHT" text="300" />
+                        <Label fx:id="kcalLabel" alignment="TOP_RIGHT" text="300" />
                     </children>
                 </HBox>
                 <HBox alignment="CENTER" prefHeight="48.0" prefWidth="406.0">
                     <children>
-                        <Label alignment="CENTER" text="Used in 21 recipes" />
+                        <Label fx:id="usedInRecipesLabel" alignment="CENTER" text="Used in 21 recipes" />
                     </children>
                 </HBox>
             </children>
