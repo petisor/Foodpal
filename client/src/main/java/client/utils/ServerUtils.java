@@ -22,6 +22,7 @@ import jakarta.ws.rs.client.ClientBuilder;
 import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.MediaType;
 import org.glassfish.jersey.client.ClientConfig;
+import org.springframework.web.client.RestTemplate;
 
 import java.net.ConnectException;
 import java.util.ArrayList;
@@ -31,24 +32,16 @@ import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 
 public class ServerUtils {
 
+    private final RestTemplate restTemplate = new RestTemplate();
     private static final String SERVER = "http://localhost:8080/";
 
-    // this is useless now since we don't work with the Quets and stuff but I did not
-    // delete it just in case someone wants to works with the server
-    // this can be like a small guide
-
-    /*
-    public void getQuotesTheHardWay() throws IOException, URISyntaxException {
-        var url = new URI("http://localhost:8080/api/quotes").toURL();
-        var is = url.openConnection().getInputStream();
-        var br = new BufferedReader(new InputStreamReader(is));
-        String line;
-        while ((line = br.readLine()) != null) {
-            System.out.println(line);
-        }
-
+    public Ingredient addIngredient(Ingredient ingredient) {
+        return restTemplate.postForObject(
+                SERVER + "/api/ingredients",
+                ingredient,
+                Ingredient.class
+        );
     }
-     */
 
     /**
      * this converts requests a JSON file and converts it into

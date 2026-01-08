@@ -1,11 +1,18 @@
 package client.scenes;
 
+import client.Main;
 import client.utils.ServerUtils;
 import com.google.inject.Inject;
 import commons.Ingredient;
+import commons.NutritionalValue;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
+import javafx.scene.Scene;
 
 import java.util.ArrayList;
 
@@ -20,6 +27,8 @@ public class IngredientsCtrl {
     @FXML
     TextField searchField;
 
+    private ObservableList<String> ingredientObservableList;
+
     @Inject
     public IngredientsCtrl(PrimaryCtrl primaryCtrl, ServerUtils server) {
         this.primaryCtrl = primaryCtrl;
@@ -28,7 +37,8 @@ public class IngredientsCtrl {
 
     @FXML
     private void initialize() {
-        ingredientListView.getItems().clear();
+        ingredientObservableList = ingredientListView.getItems(); // link to ListView
+        ingredientObservableList.clear();
         clickRefresh();
     }
 
@@ -41,13 +51,13 @@ public class IngredientsCtrl {
     void clickRefresh() {
         try {
             ArrayList<Ingredient> ingredients = server.getAllIngredientsFromDatabase();
-            ingredientListView.getItems().clear();
+            ingredientObservableList.clear();
             for (Ingredient ing : ingredients) {
-                ingredientListView.getItems().add(ing.getName());
+                ingredientObservableList.add(ing.getName());
             }
         } catch (Exception e) {
-            ingredientListView.getItems().clear();
-            ingredientListView.getItems().add("Error loading ingredients");
+            ingredientObservableList.clear();
+            ingredientObservableList.add("Error loading ingredients");
             e.printStackTrace();
         }
     }
@@ -57,22 +67,39 @@ public class IngredientsCtrl {
         String query = searchField.getText().trim().toLowerCase();
         try {
             ArrayList<Ingredient> ingredients = server.getAllIngredientsFromDatabase();
-            ingredientListView.getItems().clear();
+            ingredientObservableList.clear();
             for (Ingredient ing : ingredients) {
                 if (ing.getName().toLowerCase().contains(query)) {
-                    ingredientListView.getItems().add(ing.getName());
+                    ingredientObservableList.add(ing.getName());
                 }
             }
         } catch (Exception e) {
-            ingredientListView.getItems().clear();
-            ingredientListView.getItems().add("Error searching ingredients");
+            ingredientObservableList.clear();
+            ingredientObservableList.add("Error searching ingredients");
             e.printStackTrace();
         }
     }
 
     @FXML
     private void clickAddIngredient() {
-        System.out.println("Add Ingredient clicked");
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/client/scenes/AddNewIngredient.fxml")
+            );
+            loader.setControllerFactory(Main.INJECTOR::getInstance);
+
+            Stage stage = new Stage();
+            stage.setScene(new Scene(loader.load()));
+            stage.initModality(Modality.APPLICATION_MODAL);
+            stage.setTitle("Add Ingredient");
+
+            AddNewIngredientCtrl ctrl = loader.getController();
+            ctrl.setObservableList(ingredientObservableList); // Pass the list for automatic update
+
+            stage.showAndWait();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     @FXML
