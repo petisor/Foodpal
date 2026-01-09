@@ -49,6 +49,16 @@ public class RecipesCtrl implements Initializable {
     @FXML
     private MenuButton language;
 
+    //UI for filtering languages
+    @FXML
+    private MenuButton languageFilter;
+    @FXML
+    private CheckMenuItem filterEnglish;
+    @FXML
+    private CheckMenuItem filterDutch;
+    @FXML
+    private CheckMenuItem filterRomanian;
+
     private ContextMenu recipeOptionsMenu;
 
     @Inject
@@ -100,7 +110,7 @@ public class RecipesCtrl implements Initializable {
         if (!recipeList.getItems().isEmpty()) {
             recipeList.getSelectionModel().selectFirst();
         }
-
+        filterListener();
         setupRecipeOptionsMenu(resourceBundle);
         setupLanguageSwitch(resourceBundle);
     }
@@ -121,6 +131,50 @@ public class RecipesCtrl implements Initializable {
         language.getItems().setAll(english, dutch, romanian);
     }
 
+    private void filterListener(){
+        if(filterEnglish!=null)
+            filterEnglish.setSelected(true);
+        if(filterDutch!=null)
+            filterDutch.setSelected(true);
+        if(filterRomanian!=null)
+            filterRomanian.setSelected(true);
+
+        if(filterEnglish!=null)
+            filterEnglish.selectedProperty().addListener(
+                    (obs, oldName, newName) -> applyFilter());
+        if(filterDutch!=null)
+            filterDutch.selectedProperty().addListener(
+                    (obs, oldName, newName) -> applyFilter());
+        if(filterRomanian!=null)
+            filterRomanian.selectedProperty().addListener(
+                    (obs, oldName, newName) -> applyFilter());
+    }
+
+    public void applyFilter(){
+        recipeList.getItems().clear();
+        List<String> selectedLanguages= new ArrayList<>();
+        if(filterEnglish!=null && filterEnglish.isSelected())
+            selectedLanguages.add("English");
+        if(filterDutch!=null && filterDutch.isSelected())
+            selectedLanguages.add("Dutch");
+        if(filterRomanian!=null && filterRomanian.isSelected())
+            selectedLanguages.add("Romanian");
+
+        for(Recipe recipe: recipeMap.values()){
+            String lg=recipe.getLanguage();
+            if(lg==null)
+                lg="English";
+            if(selectedLanguages.contains(lg)){
+                String displayName=recipe.getTitle();
+                // this is to show the recipe is favorited (at least for now)
+                if(recipe.isFavorite()){
+                    displayName += " ★";
+                }
+
+                recipeList.getItems().add(displayName);
+            }
+        }
+    }
 
     @FXML
     public void clickRefresh() {
@@ -147,6 +201,7 @@ public class RecipesCtrl implements Initializable {
 
             recipeList.getItems().add(displayName);
         }
+        applyFilter();
     }
 
     @FXML

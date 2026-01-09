@@ -21,6 +21,8 @@ public class Recipe {
     private String createdBy;
     private String description;
 
+    private String language;
+
     @OneToMany(mappedBy = "recipe", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Ingredient> ingredients = new ArrayList<>();
 
@@ -36,6 +38,7 @@ public class Recipe {
         this.favorite = false;
         this.createdBy = createdBy;
         this.description = description;
+        this.language="English"; //set the default for english
     }
 
     public long getId() { return id; }
@@ -43,6 +46,12 @@ public class Recipe {
         this.id = id;
     }
 
+    public String getLanguage(){
+        return language;
+    }
+    public String setLanguage(String language){
+        return this.language=language;
+    }
     public String getTitle() {
         return title;
     }
