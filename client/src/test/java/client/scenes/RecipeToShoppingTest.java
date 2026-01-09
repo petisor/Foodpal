@@ -5,6 +5,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.ListView;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.testfx.framework.junit5.ApplicationTest;
 
@@ -13,6 +14,7 @@ import javafx.scene.Parent;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@Disabled("Skipping GUI tests on CI")
 public class RecipeToShoppingTest extends ApplicationTest {
 
     private RecipeToShoppingOverviewCtrl controller;
