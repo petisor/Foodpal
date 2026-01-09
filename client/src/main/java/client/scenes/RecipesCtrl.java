@@ -205,11 +205,11 @@ public class RecipesCtrl implements Initializable {
     @FXML
     private void clickAddIngredient() {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/client/scenes/AddIngredient.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/client/scenes/AddIngredientToRecipe.fxml"));
             Parent root = loader.load();
 
-            AddIngredient addIngredientCtrl = loader.getController();
-            addIngredientCtrl.setMyRecipesCtrl(this);
+            AddIngredientToRecipe addIngredientToRecipeCtrl = loader.getController();
+            addIngredientToRecipeCtrl.setMyRecipesCtrl(this);
 
             Stage stage = new Stage();
             stage.setTitle("Add ingredient");
@@ -375,7 +375,7 @@ public class RecipesCtrl implements Initializable {
             return;
         }
 
-        List<Ingredient> ingredients = recipe.getIngredients();
+        List<Ingredient> ingredients = (List<Ingredient>) recipe.getIngredients();
         if (ingredients == null || ingredients.isEmpty()) {
             ingredients = new ArrayList<>();
             for (String name : ingredientList.getItems()) {

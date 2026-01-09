@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.ResourceBundle;
 import java.util.stream.Collectors;
 
-public class AddIngredient implements Initializable {
+public class AddIngredientToRecipe implements Initializable {
 
     //hardcoded ingredients
     ArrayList<String> ingredients = new ArrayList<>(
