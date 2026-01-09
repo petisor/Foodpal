@@ -130,21 +130,21 @@ public class Recipe {
     }
 
     public NutritionalValue getScaledNutritionalValue() {
+        if(ingredients == null || ingredients.isEmpty()) {
+            return new NutritionalValue(0,0,0);
+        }
+
         double totalFat = 0;
         double totalProtein = 0;
         double totalCarbs = 0;
 
         for (Ingredient ing : ingredients) {
-            NutritionalValue nv = ing.getNutritionalValue();
-
+            if (ing == null || ing.getNutritionalValue() == null) continue;
+            NutritionalValue nv = ing.getScaledNutritionalValue(scaleFactor);
             totalFat += nv.getFat();
             totalProtein += nv.getProtein();
             totalCarbs += nv.getCarbohydrates();
         }
-
-        totalFat *= scaleFactor;
-        totalProtein *= scaleFactor;
-        totalCarbs *= scaleFactor;
 
         if (servings > 0) {
             totalFat /= servings;

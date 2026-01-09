@@ -48,9 +48,13 @@ public class RecipesCtrl implements Initializable {
     private Button optionsButton;
     @FXML
     private TextField searchField;
-
     @FXML
     private MenuButton language;
+    @FXML
+    private TextField servingsField;
+    @FXML
+    private TextField scaleField;
+
 
     private ContextMenu recipeOptionsMenu;
 
@@ -286,7 +290,8 @@ public class RecipesCtrl implements Initializable {
 
         if (recipe.getIngredients() != null) {
             for (Ingredient ing : recipe.getIngredients()) {
-                ingredientList.getItems().add(ing.getName());
+                String display = normalizeUnitDisplay(ing.getName());
+                ingredientList.getItems().add(display);
             }
         }
 
@@ -424,4 +429,129 @@ public class RecipesCtrl implements Initializable {
         }
 
     }
+
+
+    public void showAlert(String title, String message) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
+
+    @FXML
+    public void refreshIngredientDisplay(Recipe recipe) {
+        ingredientList.getItems().clear();
+        for (Ingredient ing : recipe.getIngredients()) {
+            if (ing == null || ing.getName() == null) continue;
+            String display = normalizeUnitDisplay(ing.getName());
+            ingredientList.getItems().add(display);
+        }
+    }
+
+    public void clickApplyScale() {
+        Recipe selected = getSelectedRecipe();
+        if (selected == null) {
+            showAlert("No recipe selected", "Please select a recipe first.");
+            return;
+        }
+
+        try {
+            double factor = Double.parseDouble(scaleField.getText());
+            int servings = Integer.parseInt(servingsField.getText());
+
+            if (factor <= 0 || servings <= 0) {
+                showAlert("Invalid input", "Values must be positive.");
+                return;
+            }
+
+            selected.setScaleFactor(factor);
+            selected.setServings(servings);
+
+            NutritionalValue scaled = selected.getScaledNutritionalValue();
+            showAlert(
+                    "Scaled values",
+                    String.format(
+                            "Per serving (x%.1f scale, %d servings): %.1f kcal, %.1f g fat, %.1f g protein, %.1f g carbs",
+                            factor,
+                            servings,
+                            scaled.getKcal(),
+                            scaled.getFat(),
+                            scaled.getProtein(),
+                            scaled.getCarbohydrates()
+                    ));
+        } catch (NumberFormatException e) {
+            showAlert("Error", "Please enter valid numeric values.");
+
+        }
+    }
+
+    @FXML
+    private void clickResetScale() {
+        Recipe selected = getSelectedRecipe();
+        if (selected == null) {
+            showAlert("No recipe selected", "Please select a recipe first.");
+            return;
+        }
+
+        selected.resetScaling();
+        scaleField.clear();
+        servingsField.clear();
+        showAlert("Reset", "Scaling has been reset to default");
+    }
+
+    /**
+     * Helper method for normalizing units
+     * @param ingredientLine Gets an ingredient line that has its unit and value
+     * @return returns an ingredient line with its normalized value if normalization applies
+     */
+    private String normalizeUnitDisplay(String ingredientLine) {
+        if (ingredientLine == null) return "";
+
+        String lower = ingredientLine.toLowerCase().trim();
+
+        try {
+            if(lower.contains(" g")) {
+                double value = Double.parseDouble(lower.split(" ")[0]);
+                if (value >= 1000) {
+                    value/= 1000;
+                    return String.format("%.2f kg %s",
+                            value, ingredientLine.substring(ingredientLine.indexOf("g") + 1).trim());
+                }
+            }
+
+            if(lower.contains(" ml")) {
+                double value = Double.parseDouble(lower.split(" ")[0]);
+                if (value >= 1000) {
+                    value/= 1000;
+                    return String.format("%.2f l %s",
+                            value, ingredientLine.substring(ingredientLine.indexOf("ml") + 2).trim());
+                }
+            }
+
+            if(lower.contains(" kg")) {
+                double value = Double.parseDouble(lower.split(" ")[0]);
+                if (value < 1) {
+                    value *= 1000;
+                    return String.format("%.2f g %s",
+                            value, ingredientLine.substring(ingredientLine.indexOf("kg") + 2).trim());
+                }
+            }
+
+            if(lower.contains(" l")) {
+                double value = Double.parseDouble(lower.split(" ")[0]);
+                if (value < 1) {
+                    value *= 1000;
+                    return String.format("%.2f ml %s",
+                            value, ingredientLine.substring(ingredientLine.indexOf("l") + 1).trim());
+                }
+            }
+        } catch (Exception e) {
+
+        }
+        return ingredientLine;
+    }
+
+
+
 }
