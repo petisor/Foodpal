@@ -4,12 +4,11 @@ import jakarta.persistence.*;
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
-
-
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.*;
+
 @Entity
 public class Recipe {
     @Id
@@ -19,24 +18,20 @@ public class Recipe {
     private String createdBy;
     private String description;
 
-
-
-
-
-
-
-
-
-
-
     @Transient
     private double scaleFactor = 1.0;
 
     @Transient
     private int servings = 1;
 
-    @OneToMany(mappedBy = "recipe", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Ingredient> ingredients = new ArrayList<>();
+    @ManyToMany
+    @JoinTable(
+            name = "recipe_ingredient",
+            joinColumns = @JoinColumn(name = "recipe_id"),
+            inverseJoinColumns = @JoinColumn(name = "ingredient_id")
+    )
+    private Set<Ingredient> ingredients = new HashSet<>();
+
 
     @OneToMany(mappedBy = "recipe", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PreparationStep> steps = new ArrayList<>();
@@ -76,31 +71,14 @@ public class Recipe {
     public void setId(long id) {
         this.id = id;
     }
-
-
-
-
-
-
-
-
+    
     public String getTitle() {
         return title;
     }
     public void setTitle(String title) {
         this.title = title;
     }
-
-
-
-
-
-
-
-
-
-
-
+    
     public boolean isFavorite() {
         return favorite;
     }
@@ -127,7 +105,7 @@ public class Recipe {
         this.description = description;
     }
 
-    public List<Ingredient> getIngredients() {
+    public Set<Ingredient> getIngredients() {
         return ingredients;
     }
 
@@ -137,12 +115,13 @@ public class Recipe {
 
     public void addIngredient(Ingredient ingredient) {
         ingredients.add(ingredient);
-        ingredient.setRecipe(this);
+        ingredient.getRecipes().add(this);
     }
+
 
     public void removeIngredient(Ingredient ingredient) {
         ingredients.remove(ingredient);
-        ingredient.setRecipe(null);
+        ingredient.setRecipes(null);
     }
 
     public void removeStep(PreparationStep step) {
@@ -180,7 +159,6 @@ public class Recipe {
         this.scaleFactor = 1.0;
         this.servings = 1;
     }
-
 
     public void saveToDownloads() {
         // Get the user's Desktop path using getProperty

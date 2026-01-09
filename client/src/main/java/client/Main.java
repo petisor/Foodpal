@@ -34,7 +34,7 @@ import static com.google.inject.Guice.createInjector;
 
 public class Main extends Application {
 
-    private static final Injector INJECTOR = createInjector(new MyModule());
+    public static final Injector INJECTOR = createInjector(new MyModule());
     private static final MyFXML FXML = INJECTOR.getInstance(MyFXML.class);
 
     public static void main(String[] args) throws URISyntaxException, IOException {

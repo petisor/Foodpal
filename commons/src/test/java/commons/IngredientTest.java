@@ -1,28 +1,35 @@
 package commons;
 
+
 import org.junit.jupiter.api.Test;
+import java.util.HashSet;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 public class IngredientTest {
 
     @Test
-    public void testConstructorsSetters(){
-        Ingredient ingredient=new Ingredient();
+    public void testConstructorsSetters() {
+        Ingredient ingredient = new Ingredient();
 
-        Recipe recipe=new Recipe();
-        NutritionalValue nv=new NutritionalValue(10, 10, 10);
+        Recipe recipe = new Recipe();
+        NutritionalValue nv = new NutritionalValue(10, 10, 10);
 
         ingredient.setId(1L);
         ingredient.setName("apple");
         ingredient.setNutritionalValue(nv);
-        ingredient.setRecipe(recipe);
+
+        Set<Recipe> recipeSet = new HashSet<>();
+        recipeSet.add(recipe);
+        ingredient.setRecipes(recipeSet);
 
         assertEquals(1L, ingredient.getId());
         assertEquals("apple", ingredient.getName());
         assertEquals(nv, ingredient.getNutritionalValue());
-        assertEquals(recipe, ingredient.getRecipe());
+        assertEquals(recipeSet, ingredient.getRecipes());
     }
+
     @Test
     public void getNameTest() {
         NutritionalValue nutritionalValue = new NutritionalValue(10, 14, 4);
