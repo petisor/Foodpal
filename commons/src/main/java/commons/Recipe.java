@@ -1,25 +1,39 @@
 package commons;
 
 import jakarta.persistence.*;
-
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
+
+
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-
-
 @Entity
 public class Recipe {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
-    private long id;
-
-    private String title;
+    private long id;private String title;
     private boolean favorite;
     private String createdBy;
     private String description;
+
+
+
+
+
+
+
+
+
+
+
+    @Transient
+    private double scaleFactor = 1.0;
+
+    @Transient
+    private int servings = 1;
 
     @OneToMany(mappedBy = "recipe", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Ingredient> ingredients = new ArrayList<>();
@@ -38,18 +52,54 @@ public class Recipe {
         this.description = description;
     }
 
+    public double getScaleFactor() {
+        return scaleFactor;
+    }
+
+    public void setScaleFactor(double scaleFactor) {
+        if(scaleFactor > 0) {
+            this.scaleFactor = scaleFactor;
+        }
+    }
+
+    public int getServings() {
+        return servings;
+    }
+
+    public void setServings(int servings) {
+        if(servings > 0) {
+            this.servings = servings;
+        }
+    }
+
     public long getId() { return id; }
     public void setId(long id) {
         this.id = id;
     }
 
+
+
+
+
+
+
+
     public String getTitle() {
         return title;
     }
-
     public void setTitle(String title) {
         this.title = title;
     }
+
+
+
+
+
+
+
+
+
+
 
     public boolean isFavorite() {
         return favorite;
@@ -99,6 +149,38 @@ public class Recipe {
         steps.remove(step);
         step.setRecipe(null);
     }
+
+    public NutritionalValue getScaledNutritionalValue() {
+        double totalFat = 0;
+        double totalProtein = 0;
+        double totalCarbs = 0;
+
+        for (Ingredient ing : ingredients) {
+            NutritionalValue nv = ing.getNutritionalValue();
+
+            totalFat += nv.getFat();
+            totalProtein += nv.getProtein();
+            totalCarbs += nv.getCarbohydrates();
+        }
+
+        totalFat *= scaleFactor;
+        totalProtein *= scaleFactor;
+        totalCarbs *= scaleFactor;
+
+        if (servings > 0) {
+            totalFat /= servings;
+            totalProtein /= servings;
+            totalCarbs /= servings;
+        }
+
+        return new NutritionalValue(totalFat, totalProtein, totalCarbs);
+    }
+
+    public void resetScaling() {
+        this.scaleFactor = 1.0;
+        this.servings = 1;
+    }
+
 
     public void saveToDownloads() {
         // Get the user's Desktop path using getProperty
