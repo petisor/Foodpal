@@ -23,6 +23,7 @@ public class Recipe {
 
     private String language;
 
+    
     @OneToMany(mappedBy = "recipe", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Ingredient> ingredients = new ArrayList<>();
 
