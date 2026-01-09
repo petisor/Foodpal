@@ -1,0 +1,173 @@
+package client.scenes;
+
+import commons.*;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+public class RecipeToShoppingOverviewCtrl {
+
+    @FXML private ListView<String> ingredientsListView;
+    @FXML private Button addIngredientBtn;
+    @FXML private Button removeIngredientBtn;
+    @FXML private Button confirmBtn;
+    @FXML private Button cancelBtn;
+    @FXML private Button editAmount;
+
+    private ObservableList<String> ingredientItems = FXCollections.observableArrayList();
+    private ShoppingListCtrl shoppingListCtrl;
+    private List<ShoppingItem> savedList=new ArrayList<>();
+
+    public void setShoppingListCtrl(ShoppingListCtrl ctrl) {
+        this.shoppingListCtrl = ctrl;
+    }
+
+    public void setRecipe(Recipe recipe) {
+        if (recipe.getIngredients() != null) {
+            for (Ingredient ing : recipe.getIngredients()) {
+                ingredientItems.add(new ShoppingItem(ing, 1, Unit.Piece).toString());
+            }
+        }
+        ingredientsListView.setItems(ingredientItems);
+    }
+
+    @FXML
+    public void initialize() {
+        addIngredientBtn.setOnAction(e -> addIngredient());
+        removeIngredientBtn.setOnAction(e->removeIngredient());
+        confirmBtn.setOnAction(e -> confirm());
+        cancelBtn.setOnAction(e -> ((Stage) cancelBtn.getScene().getWindow()).close());
+        editAmount.setOnAction(e->editIngredient());
+    }
+
+    private void addIngredient() {
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.setTitle("Add Ingredient");
+        dialog.setHeaderText("Enter ingredient details below:");
+
+        TextField nameField = new TextField();
+        nameField.setPromptText("Ingredient name");
+
+        TextField amountField = new TextField();
+        amountField.setPromptText("Amount");
+
+        ChoiceBox<Unit> unitChoice = new ChoiceBox<>(FXCollections.observableArrayList(Unit.values()));
+        unitChoice.setValue(Unit.Gram);
+
+        VBox box = new VBox(10);
+        box.setStyle("-fx-padding: 10;");
+        box.getChildren().addAll(
+                new Label("Name:"), nameField,
+                new Label("Amount:"), amountField,
+                new Label("Unit:"), unitChoice
+        );
+        dialog.getDialogPane().setContent(box);
+        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+
+        Optional<ButtonType> result = dialog.showAndWait();
+        if (result.isEmpty() || result.get() != ButtonType.OK) return;
+
+        String name = nameField.getText().trim();
+        if (name.isEmpty()) {
+            System.out.println("Name cannot be empty.");
+            return;
+        }
+
+        double amount;
+        try {
+            amount = Double.parseDouble(amountField.getText());
+        } catch (NumberFormatException e) {
+            amount = 1;
+        }
+
+        Unit unit = unitChoice.getValue();
+        Ingredient ingredient = new Ingredient(name, new NutritionalValue(0, 0, 0));
+        ShoppingItem shoppingItem=new ShoppingItem(ingredient, amount, unit);
+        ingredientItems.add(shoppingItem.toString());
+        savedList.add(shoppingItem);
+        refreshListView();
+    }
+    private void removeIngredient() {
+        int  selectedIngredient = ingredientsListView.getSelectionModel().getSelectedIndex();
+        if (selectedIngredient>=0) {
+            ingredientItems.remove(selectedIngredient);
+            savedList.remove(selectedIngredient);
+            refreshListView();
+        }
+    }
+
+    private void confirm() {
+        if (shoppingListCtrl == null) {
+            System.out.println("ShoppingListCtrl not ready.");
+            return;
+        }
+
+        for (ShoppingItem item : savedList) {
+            shoppingListCtrl.getShoppingList().addItem(item);
+
+            shoppingListCtrl.getShoppingItems().add(
+                    item.getAmount() + " " +
+                            item.getUnit().getUnit() + " " +
+                            item.getIngredient().getName()
+            );
+        }
+
+        shoppingListCtrl.refreshListView();
+
+        System.out.println("Ingredients added to shopping list.");
+
+        ((Stage) confirmBtn.getScene().getWindow()).close();
+    }
+    public void editIngredient() {
+        int  selectedIngredient = ingredientsListView.getSelectionModel().getSelectedIndex();
+        if (selectedIngredient<0) {
+            return;
+        }
+            Dialog<ButtonType> dialog = new Dialog<>();
+            dialog.setTitle("Edit Ingredient");
+            dialog.setHeaderText("Enter new ingredient ammount below:");
+            TextField nameField = new TextField();
+            nameField.setPromptText("Ingredient amount");
+            VBox box = new VBox(10);
+            box.setStyle("-fx-padding: 10;");
+            box.getChildren().add(nameField);
+
+            dialog.getDialogPane().setContent(box);
+            dialog.getDialogPane().getButtonTypes()
+                .addAll(ButtonType.OK, ButtonType.CANCEL);
+
+            Optional<ButtonType> result = dialog.showAndWait();
+            if (result.isEmpty() || result.get() != ButtonType.OK) {
+                return;
+
+            }
+
+            double newAmount;
+            try {
+            newAmount = Double.parseDouble(nameField.getText());
+            if (newAmount <= 0) return;
+            } catch (NumberFormatException e) {
+                return;
+            }
+
+            savedList.get(selectedIngredient).setAmount(newAmount);
+            ShoppingItem shoppingItem=savedList.get(selectedIngredient);
+            ingredientItems.set(selectedIngredient, shoppingItem.toString());
+            refreshListView();
+
+    }
+
+    public void refreshListView() {
+        if (ingredientsListView != null) {
+            ingredientsListView.setItems(FXCollections.observableArrayList(ingredientItems));
+        }
+    }
+
+}
