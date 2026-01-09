@@ -2,10 +2,7 @@ package client.scenes;
 
 import commons.PreparationStep;
 import commons.Recipe;
-import jakarta.ws.rs.client.ClientBuilder;
-import jakarta.ws.rs.client.Entity;
-import jakarta.ws.rs.core.MediaType;
-import javafx.application.Platform;
+
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.TextField;
