@@ -12,7 +12,7 @@ import javafx.stage.Stage;
 public class AddNewIngredientCtrl {
 
     private final ServerUtils server;
-    private ObservableList<String> ingredientObservableList;
+    private ObservableList<Ingredient> ingredientObservableList;
 
     @FXML
     private TextField nameField;
@@ -26,13 +26,15 @@ public class AddNewIngredientCtrl {
     @FXML
     private TextField carbsField;
 
+    private Ingredient addedIngredient;
+
     @Inject
     public AddNewIngredientCtrl(ServerUtils server) {
         this.server = server;
     }
 
-    public void setObservableList(ObservableList<String> list) {
-        this.ingredientObservableList = list;
+    public void setObservableList(ObservableList<Ingredient> ingredientObservableList) {
+        this.ingredientObservableList = ingredientObservableList;
     }
 
     @FXML
@@ -49,22 +51,27 @@ public class AddNewIngredientCtrl {
             );
 
             server.addIngredient(ingredient);
+            addedIngredient = ingredient;
 
             if (ingredientObservableList != null) {
-                ingredientObservableList.add(ingredient.getName());
+                ingredientObservableList.add(ingredient);
             }
 
-            Stage stage = (Stage) nameField.getScene().getWindow();
-            stage.close();
+            ((Stage) nameField.getScene().getWindow()).close();
 
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
+
     @FXML
     private void clickBack() {
         Stage stage = (Stage) nameField.getScene().getWindow();
         stage.close();
+    }
+
+    public Ingredient getAddedIngredient() {
+        return addedIngredient;
     }
 }

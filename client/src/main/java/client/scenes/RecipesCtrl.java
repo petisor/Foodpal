@@ -375,7 +375,7 @@ public class RecipesCtrl implements Initializable {
             return;
         }
 
-        List<Ingredient> ingredients = recipe.getIngredients();
+        List<Ingredient> ingredients = (List<Ingredient>) recipe.getIngredients();
         if (ingredients == null || ingredients.isEmpty()) {
             ingredients = new ArrayList<>();
             for (String name : ingredientList.getItems()) {

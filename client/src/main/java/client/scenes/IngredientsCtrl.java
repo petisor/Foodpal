@@ -5,13 +5,11 @@ import client.utils.ServerUtils;
 import com.google.inject.Inject;
 import commons.Ingredient;
 import commons.NutritionalValue;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
-import javafx.scene.control.Label;
-import javafx.scene.control.ListCell;
-import javafx.scene.control.ListView;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
@@ -23,10 +21,10 @@ public class IngredientsCtrl {
     private final ServerUtils server;
 
     @FXML
-    private ListView<Ingredient> ingredientListView;
+    ListView<Ingredient> ingredientListView;
 
     @FXML
-    private TextField searchField;
+    TextField searchField;
 
     @FXML
     private Label nameLabel;
@@ -46,6 +44,8 @@ public class IngredientsCtrl {
     @FXML
     private Label usedInRecipesLabel;
 
+    private ObservableList<Ingredient> ingredientObservableList;
+
     @Inject
     public IngredientsCtrl(PrimaryCtrl primaryCtrl, ServerUtils server) {
         this.primaryCtrl = primaryCtrl;
@@ -54,13 +54,9 @@ public class IngredientsCtrl {
 
     @FXML
     private void initialize() {
-        ingredientListView.setCellFactory(lv -> new ListCell<>() {
-            @Override
-            protected void updateItem(Ingredient item, boolean empty) {
-                super.updateItem(item, empty);
-                setText(empty || item == null ? null : item.getName());
-            }
-        });
+        ingredientObservableList = ingredientListView.getItems();
+        ingredientObservableList.clear();
+        clickRefresh();
 
         ingredientListView.getSelectionModel()
                 .selectedItemProperty()
@@ -70,7 +66,18 @@ public class IngredientsCtrl {
                     }
                 });
 
-        clickRefresh();
+        ingredientListView.setCellFactory(lv -> new javafx.scene.control.ListCell<>() {
+            @Override
+            protected void updateItem(Ingredient item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    setText(item.getName());
+                }
+            }
+        });
+
     }
 
     private void showIngredientDetails(Ingredient ingredient) {
@@ -81,7 +88,7 @@ public class IngredientsCtrl {
             proteinField.setText(String.valueOf(nv.getProtein()));
             fatField.setText(String.valueOf(nv.getFat()));
             carbsField.setText(String.valueOf(nv.getCarbohydrates()));
-            kcalLabel.setText(String.valueOf(ingredient.getKcal()));
+            kcalLabel.setText(String.valueOf(nv.getKcal()));
         } else {
             proteinField.clear();
             fatField.clear();
@@ -89,12 +96,10 @@ public class IngredientsCtrl {
             kcalLabel.setText("0");
         }
 
-        if (ingredient.getRecipe() != null) {
-            usedInRecipesLabel.setText("Used in 1 recipe");
-        } else {
-            usedInRecipesLabel.setText("Not used in any recipes");
-        }
+        int recipeCount = ingredient.getRecipes() != null ? ingredient.getRecipes().size() : 0;
+        usedInRecipesLabel.setText("Used in " + recipeCount + " recipe(s)");
     }
+
 
     @FXML
     private void clickBack() {
@@ -102,31 +107,30 @@ public class IngredientsCtrl {
     }
 
     @FXML
-    private void clickRefresh() {
+    void clickRefresh() {
         try {
-            ArrayList<Ingredient> ingredients =
-                    server.getAllIngredientsFromDatabase();
-            ingredientListView.getItems().setAll(ingredients);
+            ArrayList<Ingredient> ingredients = server.getAllIngredientsFromDatabase();
+            ingredientObservableList.clear();
+            ingredientObservableList.addAll(ingredients);
         } catch (Exception e) {
-            ingredientListView.getItems().clear();
+            ingredientObservableList.clear();
             e.printStackTrace();
         }
     }
 
     @FXML
-    private void searchIngredient() {
+    void searchIngredient() {
         String query = searchField.getText().trim().toLowerCase();
         try {
-            ArrayList<Ingredient> ingredients =
-                    server.getAllIngredientsFromDatabase();
-
-            ingredientListView.getItems().clear();
+            ArrayList<Ingredient> ingredients = server.getAllIngredientsFromDatabase();
+            ingredientObservableList.clear();
             for (Ingredient ing : ingredients) {
                 if (ing.getName().toLowerCase().contains(query)) {
-                    ingredientListView.getItems().add(ing);
+                    ingredientObservableList.add(ing);
                 }
             }
         } catch (Exception e) {
+            ingredientObservableList.clear();
             e.printStackTrace();
         }
     }
@@ -134,9 +138,7 @@ public class IngredientsCtrl {
     @FXML
     private void clickAddIngredient() {
         try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/client/scenes/AddNewIngredient.fxml")
-            );
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/client/scenes/AddNewIngredient.fxml"));
             loader.setControllerFactory(Main.INJECTOR::getInstance);
 
             Stage stage = new Stage();
@@ -144,17 +146,16 @@ public class IngredientsCtrl {
             stage.initModality(Modality.APPLICATION_MODAL);
             stage.setTitle("Add Ingredient");
 
+            AddNewIngredientCtrl ctrl = loader.getController();
+            ctrl.setObservableList(ingredientObservableList);
+
             stage.showAndWait();
 
-            clickRefresh();
-
-            if (!ingredientListView.getItems().isEmpty()) {
-                Ingredient last =
-                        ingredientListView.getItems()
-                                .get(ingredientListView.getItems().size() - 1);
-
-                ingredientListView.getSelectionModel().select(last);
-                ingredientListView.scrollTo(last);
+            Ingredient added = ctrl.getAddedIngredient();
+            if (added != null) {
+                ingredientListView.getSelectionModel().select(added);
+                ingredientListView.scrollTo(added);
+                showIngredientDetails(added);
             }
 
         } catch (Exception e) {
@@ -165,12 +166,40 @@ public class IngredientsCtrl {
 
     @FXML
     private void clickDeleteIngredient() {
-        Ingredient selected =
-                ingredientListView.getSelectionModel().getSelectedItem();
-        if (selected != null) {
-            System.out.println("Delete Ingredient: " + selected.getName());
-        }
+        Ingredient selected = ingredientListView.getSelectionModel().getSelectedItem();
+        if (selected == null) return;
+
+        int recipeCount = selected.getRecipes() != null ? selected.getRecipes().size() : 0;
+
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle("Delete Ingredient");
+        alert.setHeaderText("Do you want to delete this ingredient?");
+        alert.setContentText("It is used in " + recipeCount + " recipe(s).");
+
+        ButtonType okBtn = new ButtonType("OK");
+        ButtonType cancelBtn = new ButtonType("Cancel", ButtonBar.ButtonData.CANCEL_CLOSE);
+        alert.getButtonTypes().setAll(okBtn, cancelBtn);
+
+        alert.showAndWait().ifPresent(response -> {
+            if (response == okBtn) {
+                deleteIngredient(selected);
+            }
+        });
     }
+
+
+    private void deleteIngredient(Ingredient ingredient) {
+        server.deleteIngredient(ingredient.getId());
+        ingredientObservableList.remove(ingredient);
+
+        nameLabel.setText("");
+        proteinField.clear();
+        fatField.clear();
+        carbsField.clear();
+        kcalLabel.setText("0");
+        usedInRecipesLabel.setText("");
+    }
+
 
     @FXML
     private void openOptions() {

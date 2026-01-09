@@ -79,4 +79,9 @@ public class ServerUtils {
         }
         return true;
     }
+
+    public void deleteIngredient(Long id) {
+        restTemplate.delete(SERVER + "/api/ingredients/" + id);
+    }
+
 }
