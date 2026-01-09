@@ -94,7 +94,10 @@ public class Recipe {
         ingredients.remove(ingredient);
         ingredient.setRecipe(null);
     }
-
+    public void addStep(PreparationStep step){
+        steps.add(step);
+        step.setRecipe(this);
+    }
     public void removeStep(PreparationStep step) {
         steps.remove(step);
         step.setRecipe(null);

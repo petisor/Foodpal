@@ -22,8 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.net.URL;
 import java.util.*;
-import com.deepl.api.Translator;
-import com.deepl.api.TextResult;
+
 
 public class RecipesCtrl implements Initializable {
 
@@ -32,8 +31,6 @@ public class RecipesCtrl implements Initializable {
     private final Add_Del_RecipeCtrl addDelRecipeCtrl;
     private final Edit_Update_RecipeCtrl editUpdateRecipeCtrl;
     private final Map<String, Recipe> recipeMap = new HashMap<>();
-    private final Map<String, String> translationCache=new HashMap<>();
-    private Translator translator;
     private final ConfigService configService;
 
     @FXML
@@ -104,7 +101,7 @@ public class RecipesCtrl implements Initializable {
             recipeList.getSelectionModel().selectFirst();
         }
 
-        setupRecipeOptionsMenu();
+        setupRecipeOptionsMenu(resourceBundle);
         setupLanguageSwitch(resourceBundle);
     }
 
@@ -126,14 +123,12 @@ public class RecipesCtrl implements Initializable {
 
 
     @FXML
-    private void clickRefresh() {
+    public void clickRefresh() {
+        //get the list of recipes from the server
         ArrayList<Recipe> retrievedRecipeList = server.getAllRecipesFromDatabase();
         recipeMap.clear();
         recipeList.getItems().clear();
 
-        Locale currentLocale=Locale.ENGLISH;
-        if (language != null && language.getText().equalsIgnoreCase("Dutch")) currentLocale = new Locale("nl");
-        if (language != null && language.getText().equalsIgnoreCase("Romanian")) currentLocale = new Locale("ro");
         for (Recipe recipe : retrievedRecipeList) {
             // this needs to be added since everytime the refresh happens,
             // it should check if there is a change in the favorites
@@ -144,8 +139,7 @@ public class RecipesCtrl implements Initializable {
             }
 
             recipeMap.put(recipe.getTitle(), recipe);
-
-            String displayName = translateTitle(recipe.getTitle(), currentLocale);
+            String displayName=recipe.getTitle();
             // this is to show the recipe is favorited (at least for now)
             if(recipe.isFavorite()){
                 displayName += " ★";
@@ -222,13 +216,14 @@ public class RecipesCtrl implements Initializable {
 
     @FXML
     private void clickAddPreparation() {
+        Recipe selected=getSelectedRecipe();
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/client/scenes/addPreparationStep.fxml"));
             Parent root = loader.load();
 
             AddPreparationStepCtrl ctrl = loader.getController();
             ctrl.setMyRecipesCtrl(this);
-
+            ctrl.setRecipe(selected);
             Stage stage = new Stage();
             stage.setTitle("Add Preparation Step");
             stage.setScene(new Scene(root));
@@ -283,11 +278,11 @@ public class RecipesCtrl implements Initializable {
         if(currentRecipe!=null){
             PreparationStep preparationStep= new PreparationStep(step);
             currentRecipe.getSteps().add(preparationStep);
-            preparationStep.setRecipe(currentRecipe); // we do this so they are both related to one another
+          //  preparationStep.setRecipe(currentRecipe); // we do this so they are both related to one another
         }
     }
 
-    private void showRecipe(String name) {
+    public void showRecipe(String name) {
         recipeName.setText("");
         ingredientList.getItems().clear();
         preparationList.getItems().clear();
@@ -314,11 +309,22 @@ public class RecipesCtrl implements Initializable {
         }
     }
 
-    private void setupRecipeOptionsMenu() {
-        MenuItem clone = new MenuItem("Clone");
-        MenuItem download = new MenuItem("Download");
+    private void setupRecipeOptionsMenu(ResourceBundle resourceBundle) {
+        //default english text in case the bundle doesn't work
+        String cloneText= "Clone";
+        String downloadText="Download";
+        String favoriteText="Toggle Favorite";
+
+        if(resourceBundle!=null){
+            cloneText=resourceBundle.getString("menu.clone");
+            downloadText=resourceBundle.getString("menu.download");
+            favoriteText=resourceBundle.getString("menu.favorite");
+        }
+
+        MenuItem clone = new MenuItem(cloneText);
+        MenuItem download = new MenuItem(downloadText);
         // we can put favoruting to a different place but this works for now
-        MenuItem favorite = new MenuItem("Toggle Favorite");
+        MenuItem favorite = new MenuItem(favoriteText);
 
 
         clone.setOnAction(e -> clickClone());
@@ -412,31 +418,5 @@ public class RecipesCtrl implements Initializable {
         } else {
             System.out.println("ShoppingListCtrl not ready.");
         }
-    }
-
-    private String translateTitle(String text, Locale locale){
-        if(text==null || text.isEmpty())
-            return "";
-
-        if(locale.getLanguage().equals("en"))
-            return text;
-
-        String cacheKey=locale.getLanguage()+":"+text;
-        if(translationCache.containsKey(cacheKey)){
-            return translationCache.get(cacheKey);
-        }
-
-        try{
-            if(translator==null)
-                translator=new Translator("896ce36f-3671-4891-b615-c1f16494872f:fx");
-            TextResult result=translator.translateText(text, "en", locale.getLanguage());
-            String translated=result.getText();
-            translationCache.put(cacheKey, translated);
-            return translated;
-        } catch (Exception e){
-            e.printStackTrace();
-            return text;
-        }
-
     }
 }

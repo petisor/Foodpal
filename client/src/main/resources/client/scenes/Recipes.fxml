@@ -79,7 +79,7 @@
                 <HBox alignment="CENTER_RIGHT" prefHeight="47.0" prefWidth="561.0" spacing="10">
                     <children>
                         <Button mnemonicParsing="false" onAction="#clickAddIngredient" text="%button.add_ingredient" />
-                        <Button mnemonicParsing="false" onAction="#clickAddToShoppingList" text="Add recipe ingredients to shopping list" />
+                        <Button mnemonicParsing="false" onAction="#clickAddToShoppingList" text="%button.addToShopList" />
                     </children>
                 </HBox>
 
