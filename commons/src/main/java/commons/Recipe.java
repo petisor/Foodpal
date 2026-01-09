@@ -5,9 +5,7 @@ import jakarta.persistence.*;
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 
 @Entity
@@ -23,7 +21,13 @@ public class Recipe {
 
     private String language;
 
-   
+    @ManyToMany
+    @JoinTable(
+            name = "recipe_ingredient",
+            joinColumns = @JoinColumn(name = "recipe_id"),
+            inverseJoinColumns = @JoinColumn(name = "ingredient_id")
+    )
+    private Set<Ingredient> ingredients = new HashSet<>();
 
     @OneToMany(mappedBy = "recipe", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PreparationStep> steps = new ArrayList<>();
@@ -85,7 +89,7 @@ public class Recipe {
         this.description = description;
     }
 
-    public List<Ingredient> getIngredients() {
+    public Set<Ingredient> getIngredients() {
         return ingredients;
     }
 
@@ -95,12 +99,13 @@ public class Recipe {
 
     public void addIngredient(Ingredient ingredient) {
         ingredients.add(ingredient);
-        ingredient.setRecipe(this);
+        ingredient.getRecipes().add(this);
     }
+
 
     public void removeIngredient(Ingredient ingredient) {
         ingredients.remove(ingredient);
-        ingredient.setRecipe(null);
+        ingredient.setRecipes(null);
     }
     public void addStep(PreparationStep step){
         steps.add(step);
