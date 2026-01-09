@@ -1,6 +1,5 @@
 package commons;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import java.io.BufferedWriter;
@@ -92,8 +91,9 @@ public class Recipe {
 
     public void addIngredient(Ingredient ingredient) {
         ingredients.add(ingredient);
-        ingredient.setRecipes((Set<Recipe>) this);
+        ingredient.getRecipes().add(this);
     }
+
 
     public void removeIngredient(Ingredient ingredient) {
         ingredients.remove(ingredient);
