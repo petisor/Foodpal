@@ -4,13 +4,10 @@ import client.utils.ClientConfig;
 import client.utils.ConfigService;
 import client.utils.ServerUtils;
 import commons.Recipe;
-import javafx.application.Platform;
 import javafx.scene.control.*;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
+import javafx.application.Platform;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -28,30 +25,18 @@ class RecipesCtrlTest {
 
     private ListView<Recipe> list;
 
-    // I tried with mockito, but I wasn't able to get it working
-    @BeforeAll
-    static void init() {
-
-        //There was a problem with the pipeline
-        // it got stuck at building, so I used
-        // an AI to try to debug it. It starts from here
-        System.setProperty("prism.order", "sw");
-        System.setProperty("prism.verbose", "true");
-        System.setProperty("java.awt.headless", "true");
-        // to here.
-
+    //I used ai to try to fix the pipeline error from here
+    static {
         try {
+            System.setProperty("prism.order", "sw");
+            System.setProperty("prism.verbose", "true");
+            System.setProperty("java.awt.headless", "true");
+
             Platform.startup(() -> {});
-        } catch (Exception e) {
-            // ignore
+        } catch (IllegalStateException e) {
         }
     }
-
-    @AfterAll
-    static void tearDown() {
-        Platform.exit();
-        System.exit(0);
-    }
+    // to here
 
     @BeforeEach
     void setup() throws Exception {
