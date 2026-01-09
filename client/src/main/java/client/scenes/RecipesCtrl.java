@@ -31,13 +31,13 @@ public class RecipesCtrl implements Initializable {
     private final ServerUtils server;
     private final Add_Del_RecipeCtrl addDelRecipeCtrl;
     private final Edit_Update_RecipeCtrl editUpdateRecipeCtrl;
-    private final Map<String, Recipe> recipeMap = new HashMap<>();
+    //private final Map<String, Recipe> recipeMap = new HashMap<>();
     private final Map<String, String> translationCache=new HashMap<>();
     private Translator translator;
     private final ConfigService configService;
 
     @FXML
-    private ListView<String> recipeList;
+    private ListView<Recipe> recipeList;
     @FXML
     private Label recipeName;
     @FXML
@@ -51,6 +51,8 @@ public class RecipesCtrl implements Initializable {
 
     @FXML
     private MenuButton language;
+
+    private Locale currentLocale = Locale.ENGLISH;
 
     private ContextMenu recipeOptionsMenu;
 
@@ -79,25 +81,35 @@ public class RecipesCtrl implements Initializable {
 
     @Override
     public void initialize(URL location, ResourceBundle resourceBundle) {
+        recipeList.setCellFactory(param -> new ListCell<Recipe>() {
+            @Override
+            protected void updateItem(Recipe item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    // I think with this it will both work on new languages
+                    // and I need this to add the star since now the favorites works
+                    // with id instead of names
+                    String displayName = translateTitle(item.getTitle(), currentLocale);
+                    if (item.isFavorite()) {
+                        displayName += " ★";
+                    }
+                    setText(displayName);
+                }
+            }
+        });
 
         if(recipeList!=null){
             recipeList.getItems().clear();
             clickRefresh();
         }
 
+        // Star part is handled above
         recipeList.getSelectionModel().selectedItemProperty().addListener(
-                (observed, oldName, newName) -> {
-                    if (newName == null) {
-                        return;
-                    }
-                    // We have to do this or else the initialize method breaks with the stars
-                    // basically we are cleaning up the stars for here
-                    // this does not do anything else if it not favorited beacuse
-                    // recipes without favorites won't have stars
-                    String cleanName = newName.replace("★ ", "");
-                    showRecipe(cleanName);
-                }
+                (observed, oldRecipe, newRecipe) -> showRecipe(newRecipe)
         );
+
         searchField.setOnAction(event -> searchRecipes());
 
         if (!recipeList.getItems().isEmpty()) {
@@ -128,43 +140,44 @@ public class RecipesCtrl implements Initializable {
     @FXML
     private void clickRefresh() {
         ArrayList<Recipe> retrievedRecipeList = server.getAllRecipesFromDatabase();
-        recipeMap.clear();
+        // recipeMap.clear();
         recipeList.getItems().clear();
 
-        Locale currentLocale=Locale.ENGLISH;
-        if (language != null && language.getText().equalsIgnoreCase("Dutch")) currentLocale = new Locale("nl");
-        if (language != null && language.getText().equalsIgnoreCase("Romanian")) currentLocale = new Locale("ro");
+        if (language != null && language.getText().equalsIgnoreCase("Dutch")) {
+            currentLocale = new Locale("nl");
+        }
+        else if (language != null && language.getText().equalsIgnoreCase("Romanian")) {
+            currentLocale = new Locale("ro");
+        }
+        else {
+            currentLocale = Locale.ENGLISH;
+        }
+
         for (Recipe recipe : retrievedRecipeList) {
-            // this needs to be added since everytime the refresh happens,
-            // it should check if there is a change in the favorites
-            // or no (for example the config file might be changed)
-            // and refresh button should make this visible
+            // This now works with id instead of name
             if (configService.getConfig().isFavorite(recipe.getId())) {
                 recipe.setFavorite(true);
             }
+            // Directly adding the object
+            recipeList.getItems().add(recipe);
+        }
 
-            recipeMap.put(recipe.getTitle(), recipe);
-
-            String displayName = translateTitle(recipe.getTitle(), currentLocale);
-            // this is to show the recipe is favorited (at least for now)
-            if(recipe.isFavorite()){
-                displayName += " ★";
-            }
-
-            recipeList.getItems().add(displayName);
+        if (!recipeList.getItems().isEmpty()) {
+            recipeList.getSelectionModel().selectFirst();
         }
     }
 
     @FXML
     private void clickEditRecipe() {
-        String selectedRecipe = recipeList.getSelectionModel().getSelectedItem();
-        if (selectedRecipe == null) return;
+        Recipe selectedRecipe = getSelectedRecipe();
+        if (selectedRecipe == null) {
+            return;
+        }
 
-        Recipe recipe = recipeMap.get(selectedRecipe);
-        Recipe updated = editUpdateRecipeCtrl.editRecipe(recipe);
+        Recipe updated = editUpdateRecipeCtrl.editRecipe(selectedRecipe);
 
+        // Click refresh should do
         if (updated != null) {
-            recipeMap.put(updated.getTitle(), updated);
             clickRefresh();
         }
     }
@@ -172,28 +185,26 @@ public class RecipesCtrl implements Initializable {
     @FXML
     private void clickAddRecipe() {
         Recipe r = addDelRecipeCtrl.addRecipeDetails();
-        recipeMap.put(r.getTitle(), r);
         clickRefresh();
     }
 
     @FXML
     private void clickDeleteRecipe() {
-        String selectedRecipe = recipeList.getSelectionModel().getSelectedItem();
+        Recipe selectedRecipe = getSelectedRecipe();
         if (selectedRecipe == null) {
             System.out.println("No recipe selected.");
             return;
         }
 
-        Recipe recipe = recipeMap.get(selectedRecipe);
-        Add_Del_RecipeCtrl addDelRecipeCtrl = new Add_Del_RecipeCtrl();
-        boolean ok = addDelRecipeCtrl.confirmDeleteRecipe(recipe);
+        boolean ok = addDelRecipeCtrl.confirmDeleteRecipe(selectedRecipe);
 
         if (ok) {
-            recipeMap.remove(selectedRecipe);
             recipeList.getItems().remove(selectedRecipe);
-            if (!recipeList.getItems().isEmpty())
+            if (!recipeList.getItems().isEmpty()) {
                 recipeList.getSelectionModel().selectFirst();
-            else showRecipe(null);
+            } else {
+                showRecipe(null);
+            }
         }
     }
 
@@ -244,10 +255,11 @@ public class RecipesCtrl implements Initializable {
         if (selected == null) {
             return;
         }
-        selected.setFavorite(configService.toggleFavorite(selected.getId()));
+        boolean isNowFav = configService.toggleFavorite(selected.getId());
         // we need this because we want to see the change when we favorite
-        // something
-        clickRefresh();
+        // something, the star should appear with this
+        selected.setFavorite(isNowFav);
+        recipeList.refresh();
     }
 
     public void addIngredientToRecipe(String ingredient) {
@@ -257,13 +269,8 @@ public class RecipesCtrl implements Initializable {
     }
 
     private Recipe getSelectedRecipe() {
-        String title = recipeList.getSelectionModel().getSelectedItem();
-        if(title == null) {
-            return null;
-        }
-        // we also have to clean here
-        String cleanTitle = title.replace(" ★", "");
-        return recipeMap.get(cleanTitle);
+        // I believe with only this it should work
+        return recipeList.getSelectionModel().getSelectedItem();
     }
 
     public void addPreparationStep(String step) {
@@ -272,15 +279,14 @@ public class RecipesCtrl implements Initializable {
         }
     }
 
-    private void showRecipe(String name) {
+    private void showRecipe(Recipe recipe) {
         recipeName.setText("");
         ingredientList.getItems().clear();
         preparationList.getItems().clear();
+        if (recipe == null) {
+            return;
+        }
 
-        if (name == null) return;
-
-        Recipe recipe = recipeMap.get(name);
-        if (recipe == null) return;
 
         recipeName.setText(recipe.getTitle());
 
@@ -318,8 +324,8 @@ public class RecipesCtrl implements Initializable {
             System.out.println("Cannot clone null recipe");
             return;
         }
+
         Recipe clonedRecipe = addDelRecipeCtrl.cloneRecipe(currentRecipe);
-        recipeMap.put(clonedRecipe.getTitle(), clonedRecipe);
         clickRefresh();
     }
 
@@ -333,7 +339,8 @@ public class RecipesCtrl implements Initializable {
         String text = searchField.getText().trim();
 
         if (text.isEmpty()) {
-            recipeList.getItems().setAll(recipeMap.keySet());
+            // Refreshing fixes this
+            clickRefresh();
             return;
         }
 
@@ -347,17 +354,25 @@ public class RecipesCtrl implements Initializable {
                     .get(new GenericType<List<Recipe>>() {});
 
             recipeList.getItems().clear();
-            if (found.isEmpty()) {
-                recipeList.getItems().add("No recipes found");
-            } else {
+            if (!found.isEmpty()) {
                 for (Recipe recipe : found) {
-                    recipeList.getItems().add(recipe.getTitle());
+                    // Works with id now
+                    if (configService.getConfig().isFavorite(recipe.getId())) {
+                        recipe.setFavorite(true);
+                    }
+                    recipeList.getItems().add(recipe);
                 }
             }
         } catch (Exception e) {
-            recipeList.getItems().clear();
-            recipeList.getItems().add("Error connecting to server");
+            System.out.println("Error connecting to server");
             e.printStackTrace();
+
+            // Basic alert system
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Connection Error");
+            alert.setHeaderText("Could not search recipes");
+            alert.setContentText("Unable to connect to the server. Please check if the server is running.");
+            alert.showAndWait();
         }
     }
 
