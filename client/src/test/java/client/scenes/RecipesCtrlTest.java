@@ -50,6 +50,7 @@ class RecipesCtrlTest {
     @AfterAll
     static void tearDown() {
         Platform.exit();
+        System.exit(0);
     }
 
     @BeforeEach
