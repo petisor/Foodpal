@@ -30,6 +30,15 @@ class RecipesCtrlTest {
     // I tried with mockito, but I wasn't able to get it working
     @BeforeAll
     static void init() {
+
+        //There was a problem with the pipeline
+        // it got stuck at building, so I used
+        // an AI to try to debug it. It starts from here
+        System.setProperty("prism.order", "sw");
+        System.setProperty("prism.verbose", "true");
+        System.setProperty("java.awt.headless", "true");
+        // to here.
+
         try {
             Platform.startup(() -> {});
         } catch (Exception e) {
