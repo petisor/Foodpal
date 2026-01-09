@@ -42,7 +42,11 @@ public class Recipe {
     public void setId(long id) {
         this.id = id;
     }
-
+    public void setIngredients(List<Ingredient> ingredients) {
+        for(int i=0;i<ingredients.size();i++) {
+            addIngredient(ingredients.get(i));
+        }
+    }
     public String getTitle() {
         return title;
     }

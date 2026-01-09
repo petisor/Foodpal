@@ -252,8 +252,13 @@ public class RecipesCtrl implements Initializable {
     }
 
     public void addIngredientToRecipe(String ingredient) {
+        Recipe recipe = getSelectedRecipe();
         if (ingredient != null && !ingredient.isEmpty()) {
             ingredientList.getItems().add(ingredient);
+            NutritionalValue nt=new NutritionalValue(0,0,0);
+            Ingredient ingredient1=new Ingredient(ingredient,nt);
+            recipe.addIngredient(ingredient1);
+            recipeMap.put(recipe.getTitle(), recipe);
         }
     }
 

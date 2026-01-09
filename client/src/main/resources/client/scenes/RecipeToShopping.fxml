@@ -16,19 +16,24 @@
 
     <!-- Ingredients list -->
     <ListView fx:id="ingredientsListView"
-              prefWidth="400"
-              prefHeight="250" />
+              prefWidth="420"
+              prefHeight="260" />
 
-    <!-- Add / Remove buttons -->
+    <!-- Action buttons -->
     <HBox spacing="10" alignment="CENTER">
         <Button fx:id="addIngredientBtn"
-                text="Add Ingredient" />
+                text="Add" />
+
+        <Button fx:id="editAmount"
+                text="Edit Amount" />
 
         <Button fx:id="removeIngredientBtn"
-                text="Remove Selected" />
+                text="Remove" />
     </HBox>
 
-    <!-- Confirm / Cancel buttons -->
+    <Separator />
+
+    <!-- Confirm / Cancel -->
     <HBox spacing="10" alignment="CENTER_RIGHT">
         <Button fx:id="confirmBtn"
                 text="Confirm"
@@ -40,3 +45,4 @@
     </HBox>
 
 </VBox>
+

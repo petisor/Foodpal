@@ -33,6 +33,7 @@ public class RecipeToShoppingOverviewCtrl {
         if (recipe.getIngredients() != null) {
             for (Ingredient ing : recipe.getIngredients()) {
                 ingredientItems.add(new ShoppingItem(ing, 1, Unit.Piece).toString());
+                savedList.add(new ShoppingItem(ing, 1, Unit.Piece));
             }
         }
         ingredientsListView.setItems(ingredientItems);
@@ -162,6 +163,10 @@ public class RecipeToShoppingOverviewCtrl {
             ingredientItems.set(selectedIngredient, shoppingItem.toString());
             refreshListView();
 
+    }
+    public List<ShoppingItem> getShoppingList()
+    {
+        return savedList;
     }
 
     public void refreshListView() {
