@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 public class IngredientsCtrlTest {
 
     private IngredientsCtrl controller;
-    private ListView<String> ingredientListView;
+    private ListView<Ingredient> ingredientListView;
     private TextField searchField;
     private Button refreshButton;
 
