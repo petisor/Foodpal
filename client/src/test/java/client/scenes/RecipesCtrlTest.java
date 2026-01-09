@@ -6,6 +6,7 @@ import client.utils.ServerUtils;
 import commons.Recipe;
 import javafx.application.Platform;
 import javafx.scene.control.*;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,6 +45,11 @@ class RecipesCtrlTest {
         } catch (Exception e) {
             // ignore
         }
+    }
+
+    @AfterAll
+    static void tearDown() {
+        Platform.exit();
     }
 
     @BeforeEach
