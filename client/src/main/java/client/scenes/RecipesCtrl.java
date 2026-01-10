@@ -623,7 +623,7 @@ public class RecipesCtrl implements Initializable {
                 }
             }
         } catch (Exception e) {
-
+            showAlert("Error normalizing", "Please try again");
         }
         return ingredientLine;
     }
