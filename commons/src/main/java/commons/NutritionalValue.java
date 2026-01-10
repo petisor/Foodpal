@@ -3,6 +3,8 @@ package commons;
 import jakarta.persistence.Embeddable;
 
 import java.util.Objects;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 
 /**
  * This class represents the nutritional value of an ingredient per 100 grams
@@ -59,6 +61,7 @@ public class NutritionalValue {
     /**
      * Gives the amount of calories per 100 grams
      */
+    @JsonIgnore
     public double getKcal() {
         return fat * 9 + protein * 4 + carbohydrates * 4;
     }

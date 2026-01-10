@@ -1,8 +1,12 @@
 package commons;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 
 
 /**
@@ -10,15 +14,17 @@ import java.util.Objects;
  */
 // this time entity means do create a table named Ingredient in the database
 @Entity
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class Ingredient {
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "recipe_id") // this is the foreign key column
-    private Recipe recipe;
+    @ManyToMany(mappedBy = "ingredients", fetch = FetchType.LAZY)
+    @JsonIgnore
+    private Set<Recipe> recipes = new HashSet<>();
+
 
     private String name;
 
@@ -37,12 +43,12 @@ public class Ingredient {
     public Ingredient() {
     }
 
-    public Recipe getRecipe() {
-        return recipe;
+    public Set<Recipe> getRecipes() {
+        return recipes;
     }
 
-    public void setRecipe(Recipe recipe) {
-        this.recipe = recipe;
+    public void setRecipes(Set<Recipe> recipes) {
+        this.recipes = recipes;
     }
 
     public Long getId() {
@@ -77,6 +83,17 @@ public class Ingredient {
             return 0;
         }
         return nutritionalValue.getKcal();
+    }
+
+    public NutritionalValue getScaledNutritionalValue(double scaleFactor) {
+        if (nutritionalValue == null) {
+            return new NutritionalValue(0,0,0);
+        }
+        return new NutritionalValue(
+                nutritionalValue.getFat() * scaleFactor,
+                nutritionalValue.getProtein() * scaleFactor,
+                nutritionalValue.getCarbohydrates() * scaleFactor
+        );
     }
 
     @Override
