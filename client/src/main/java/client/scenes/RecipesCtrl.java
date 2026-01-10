@@ -22,8 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.net.URL;
 import java.util.*;
-import com.deepl.api.Translator;
-import com.deepl.api.TextResult;
+
 
 public class RecipesCtrl implements Initializable {
 
@@ -32,8 +31,6 @@ public class RecipesCtrl implements Initializable {
     private final Add_Del_RecipeCtrl addDelRecipeCtrl;
     private final Edit_Update_RecipeCtrl editUpdateRecipeCtrl;
     private final Map<String, Recipe> recipeMap = new HashMap<>();
-    private final Map<String, String> translationCache=new HashMap<>();
-    private Translator translator;
     private final ConfigService configService;
 
     @FXML
@@ -55,6 +52,16 @@ public class RecipesCtrl implements Initializable {
     @FXML
     private TextField scaleField;
 
+
+    //UI for filtering languages
+    @FXML
+    private MenuButton languageFilter;
+    @FXML
+    private CheckMenuItem filterEnglish;
+    @FXML
+    private CheckMenuItem filterDutch;
+    @FXML
+    private CheckMenuItem filterRomanian;
 
     private ContextMenu recipeOptionsMenu;
 
@@ -107,8 +114,8 @@ public class RecipesCtrl implements Initializable {
         if (!recipeList.getItems().isEmpty()) {
             recipeList.getSelectionModel().selectFirst();
         }
-
-        setupRecipeOptionsMenu();
+        filterListener();
+        setupRecipeOptionsMenu(resourceBundle);
         setupLanguageSwitch(resourceBundle);
     }
 
@@ -128,16 +135,58 @@ public class RecipesCtrl implements Initializable {
         language.getItems().setAll(english, dutch, romanian);
     }
 
+    private void filterListener(){
+        if(filterEnglish!=null)
+            filterEnglish.setSelected(true);
+        if(filterDutch!=null)
+            filterDutch.setSelected(true);
+        if(filterRomanian!=null)
+            filterRomanian.setSelected(true);
+
+        if(filterEnglish!=null)
+            filterEnglish.selectedProperty().addListener(
+                    (obs, oldName, newName) -> applyFilter());
+        if(filterDutch!=null)
+            filterDutch.selectedProperty().addListener(
+                    (obs, oldName, newName) -> applyFilter());
+        if(filterRomanian!=null)
+            filterRomanian.selectedProperty().addListener(
+                    (obs, oldName, newName) -> applyFilter());
+    }
+
+    public void applyFilter(){
+        recipeList.getItems().clear();
+        List<String> selectedLanguages= new ArrayList<>();
+        if(filterEnglish!=null && filterEnglish.isSelected())
+            selectedLanguages.add("English");
+        if(filterDutch!=null && filterDutch.isSelected())
+            selectedLanguages.add("Dutch");
+        if(filterRomanian!=null && filterRomanian.isSelected())
+            selectedLanguages.add("Romanian");
+
+        for(Recipe recipe: recipeMap.values()){
+            String lg=recipe.getLanguage();
+            if(lg==null)
+                lg="English";
+            if(selectedLanguages.contains(lg)){
+                String displayName=recipe.getTitle();
+                // this is to show the recipe is favorited (at least for now)
+                if(recipe.isFavorite()){
+                    displayName += " ★";
+                }
+
+                recipeList.getItems().add(displayName);
+            }
+        }
+    }
 
     @FXML
-    private void clickRefresh() {
+    public void clickRefresh() {
+        //get the list of recipes from the server
         ArrayList<Recipe> retrievedRecipeList = server.getAllRecipesFromDatabase();
         recipeMap.clear();
         recipeList.getItems().clear();
 
-        Locale currentLocale=Locale.ENGLISH;
-        if (language != null && language.getText().equalsIgnoreCase("Dutch")) currentLocale = new Locale("nl");
-        if (language != null && language.getText().equalsIgnoreCase("Romanian")) currentLocale = new Locale("ro");
         for (Recipe recipe : retrievedRecipeList) {
             // this needs to be added since everytime the refresh happens,
             // it should check if there is a change in the favorites
@@ -148,8 +197,7 @@ public class RecipesCtrl implements Initializable {
             }
 
             recipeMap.put(recipe.getTitle(), recipe);
-
-            String displayName = translateTitle(recipe.getTitle(), currentLocale);
+            String displayName=recipe.getTitle();
             // this is to show the recipe is favorited (at least for now)
             if(recipe.isFavorite()){
                 displayName += " ★";
@@ -157,6 +205,7 @@ public class RecipesCtrl implements Initializable {
 
             recipeList.getItems().add(displayName);
         }
+        applyFilter();
     }
 
     @FXML
@@ -226,13 +275,14 @@ public class RecipesCtrl implements Initializable {
 
     @FXML
     private void clickAddPreparation() {
+        Recipe selected=getSelectedRecipe();
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/client/scenes/addPreparationStep.fxml"));
             Parent root = loader.load();
 
             AddPreparationStepCtrl ctrl = loader.getController();
             ctrl.setMyRecipesCtrl(this);
-
+            ctrl.setRecipe(selected);
             Stage stage = new Stage();
             stage.setTitle("Add Preparation Step");
             stage.setScene(new Scene(root));
@@ -258,6 +308,13 @@ public class RecipesCtrl implements Initializable {
         if (ingredient != null && !ingredient.isEmpty()) {
             ingredientList.getItems().add(ingredient);
         }
+
+        Recipe currentRecipe=getSelectedRecipe();
+        if(currentRecipe!=null)
+        {
+            Ingredient newIngredient=new Ingredient(ingredient, new NutritionalValue(0, 0, 0));
+            currentRecipe.addIngredient(newIngredient);
+        }
     }
 
     private Recipe getSelectedRecipe() {
@@ -271,12 +328,20 @@ public class RecipesCtrl implements Initializable {
     }
 
     public void addPreparationStep(String step) {
+        //for updating the UI
         if (step != null && !step.isEmpty()) {
             preparationList.getItems().add(step);
         }
+        //adding the preparation step in the selected recipe
+        Recipe currentRecipe= getSelectedRecipe();
+        if(currentRecipe!=null){
+            PreparationStep preparationStep= new PreparationStep(step);
+            currentRecipe.getSteps().add(preparationStep);
+          //  preparationStep.setRecipe(currentRecipe); // we do this so they are both related to one another
+        }
     }
 
-    private void showRecipe(String name) {
+    public void showRecipe(String name) {
         recipeName.setText("");
         ingredientList.getItems().clear();
         preparationList.getItems().clear();
@@ -304,11 +369,22 @@ public class RecipesCtrl implements Initializable {
         }
     }
 
-    private void setupRecipeOptionsMenu() {
-        MenuItem clone = new MenuItem("Clone");
-        MenuItem download = new MenuItem("Download");
+    private void setupRecipeOptionsMenu(ResourceBundle resourceBundle) {
+        //default english text in case the bundle doesn't work
+        String cloneText= "Clone";
+        String downloadText="Download";
+        String favoriteText="Toggle Favorite";
+
+        if(resourceBundle!=null){
+            cloneText=resourceBundle.getString("menu.clone");
+            downloadText=resourceBundle.getString("menu.download");
+            favoriteText=resourceBundle.getString("menu.favorite");
+        }
+
+        MenuItem clone = new MenuItem(cloneText);
+        MenuItem download = new MenuItem(downloadText);
         // we can put favoruting to a different place but this works for now
-        MenuItem favorite = new MenuItem("Toggle Favorite");
+        MenuItem favorite = new MenuItem(favoriteText);
 
 
         clone.setOnAction(e -> clickClone());
@@ -551,7 +627,4 @@ public class RecipesCtrl implements Initializable {
         }
         return ingredientLine;
     }
-
-
-
 }

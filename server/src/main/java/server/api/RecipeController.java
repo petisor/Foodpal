@@ -58,6 +58,14 @@ public class RecipeController {
         existing.setCreatedBy(recipe.getCreatedBy());
         existing.setFavorite(recipe.isFavorite());
 
+        if(recipe.getSteps()!=null){
+            existing.getSteps().clear();
+            existing.getSteps().addAll(recipe.getSteps());
+        }
+
+        for(PreparationStep s: existing.getSteps()){
+            s.setRecipe(existing);
+        }
         db.save(existing);
         return ResponseEntity.ok(existing);
     }
