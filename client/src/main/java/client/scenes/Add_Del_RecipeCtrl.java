@@ -28,7 +28,7 @@ public class Add_Del_RecipeCtrl {
 
         TextField titleField = new TextField();
         TextArea descField = new TextArea();
-        CheckBox publicField = new CheckBox("Public?");
+        CheckBox favouriteField = new CheckBox("Favourite?");
         TextField createdByField = new TextField();
         // selecting the language
         ComboBox<String> languageField=new ComboBox<>();
@@ -42,7 +42,7 @@ public class Add_Del_RecipeCtrl {
 
         VBox box = new VBox(10);
         box.setPadding(new Insets(10, 10, 10, 10));
-        box.getChildren().addAll(titleField, descField, publicField, createdByField, new Label("Language: "), languageField);
+        box.getChildren().addAll(titleField, descField, favouriteField, createdByField, new Label("Language: "), languageField);
         dialog.getDialogPane().setContent(box);
 
 
@@ -54,6 +54,7 @@ public class Add_Del_RecipeCtrl {
                         createdByField.getText()
                 );
                 r.setLanguage(languageField.getValue());
+                r.setFavorite(favouriteField.isSelected());
                 return r;
             }
             return null;

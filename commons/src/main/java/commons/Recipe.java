@@ -47,6 +47,7 @@ public class Recipe {
         this.createdBy = createdBy;
         this.description = description;
         this.language="English"; //set the default for english
+        this.favorite=false;
     }
 
     public double getScaleFactor() {
@@ -80,6 +81,11 @@ public class Recipe {
     public String setLanguage(String language){
         return this.language=language;
     }
+    public void setIngredients(List<Ingredient> ingredients) {
+        for(int i=0;i<ingredients.size();i++) {
+            addIngredient(ingredients.get(i));
+        }
+    }
 
     public String getTitle() {
         return title;
@@ -87,7 +93,7 @@ public class Recipe {
     public void setTitle(String title) {
         this.title = title;
     }
-    
+
     public boolean isFavorite() {
         return favorite;
     }

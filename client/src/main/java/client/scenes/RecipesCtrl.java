@@ -13,6 +13,7 @@ import javafx.fxml.Initializable;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import java.io.IOException;
@@ -50,6 +51,7 @@ public class RecipesCtrl implements Initializable {
     private Button optionsButton;
     @FXML
     private TextField searchField;
+
     @FXML
     private MenuButton language;
     @FXML
@@ -194,6 +196,9 @@ public class RecipesCtrl implements Initializable {
         recipeMap.clear();
         recipeList.getItems().clear();
 
+        Locale currentLocale=Locale.ENGLISH;
+        if (language != null && language.getText().equalsIgnoreCase("Dutch")) currentLocale = new Locale("nl");
+        if (language != null && language.getText().equalsIgnoreCase("Romanian")) currentLocale = new Locale("ro");
         for (Recipe recipe : retrievedRecipeList) {
             // this needs to be added since everytime the refresh happens,
             // it should check if there is a change in the favorites
@@ -312,8 +317,12 @@ public class RecipesCtrl implements Initializable {
     }
 
     public void addIngredientToRecipe(String ingredient) {
+        Recipe recipe = getSelectedRecipe();
         if (ingredient != null && !ingredient.isEmpty()) {
             ingredientList.getItems().add(ingredient);
+            NutritionalValue nt=new NutritionalValue(0,0,0);
+            Ingredient ingredient1=new Ingredient(ingredient,nt);
+            recipeMap.put(recipe.getTitle(), recipe);
         }
 
         Recipe currentRecipe=getSelectedRecipe();
@@ -455,35 +464,31 @@ public class RecipesCtrl implements Initializable {
      */
     @FXML
     private void clickAddToShoppingList() {
-        System.out.println("Add to shopping list clicked.");
-
-        Recipe recipe = getSelectedRecipe();
-        if (recipe == null) {
+        Recipe recipeThis = getSelectedRecipe();
+        if (recipeThis == null) {
             System.out.println("No recipe selected.");
             return;
         }
 
-        List<Ingredient> ingredients = (List<Ingredient>) recipe.getIngredients();
-        if (ingredients == null || ingredients.isEmpty()) {
-            ingredients = new ArrayList<>();
-            for (String name : ingredientList.getItems()) {
-                if (name != null && !name.isBlank()) {
-                    ingredients.add(new Ingredient(name.trim(), new NutritionalValue(0, 0, 0)));
-                }
-            }
-        }
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("RecipeToShopping.fxml")
+            );
+            Parent root = loader.load();
 
-        if (primaryCtrl != null && primaryCtrl.getShoppingListCtrl() != null) {
-            ShoppingListCtrl shoppingListCtrl = primaryCtrl.getShoppingListCtrl();
-            for (Ingredient ingredient : ingredients) {
-                ShoppingItem item = new ShoppingItem(ingredient, 1, Unit.Piece);
-                shoppingListCtrl.getShoppingList().addItem(item);
-                shoppingListCtrl.getShoppingItems().add("1 " + Unit.Piece.getUnit() + " " + ingredient.getName());
-            }
-            shoppingListCtrl.refreshListView();
-            System.out.println("Added ingredients from '" + recipe.getTitle() + "' to shopping list.");
-        } else {
-            System.out.println("ShoppingListCtrl not ready.");
+            RecipeToShoppingOverviewCtrl ctrl = loader.getController();
+
+            ctrl.setRecipe(recipeThis);
+            ctrl.setShoppingListCtrl(primaryCtrl.getShoppingListCtrl());
+
+            Stage popupStage = new Stage();
+            popupStage.setTitle("Ingredients for " + recipeThis.getTitle());
+            popupStage.setScene(new Scene(root));
+            popupStage.initModality(Modality.APPLICATION_MODAL);
+            popupStage.showAndWait();
+
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 
