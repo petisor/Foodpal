@@ -22,6 +22,8 @@ import java.util.List;
 import java.util.Map;
 import java.net.URL;
 import java.util.*;
+import com.deepl.api.Translator;
+import com.deepl.api.TextResult;
 
 
 public class RecipesCtrl implements Initializable {
@@ -32,6 +34,9 @@ public class RecipesCtrl implements Initializable {
     private final Edit_Update_RecipeCtrl editUpdateRecipeCtrl;
     private final Map<String, Recipe> recipeMap = new HashMap<>();
     private final ConfigService configService;
+    private Translator translator;
+    private final Map<String, String> translationCache = new HashMap<>();
+
 
     @FXML
     private ListView<String> recipeList;
@@ -64,6 +69,8 @@ public class RecipesCtrl implements Initializable {
     private CheckMenuItem filterRomanian;
 
     private ContextMenu recipeOptionsMenu;
+
+
 
     @Inject
     public RecipesCtrl(PrimaryCtrl primaryCtrl,
@@ -494,8 +501,8 @@ public class RecipesCtrl implements Initializable {
 
         try{
             if(translator==null)
-                translator=new Translator("896ce36f-3671-4891-b615-c1f16494872f:fx");
-            TextResult result=translator.translateText(text, "en", locale.getLanguage());
+                translator =new Translator("896ce36f-3671-4891-b615-c1f16494872f:fx");
+            TextResult result= translator.translateText(text, "en", locale.getLanguage());
             String translated=result.getText();
             translationCache.put(cacheKey, translated);
             return translated;
