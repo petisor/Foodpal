@@ -43,6 +43,7 @@ public class Recipe {
 
     public Recipe(String title, String description, String createdBy) {
         this.title = title;
+        this.favorite = false;
         this.createdBy = createdBy;
         this.description = description;
         this.language="English"; //set the default for english
@@ -92,7 +93,7 @@ public class Recipe {
     public void setTitle(String title) {
         this.title = title;
     }
-    
+
     public boolean isFavorite() {
         return favorite;
     }

@@ -196,6 +196,9 @@ public class RecipesCtrl implements Initializable {
         recipeMap.clear();
         recipeList.getItems().clear();
 
+        Locale currentLocale=Locale.ENGLISH;
+        if (language != null && language.getText().equalsIgnoreCase("Dutch")) currentLocale = new Locale("nl");
+        if (language != null && language.getText().equalsIgnoreCase("Romanian")) currentLocale = new Locale("ro");
         for (Recipe recipe : retrievedRecipeList) {
             // this needs to be added since everytime the refresh happens,
             // it should check if there is a change in the favorites
@@ -319,8 +322,14 @@ public class RecipesCtrl implements Initializable {
             ingredientList.getItems().add(ingredient);
             NutritionalValue nt=new NutritionalValue(0,0,0);
             Ingredient ingredient1=new Ingredient(ingredient,nt);
-            recipe.addIngredient(ingredient1);
             recipeMap.put(recipe.getTitle(), recipe);
+        }
+
+        Recipe currentRecipe=getSelectedRecipe();
+        if(currentRecipe!=null)
+        {
+            Ingredient newIngredient=new Ingredient(ingredient, new NutritionalValue(0, 0, 0));
+            currentRecipe.addIngredient(newIngredient);
         }
     }
 
@@ -348,7 +357,7 @@ public class RecipesCtrl implements Initializable {
         }
     }
 
-    void showRecipe(String name) {
+    public void showRecipe(String name) {
         recipeName.setText("");
         ingredientList.getItems().clear();
         preparationList.getItems().clear();
