@@ -85,6 +85,17 @@ public class Ingredient {
         return nutritionalValue.getKcal();
     }
 
+    public NutritionalValue getScaledNutritionalValue(double scaleFactor) {
+        if (nutritionalValue == null) {
+            return new NutritionalValue(0,0,0);
+        }
+        return new NutritionalValue(
+                nutritionalValue.getFat() * scaleFactor,
+                nutritionalValue.getProtein() * scaleFactor,
+                nutritionalValue.getCarbohydrates() * scaleFactor
+        );
+    }
+
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;

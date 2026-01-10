@@ -90,6 +90,16 @@
                         <Button mnemonicParsing="false" onAction="#clickAddToShoppingList" text="%button.addToShopList" />
                     </children>
                 </HBox>
+                <Label text="Servings:" />
+                <TextField fx:id="servingsField" promptText="e.g. 4" />
+
+                <Label text="Scale Factor:" />
+                <TextField fx:id="scaleField" promptText="e.g. 2.0" />
+
+                <HBox spacing="10">
+                    <Button text="Apply Scale" onAction="#clickApplyScale" />
+                    <Button text="Reset Scale" onAction="#clickResetScale" />
+                </HBox>
 
                 <Label text="%label.preparation" />
                 <ListView fx:id="preparationList" prefHeight="200.0" prefWidth="200.0" VBox.vgrow="ALWAYS" />

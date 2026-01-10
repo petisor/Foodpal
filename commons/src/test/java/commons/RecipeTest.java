@@ -106,4 +106,39 @@ public class RecipeTest {
         assertTrue(content.contains("Cake"));
         assertTrue(content.contains("A simple cake recipe"));
     }
+
+    @Test
+    void testScalingAffectsNutritionalValues() {
+        Ingredient flour = new Ingredient("Flour", new NutritionalValue(1,2,3));
+        Ingredient sugar = new Ingredient("Sugar", new NutritionalValue(2,4,6));
+        recipe.addIngredient(flour);
+        recipe.addIngredient(sugar);
+
+        recipe.setScaleFactor(2.0);
+        recipe.setServings(2);
+
+        NutritionalValue scaled = recipe.getScaledNutritionalValue();
+
+        assertEquals(3.0, scaled.getFat());
+        assertEquals(6.0, scaled.getProtein());
+        assertEquals(9.0, scaled.getCarbohydrates());
+    }
+
+    @Test
+    void testResetScalingRestoresDefaults() {
+        recipe.setScaleFactor(3.5);
+        recipe.setServings(4);
+        recipe.resetScaling();
+
+        assertEquals(1.0, recipe.getScaleFactor());
+        assertEquals(1, recipe.getServings());
+    }
+
+    @Test
+    void testScaledNutritionalValueHandlesNoIngredients() {
+        NutritionalValue result = recipe.getScaledNutritionalValue();
+        assertEquals(0, result.getFat());
+        assertEquals(0, result.getProtein());
+        assertEquals(0, result.getCarbohydrates());
+    }
 }
