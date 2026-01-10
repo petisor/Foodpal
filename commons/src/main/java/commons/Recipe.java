@@ -19,6 +19,8 @@ public class Recipe {
     private String createdBy;
     private String description;
 
+    private String language;
+
     @ManyToMany
     @JoinTable(
             name = "recipe_ingredient",
@@ -26,7 +28,6 @@ public class Recipe {
             inverseJoinColumns = @JoinColumn(name = "ingredient_id")
     )
     private Set<Ingredient> ingredients = new HashSet<>();
-
 
     @OneToMany(mappedBy = "recipe", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PreparationStep> steps = new ArrayList<>();
@@ -40,6 +41,7 @@ public class Recipe {
         this.favorite = false;
         this.createdBy = createdBy;
         this.description = description;
+        this.language="English"; //set the default for english
     }
 
     public long getId() { return id; }
@@ -47,6 +49,12 @@ public class Recipe {
         this.id = id;
     }
 
+    public String getLanguage(){
+        return language;
+    }
+    public String setLanguage(String language){
+        return this.language=language;
+    }
     public String getTitle() {
         return title;
     }
@@ -99,7 +107,10 @@ public class Recipe {
         ingredients.remove(ingredient);
         ingredient.setRecipes(null);
     }
-
+    public void addStep(PreparationStep step){
+        steps.add(step);
+        step.setRecipe(this);
+    }
     public void removeStep(PreparationStep step) {
         steps.remove(step);
         step.setRecipe(null);
