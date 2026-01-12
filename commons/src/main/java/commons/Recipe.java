@@ -1,5 +1,6 @@
 package commons;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.io.BufferedWriter;
 import java.io.FileWriter;
@@ -146,7 +147,7 @@ public class Recipe {
         steps.remove(step);
         step.setRecipe(null);
     }
-
+    @JsonIgnore
     public NutritionalValue getScaledNutritionalValue() {
         if(ingredients == null || ingredients.isEmpty()) {
             return new NutritionalValue(0,0,0);

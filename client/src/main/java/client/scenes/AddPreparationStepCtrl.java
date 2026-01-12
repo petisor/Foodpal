@@ -42,7 +42,7 @@ public class AddPreparationStepCtrl {
             currentRecipe.getSteps().add(step);
            // sendUpdate(currentRecipe);
             //refresh the main screen since we modified some of the data
-            recipesCtrl.showRecipe(currentRecipe.getTitle());
+            recipesCtrl.showRecipe(currentRecipe);
             close();
         }
     }
