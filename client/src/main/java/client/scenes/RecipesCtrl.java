@@ -254,7 +254,6 @@ public class RecipesCtrl implements Initializable {
         if (selectedRecipe == null) {
             return;
         }
-
         Recipe updated = editUpdateRecipeCtrl.editRecipe(selectedRecipe);
 
         // Click refresh should do
@@ -284,9 +283,11 @@ public class RecipesCtrl implements Initializable {
 
         if (ok) {
             recipeMap.remove(selectedRecipe.getTitle());
+            int index=recipeList.getItems().indexOf(selectedRecipe);
             recipeList.getItems().remove(selectedRecipe);
             if (!recipeList.getItems().isEmpty()) {
-                recipeList.getSelectionModel().selectFirst();
+                int newindex=Math.max(0, index-1);
+                recipeList.getSelectionModel().select(newindex);
             } else {
                 showRecipe(null);
             }
