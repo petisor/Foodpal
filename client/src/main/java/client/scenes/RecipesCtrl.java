@@ -254,7 +254,6 @@ public class RecipesCtrl implements Initializable {
             return;
         }
         Recipe updated = editUpdateRecipeCtrl.editRecipe(selectedRecipe);
-
         // Click refresh should do
         if (updated != null) {
             recipeMap.put(updated.getTitle(), updated);

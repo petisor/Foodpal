@@ -21,11 +21,16 @@ public class Edit_Update_RecipeCtrl {
         TextArea descField = new TextArea();
         CheckBox favouriteField = new CheckBox("Favourite(Y/N)");
         TextField createdByField = new TextField();
+        ComboBox<String> languageField=new ComboBox<>();
+        languageField.getItems().addAll("English", "Dutch", "Romanian");
+        languageField.setPromptText("Select language");
+        languageField.getSelectionModel().select(recipe.getLanguage());
 
         titleField.setText(recipe.getTitle());
         descField.setText(recipe.getDescription());
         favouriteField.setSelected(recipe.isFavorite());
         createdByField.setText(recipe.getCreatedBy());
+
 
         titleField.setPromptText("Title");
         descField.setPromptText("Description");
@@ -33,7 +38,7 @@ public class Edit_Update_RecipeCtrl {
 
         VBox box = new VBox(10);
         box.setPadding(new Insets(10, 10, 10, 10));
-        box.getChildren().addAll(titleField, descField, favouriteField, createdByField);
+        box.getChildren().addAll(titleField, descField, favouriteField, createdByField, new Label("Language: "), languageField);
         dialog.getDialogPane().setContent(box);
 
 
@@ -47,6 +52,7 @@ public class Edit_Update_RecipeCtrl {
                     recipe.setDescription(descField.getText());
 
                 recipe.setFavorite(favouriteField.isSelected());
+                recipe.setLanguage(languageField.getValue());
                 return recipe;
             }
             return null;
