@@ -27,14 +27,14 @@
               </rowConstraints>
                <children>
             
-                          <Button mnemonicParsing="false" onAction="#clickMyRecipes" prefHeight="51.0" prefWidth="249.0" text="Get inspiration" GridPane.columnIndex="1">
+                          <Button mnemonicParsing="false" onAction="#clickMyRecipes" prefHeight="51.0" prefWidth="249.0" text="%button.welcome_get_inspiration" GridPane.columnIndex="1">
                         <font>
                             <Font size="24.0" />
                         </font>
                     </Button>
-                    <Button mnemonicParsing="false" prefHeight="25.0" prefWidth="156.0" text="My favourites" GridPane.rowIndex="2" />
-                    <Button mnemonicParsing="false" onAction="#clickShoppingList" prefHeight="25.0" prefWidth="247.0" text="Shopping list" GridPane.columnIndex="1" GridPane.rowIndex="2" />
-                    <Button mnemonicParsing="false" onAction="#clickIngredients" prefHeight="25.0" prefWidth="129.0" text="Ingredients" GridPane.columnIndex="2" GridPane.rowIndex="2" />
+                    <Button mnemonicParsing="false" prefHeight="25.0" prefWidth="156.0" text="%button.welcome_favourites" GridPane.rowIndex="2" />
+                    <Button mnemonicParsing="false" onAction="#clickShoppingList" prefHeight="25.0" prefWidth="247.0" text="%button.welcome_shopping" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                    <Button mnemonicParsing="false" onAction="#clickIngredients" prefHeight="25.0" prefWidth="129.0" text="%button.welcome_ingredients" GridPane.columnIndex="2" GridPane.rowIndex="2" />
                </children>
             </GridPane>
               <Label layoutX="230.0" layoutY="54.0" text="Welcome to">

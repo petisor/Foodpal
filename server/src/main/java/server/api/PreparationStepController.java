@@ -1,19 +1,24 @@
 package server.api;
 
 import commons.PreparationStep;
+import commons.Recipe;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import server.database.PreparationStepRepository;
+import server.database.RecipeRepository;
 
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/preparation")
 public class PreparationStepController {
     private final PreparationStepRepository repo;
+    private final RecipeRepository recipeRepository;
 
-    public PreparationStepController(PreparationStepRepository repo){
+    public PreparationStepController(PreparationStepRepository repo, RecipeRepository recipeRepository){
         this.repo=repo;
+        this.recipeRepository=recipeRepository;
     }
 
     /**
@@ -39,15 +44,26 @@ public class PreparationStepController {
     }
 
     /**
-     * tries to add an preparation step to the database, only does it if its a valid prep step
+     * tries to add an preparation step linked to a recipe, only does it if its a valid prep step
      * @param preparationStep is the prep step instance
      * @return a response entity with either fail or success with the last saved prep step
      */
-    @PostMapping(path ={"", "/"})
-    public ResponseEntity<PreparationStep> add(@RequestBody PreparationStep preparationStep){
+    @PostMapping("/{recipeId}")
+    public ResponseEntity<PreparationStep> add (@PathVariable("recipeId") long recipeId,
+            @RequestBody PreparationStep preparationStep){
         if(preparationStep.getDescription()==null || preparationStep.getDescription().isEmpty()){
             return ResponseEntity.badRequest().build();
         }
+        //find the recipe
+        Optional<Recipe> recipeOptional=recipeRepository.findById(recipeId);
+        if(recipeOptional.isEmpty()){
+            return ResponseEntity.notFound().build(); //couldnt find recipe
+        }
+
+        //setting the foreign key
+        Recipe recipe=recipeOptional.get();
+        preparationStep.setRecipe(recipe);
+
         return ResponseEntity.ok(repo.save(preparationStep));
     }
 
@@ -82,6 +98,4 @@ public class PreparationStepController {
         repo.deleteById(id);
         return ResponseEntity.ok("Successfully deleted");
     }
-
-
 }
