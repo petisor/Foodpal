@@ -35,6 +35,13 @@ public class PreparationControllerTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    /*
+  other tests that should be implemented:
+  1. getAllSteps
+  2. getById_success
+  3.getById_notFound
+  4.addStep_RecipeNotFound
+   */
     @Test
     void addStep_success() throws Exception{
         long recipeId=10L;
