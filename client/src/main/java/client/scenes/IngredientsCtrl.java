@@ -14,6 +14,7 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
+
 import java.util.ArrayList;
 
 public class IngredientsCtrl {
@@ -70,7 +71,7 @@ public class IngredientsCtrl {
 
     private Ingredient selectedIngredient;
 
-    private ObservableList<Ingredient> ingredientObservableList;
+    ObservableList<Ingredient> ingredientObservableList;
 
     @Inject
     public IngredientsCtrl(PrimaryCtrl primaryCtrl, ServerUtils server) {
