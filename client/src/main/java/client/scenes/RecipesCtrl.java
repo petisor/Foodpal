@@ -207,7 +207,6 @@ public class RecipesCtrl implements Initializable {
                 if(recipe.isFavorite()){
                     displayName += " ★";
                 }
-
                 recipeList.getItems().add(recipe);
             }
         }
@@ -266,8 +265,9 @@ public class RecipesCtrl implements Initializable {
     @FXML
     private void clickAddRecipe() {
         Recipe r = addDelRecipeCtrl.addRecipeDetails();
-        if(r!=null)
+        if(r!=null) {
             recipeMap.put(r.getTitle(), r);
+        }
         clickRefresh();
     }
 
@@ -278,18 +278,28 @@ public class RecipesCtrl implements Initializable {
             System.out.println("No recipe selected.");
             return;
         }
+        if(selectedRecipe.isFavorite()==true)
+        {
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setTitle("can't delete favourite");
+            alert.setHeaderText(null);
+            alert.setContentText("this recipe is favourited!");
+            alert.showAndWait();
+        }
+        else {
 
-        boolean ok = addDelRecipeCtrl.confirmDeleteRecipe(selectedRecipe);
+            boolean ok = addDelRecipeCtrl.confirmDeleteRecipe(selectedRecipe);
 
-        if (ok) {
-            recipeMap.remove(selectedRecipe.getTitle());
-            int index=recipeList.getItems().indexOf(selectedRecipe);
-            recipeList.getItems().remove(selectedRecipe);
-            if (!recipeList.getItems().isEmpty()) {
-                int newindex=Math.max(0, index-1);
-                recipeList.getSelectionModel().select(newindex);
-            } else {
-                showRecipe(null);
+            if (ok && selectedRecipe.isFavorite() == false) {
+                recipeMap.remove(selectedRecipe.getTitle());
+                int index = recipeList.getItems().indexOf(selectedRecipe);
+                recipeList.getItems().remove(selectedRecipe);
+                if (!recipeList.getItems().isEmpty()) {
+                    int newindex = Math.max(0, index - 1);
+                    recipeList.getSelectionModel().select(newindex);
+                } else {
+                    showRecipe(null);
+                }
             }
         }
     }
