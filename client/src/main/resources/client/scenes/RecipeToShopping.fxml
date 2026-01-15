@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/25.0.1"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="client.scenes.RecipeToShoppingOverviewCtrl"
+      spacing="12"
+      alignment="TOP_CENTER"
+      style="-fx-padding: 15;">
+
+    <!-- Title -->
+    <Label text="Recipe Ingredients"
+           style="-fx-font-size: 18px; -fx-font-weight: bold;" />
+
+    <!-- Ingredients list -->
+    <ListView fx:id="ingredientsListView"
+              prefWidth="420"
+              prefHeight="260" />
+
+    <!-- Action buttons -->
+    <HBox spacing="10" alignment="CENTER">
+        <Button fx:id="addIngredientBtn"
+                text="Add" />
+
+        <Button fx:id="editAmount"
+                text="Edit Amount" />
+
+        <Button fx:id="removeIngredientBtn"
+                text="Remove" />
+    </HBox>
+
+    <Separator />
+
+    <!-- Confirm / Cancel -->
+    <HBox spacing="10" alignment="CENTER_RIGHT">
+        <Button fx:id="confirmBtn"
+                text="Confirm"
+                defaultButton="true" />
+
+        <Button fx:id="cancelBtn"
+                text="Cancel"
+                cancelButton="true" />
+    </HBox>
+
+</VBox>
+

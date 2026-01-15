@@ -6,6 +6,8 @@ import commons.Recipe;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import server.database.RecipeRepository;
+import server.config.WebSocketHandler;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,7 +17,8 @@ import java.util.List;
 public class RecipeController {
 
     private final RecipeRepository db;
-
+    @Autowired
+    private WebSocketHandler webSocketHandler;
     /**
      * Constructor
      *
@@ -35,7 +38,13 @@ public class RecipeController {
     public ResponseEntity<Recipe> addRecipe(@RequestBody Recipe recipe) {
         if (recipe.getTitle() == null || recipe.getDescription() == null || recipe.getCreatedBy() == null)
             return ResponseEntity.badRequest().build();
-        return ResponseEntity.ok(db.save(recipe));
+        Recipe savedRecipe = db.save(recipe);
+
+        // Send WebSocket notification to all clients
+        webSocketHandler.broadcast("ADD:" + savedRecipe.getId() + ":" + savedRecipe.getTitle());
+        System.out.println("WebSocket broadcast: Recipe added");
+
+        return ResponseEntity.ok(savedRecipe);
     }
 
     /**
@@ -58,8 +67,20 @@ public class RecipeController {
         existing.setCreatedBy(recipe.getCreatedBy());
         existing.setFavorite(recipe.isFavorite());
 
-        db.save(existing);
-        return ResponseEntity.ok(existing);
+        if(recipe.getSteps()!=null){
+            existing.getSteps().clear();
+            existing.getSteps().addAll(recipe.getSteps());
+        }
+
+        for(PreparationStep s: existing.getSteps()){
+            s.setRecipe(existing);
+        }
+        Recipe updated = db.save(existing);
+        // Send WebSocket notification to all clients
+        webSocketHandler.broadcast("UPDATE:" + updated.getId() + ":" + updated.getTitle());
+        System.out.println("WebSocket broadcast: Recipe updated");
+
+        return ResponseEntity.ok(updated);
     }
 
     /**
@@ -126,7 +147,15 @@ public class RecipeController {
         if (!db.existsById(id)) {
             return ResponseEntity.notFound().build();
         }
+        // Get the recipe before deleting (to send title in notification)
+        Recipe recipe = db.findById(id).orElse(null);
+
         db.deleteById(id);
+        // Send WebSocket notification to all clients
+        if (recipe != null) {
+            webSocketHandler.broadcast("DELETE:" + id + ":" + recipe.getTitle());
+            System.out.println("WebSocket broadcast: Recipe deleted");
+        }
         return ResponseEntity.ok().build();
     }
 }

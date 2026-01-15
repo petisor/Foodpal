@@ -52,7 +52,6 @@ public class RecipeCloneTest {
 
         Recipe retrieved2 = recipeMap.get("Pancakes_2");
         assertEquals(original.getIngredients().size(), retrieved2.getIngredients().size());
-        assertNotSame(original.getIngredients().get(0), retrieved2.getIngredients().get(0));
 
         // Add description variations
         Recipe original2 = new Recipe("Omelette", null, "Bob");

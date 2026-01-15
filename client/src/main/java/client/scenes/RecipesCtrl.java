@@ -13,6 +13,7 @@ import javafx.fxml.Initializable;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import java.io.IOException;
@@ -24,6 +25,13 @@ import java.net.URL;
 import java.util.*;
 import com.deepl.api.Translator;
 import com.deepl.api.TextResult;
+import javafx.application.Platform;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.WebSocket;
+import java.util.concurrent.CompletionStage;
+import java.util.function.Consumer;
+
 
 public class RecipesCtrl implements Initializable {
 
@@ -32,12 +40,14 @@ public class RecipesCtrl implements Initializable {
     private final Add_Del_RecipeCtrl addDelRecipeCtrl;
     private final Edit_Update_RecipeCtrl editUpdateRecipeCtrl;
     private final Map<String, Recipe> recipeMap = new HashMap<>();
-    private final Map<String, String> translationCache=new HashMap<>();
-    private Translator translator;
     private final ConfigService configService;
+    private Translator translator;
+    private final Map<String, String> translationCache = new HashMap<>();
+    private WebSocketClient webSocketClient;
+
 
     @FXML
-    private ListView<String> recipeList;
+    private ListView<Recipe> recipeList;
     @FXML
     private Label recipeName;
     @FXML
@@ -51,8 +61,27 @@ public class RecipesCtrl implements Initializable {
 
     @FXML
     private MenuButton language;
+    @FXML
+    private TextField servingsField;
+    @FXML
+    private TextField scaleField;
+
+
+    //UI for filtering languages
+    @FXML
+    private MenuButton languageFilter;
+    @FXML
+    private CheckMenuItem filterEnglish;
+    @FXML
+    private CheckMenuItem filterDutch;
+    @FXML
+    private CheckMenuItem filterRomanian;
+
+    private Locale currentLocale = Locale.ENGLISH;
 
     private ContextMenu recipeOptionsMenu;
+
+
 
     @Inject
     public RecipesCtrl(PrimaryCtrl primaryCtrl,
@@ -79,33 +108,48 @@ public class RecipesCtrl implements Initializable {
 
     @Override
     public void initialize(URL location, ResourceBundle resourceBundle) {
+        recipeList.setCellFactory(param -> new ListCell<Recipe>() {
+            @Override
+            protected void updateItem(Recipe item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    // I think with this it will both work on new languages
+                    // and I need this to add the star since now the favorites works
+                    // with id instead of names
+                    String displayName = translateTitle(item.getTitle(), currentLocale);
+                    if (item.isFavorite()) {
+                        displayName += " ★";
+                    }
+                    setText(displayName);
+                }
+            }
+        });
 
         if(recipeList!=null){
             recipeList.getItems().clear();
             clickRefresh();
         }
 
+        // Star part is handled above
         recipeList.getSelectionModel().selectedItemProperty().addListener(
-                (observed, oldName, newName) -> {
-                    if (newName == null) {
-                        return;
-                    }
-                    // We have to do this or else the initialize method breaks with the stars
-                    // basically we are cleaning up the stars for here
-                    // this does not do anything else if it not favorited beacuse
-                    // recipes without favorites won't have stars
-                    String cleanName = newName.replace("★ ", "");
-                    showRecipe(cleanName);
-                }
+                (observed, oldRecipe, newRecipe) -> showRecipe(newRecipe)
         );
+
         searchField.setOnAction(event -> searchRecipes());
 
         if (!recipeList.getItems().isEmpty()) {
             recipeList.getSelectionModel().selectFirst();
         }
-
-        setupRecipeOptionsMenu();
+        filterListener();
+        setupRecipeOptionsMenu(resourceBundle);
         setupLanguageSwitch(resourceBundle);
+        //setup the websocket client
+        webSocketClient = new WebSocketClient();
+        String wsUrl = "ws://localhost:8080/ws";
+        webSocketClient.connect(wsUrl, this::handleWebSocketMessage);
+        System.out.println("WebSocket auto-update enabled");
     }
 
     private void setupLanguageSwitch(ResourceBundle resourceBundle) {
@@ -124,45 +168,96 @@ public class RecipesCtrl implements Initializable {
         language.getItems().setAll(english, dutch, romanian);
     }
 
+    private void filterListener(){
+        if(filterEnglish!=null)
+            filterEnglish.setSelected(true);
+        if(filterDutch!=null)
+            filterDutch.setSelected(true);
+        if(filterRomanian!=null)
+            filterRomanian.setSelected(true);
+
+        if(filterEnglish!=null)
+            filterEnglish.selectedProperty().addListener(
+                    (obs, oldName, newName) -> applyFilter());
+        if(filterDutch!=null)
+            filterDutch.selectedProperty().addListener(
+                    (obs, oldName, newName) -> applyFilter());
+        if(filterRomanian!=null)
+            filterRomanian.selectedProperty().addListener(
+                    (obs, oldName, newName) -> applyFilter());
+    }
+
+    public void applyFilter(){
+        recipeList.getItems().clear();
+        List<String> selectedLanguages= new ArrayList<>();
+        if(filterEnglish!=null && filterEnglish.isSelected())
+            selectedLanguages.add("English");
+        if(filterDutch!=null && filterDutch.isSelected())
+            selectedLanguages.add("Dutch");
+        if(filterRomanian!=null && filterRomanian.isSelected())
+            selectedLanguages.add("Romanian");
+
+        for(Recipe recipe: recipeMap.values()){
+            String lg=recipe.getLanguage();
+            if(lg==null)
+                lg="English";
+            if(selectedLanguages.contains(lg)){
+                String displayName=recipe.getTitle();
+                // this is to show the recipe is favorited (at least for now)
+                if(recipe.isFavorite()){
+                    displayName += " ★";
+                }
+
+                recipeList.getItems().add(recipe);
+            }
+        }
+    }
 
     @FXML
     private void clickRefresh() {
+        //get the list of recipes from the server
         ArrayList<Recipe> retrievedRecipeList = server.getAllRecipesFromDatabase();
         recipeMap.clear();
         recipeList.getItems().clear();
 
-        Locale currentLocale=Locale.ENGLISH;
-        if (language != null && language.getText().equalsIgnoreCase("Dutch")) currentLocale = new Locale("nl");
-        if (language != null && language.getText().equalsIgnoreCase("Romanian")) currentLocale = new Locale("ro");
+        if (language != null && language.getText().equalsIgnoreCase("Dutch")) {
+            currentLocale = new Locale("nl");
+        }
+        else if (language != null && language.getText().equalsIgnoreCase("Romanian")) {
+            currentLocale = new Locale("ro");
+        }
+        else {
+            currentLocale = Locale.ENGLISH;
+        }
+
         for (Recipe recipe : retrievedRecipeList) {
-            // this needs to be added since everytime the refresh happens,
-            // it should check if there is a change in the favorites
-            // or no (for example the config file might be changed)
-            // and refresh button should make this visible
+            // This now works with id instead of name
             if (configService.getConfig().isFavorite(recipe.getId())) {
                 recipe.setFavorite(true);
+            } else {
+                recipe.setFavorite(false);
             }
 
             recipeMap.put(recipe.getTitle(), recipe);
+        }
 
-            String displayName = translateTitle(recipe.getTitle(), currentLocale);
-            // this is to show the recipe is favorited (at least for now)
-            if(recipe.isFavorite()){
-                displayName += " ★";
-            }
+        applyFilter();
 
-            recipeList.getItems().add(displayName);
+        if (!recipeList.getItems().isEmpty()) {
+            recipeList.getSelectionModel().selectFirst();
         }
     }
 
     @FXML
     private void clickEditRecipe() {
-        String selectedRecipe = recipeList.getSelectionModel().getSelectedItem();
-        if (selectedRecipe == null) return;
+        Recipe selectedRecipe = getSelectedRecipe();
+        if (selectedRecipe == null) {
+            return;
+        }
 
-        Recipe recipe = recipeMap.get(selectedRecipe);
-        Recipe updated = editUpdateRecipeCtrl.editRecipe(recipe);
+        Recipe updated = editUpdateRecipeCtrl.editRecipe(selectedRecipe);
 
+        // Click refresh should do
         if (updated != null) {
             recipeMap.put(updated.getTitle(), updated);
             clickRefresh();
@@ -172,28 +267,29 @@ public class RecipesCtrl implements Initializable {
     @FXML
     private void clickAddRecipe() {
         Recipe r = addDelRecipeCtrl.addRecipeDetails();
-        recipeMap.put(r.getTitle(), r);
+        if(r!=null)
+            recipeMap.put(r.getTitle(), r);
         clickRefresh();
     }
 
     @FXML
     private void clickDeleteRecipe() {
-        String selectedRecipe = recipeList.getSelectionModel().getSelectedItem();
+        Recipe selectedRecipe = getSelectedRecipe();
         if (selectedRecipe == null) {
             System.out.println("No recipe selected.");
             return;
         }
 
-        Recipe recipe = recipeMap.get(selectedRecipe);
-        Add_Del_RecipeCtrl addDelRecipeCtrl = new Add_Del_RecipeCtrl();
-        boolean ok = addDelRecipeCtrl.confirmDeleteRecipe(recipe);
+        boolean ok = addDelRecipeCtrl.confirmDeleteRecipe(selectedRecipe);
 
         if (ok) {
-            recipeMap.remove(selectedRecipe);
+            recipeMap.remove(selectedRecipe.getTitle());
             recipeList.getItems().remove(selectedRecipe);
-            if (!recipeList.getItems().isEmpty())
+            if (!recipeList.getItems().isEmpty()) {
                 recipeList.getSelectionModel().selectFirst();
-            else showRecipe(null);
+            } else {
+                showRecipe(null);
+            }
         }
     }
 
@@ -205,11 +301,11 @@ public class RecipesCtrl implements Initializable {
     @FXML
     private void clickAddIngredient() {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/client/scenes/AddIngredient.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/client/scenes/AddIngredientToRecipe.fxml"));
             Parent root = loader.load();
 
-            AddIngredient addIngredientCtrl = loader.getController();
-            addIngredientCtrl.setMyRecipesCtrl(this);
+            AddIngredientToRecipe addIngredientToRecipeCtrl = loader.getController();
+            addIngredientToRecipeCtrl.setMyRecipesCtrl(this);
 
             Stage stage = new Stage();
             stage.setTitle("Add ingredient");
@@ -222,13 +318,14 @@ public class RecipesCtrl implements Initializable {
 
     @FXML
     private void clickAddPreparation() {
+        Recipe selected=getSelectedRecipe();
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/client/scenes/addPreparationStep.fxml"));
             Parent root = loader.load();
 
             AddPreparationStepCtrl ctrl = loader.getController();
             ctrl.setMyRecipesCtrl(this);
-
+            ctrl.setRecipe(selected);
             Stage stage = new Stage();
             stage.setTitle("Add Preparation Step");
             stage.setScene(new Scene(root));
@@ -244,49 +341,64 @@ public class RecipesCtrl implements Initializable {
         if (selected == null) {
             return;
         }
-        selected.setFavorite(configService.toggleFavorite(selected.getId()));
+        boolean isNowFav = configService.toggleFavorite(selected.getId());
         // we need this because we want to see the change when we favorite
-        // something
-        clickRefresh();
+        // something, the star should appear with this
+        selected.setFavorite(isNowFav);
+        recipeList.refresh();
     }
 
     public void addIngredientToRecipe(String ingredient) {
+        Recipe recipe = getSelectedRecipe();
         if (ingredient != null && !ingredient.isEmpty()) {
             ingredientList.getItems().add(ingredient);
+            NutritionalValue nt=new NutritionalValue(0,0,0);
+            Ingredient ingredient1=new Ingredient(ingredient,nt);
+            recipeMap.put(recipe.getTitle(), recipe);
+        }
+
+        Recipe currentRecipe=getSelectedRecipe();
+        if(currentRecipe!=null)
+        {
+            Ingredient newIngredient=new Ingredient(ingredient, new NutritionalValue(0, 0, 0));
+            currentRecipe.addIngredient(newIngredient);
         }
     }
 
     private Recipe getSelectedRecipe() {
-        String title = recipeList.getSelectionModel().getSelectedItem();
-        if(title == null) {
-            return null;
-        }
-        // we also have to clean here
-        String cleanTitle = title.replace(" ★", "");
-        return recipeMap.get(cleanTitle);
+        // I believe with only this it should work
+        return recipeList.getSelectionModel().getSelectedItem();
     }
 
     public void addPreparationStep(String step) {
+        //for updating the UI
         if (step != null && !step.isEmpty()) {
             preparationList.getItems().add(step);
         }
+        //adding the preparation step in the selected recipe
+        Recipe currentRecipe= getSelectedRecipe();
+        if(currentRecipe!=null){
+            PreparationStep preparationStep= new PreparationStep(step);
+            currentRecipe.getSteps().add(preparationStep);
+            //  preparationStep.setRecipe(currentRecipe); // we do this so they are both related to one another
+        }
     }
 
-    private void showRecipe(String name) {
+    public void showRecipe(Recipe recipe) {
         recipeName.setText("");
         ingredientList.getItems().clear();
         preparationList.getItems().clear();
+        if (recipe == null) {
+            return;
+        }
 
-        if (name == null) return;
-
-        Recipe recipe = recipeMap.get(name);
-        if (recipe == null) return;
 
         recipeName.setText(recipe.getTitle());
 
         if (recipe.getIngredients() != null) {
             for (Ingredient ing : recipe.getIngredients()) {
-                ingredientList.getItems().add(ing.getName());
+                String display = normalizeUnitDisplay(ing.getName());
+                ingredientList.getItems().add(display);
             }
         }
 
@@ -299,11 +411,22 @@ public class RecipesCtrl implements Initializable {
         }
     }
 
-    private void setupRecipeOptionsMenu() {
-        MenuItem clone = new MenuItem("Clone");
-        MenuItem download = new MenuItem("Download");
+    private void setupRecipeOptionsMenu(ResourceBundle resourceBundle) {
+        //default english text in case the bundle doesn't work
+        String cloneText= "Clone";
+        String downloadText="Download";
+        String favoriteText="Toggle Favorite";
+
+        if(resourceBundle!=null){
+            cloneText=resourceBundle.getString("menu.clone");
+            downloadText=resourceBundle.getString("menu.download");
+            favoriteText=resourceBundle.getString("menu.favorite");
+        }
+
+        MenuItem clone = new MenuItem(cloneText);
+        MenuItem download = new MenuItem(downloadText);
         // we can put favoruting to a different place but this works for now
-        MenuItem favorite = new MenuItem("Toggle Favorite");
+        MenuItem favorite = new MenuItem(favoriteText);
 
 
         clone.setOnAction(e -> clickClone());
@@ -318,6 +441,7 @@ public class RecipesCtrl implements Initializable {
             System.out.println("Cannot clone null recipe");
             return;
         }
+
         Recipe clonedRecipe = addDelRecipeCtrl.cloneRecipe(currentRecipe);
         recipeMap.put(clonedRecipe.getTitle(), clonedRecipe);
         clickRefresh();
@@ -333,7 +457,8 @@ public class RecipesCtrl implements Initializable {
         String text = searchField.getText().trim();
 
         if (text.isEmpty()) {
-            recipeList.getItems().setAll(recipeMap.keySet());
+            // Refreshing fixes this
+            clickRefresh();
             return;
         }
 
@@ -346,18 +471,30 @@ public class RecipesCtrl implements Initializable {
                     .request(MediaType.APPLICATION_JSON)
                     .get(new GenericType<List<Recipe>>() {});
 
+            recipeMap.clear();
             recipeList.getItems().clear();
-            if (found.isEmpty()) {
-                recipeList.getItems().add("No recipes found");
-            } else {
+            if (!found.isEmpty()) {
                 for (Recipe recipe : found) {
-                    recipeList.getItems().add(recipe.getTitle());
+                    // Works with id now
+                    if (configService.getConfig().isFavorite(recipe.getId())) {
+                        recipe.setFavorite(true);
+                    } else {
+                        recipe.setFavorite(false);
+                    }
+                    recipeMap.put(recipe.getTitle(), recipe);
                 }
             }
+            applyFilter();
         } catch (Exception e) {
-            recipeList.getItems().clear();
-            recipeList.getItems().add("Error connecting to server");
+            System.out.println("Error connecting to server");
             e.printStackTrace();
+
+            // Basic alert system
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Connection Error");
+            alert.setHeaderText("Could not search recipes");
+            alert.setContentText("Unable to connect to the server. Please check if the server is running.");
+            alert.showAndWait();
         }
     }
 
@@ -367,35 +504,31 @@ public class RecipesCtrl implements Initializable {
      */
     @FXML
     private void clickAddToShoppingList() {
-        System.out.println("Add to shopping list clicked.");
-
-        Recipe recipe = getSelectedRecipe();
-        if (recipe == null) {
+        Recipe recipeThis = getSelectedRecipe();
+        if (recipeThis == null) {
             System.out.println("No recipe selected.");
             return;
         }
 
-        List<Ingredient> ingredients = recipe.getIngredients();
-        if (ingredients == null || ingredients.isEmpty()) {
-            ingredients = new ArrayList<>();
-            for (String name : ingredientList.getItems()) {
-                if (name != null && !name.isBlank()) {
-                    ingredients.add(new Ingredient(name.trim(), new NutritionalValue(0, 0, 0)));
-                }
-            }
-        }
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("RecipeToShopping.fxml")
+            );
+            Parent root = loader.load();
 
-        if (primaryCtrl != null && primaryCtrl.getShoppingListCtrl() != null) {
-            ShoppingListCtrl shoppingListCtrl = primaryCtrl.getShoppingListCtrl();
-            for (Ingredient ingredient : ingredients) {
-                ShoppingItem item = new ShoppingItem(ingredient, 1, Unit.Piece);
-                shoppingListCtrl.getShoppingList().addItem(item);
-                shoppingListCtrl.getShoppingItems().add("1 " + Unit.Piece.getUnit() + " " + ingredient.getName());
-            }
-            shoppingListCtrl.refreshListView();
-            System.out.println("Added ingredients from '" + recipe.getTitle() + "' to shopping list.");
-        } else {
-            System.out.println("ShoppingListCtrl not ready.");
+            RecipeToShoppingOverviewCtrl ctrl = loader.getController();
+
+            ctrl.setRecipe(recipeThis);
+            ctrl.setShoppingListCtrl(primaryCtrl.getShoppingListCtrl());
+
+            Stage popupStage = new Stage();
+            popupStage.setTitle("Ingredients for " + recipeThis.getTitle());
+            popupStage.setScene(new Scene(root));
+            popupStage.initModality(Modality.APPLICATION_MODAL);
+            popupStage.showAndWait();
+
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 
@@ -414,7 +547,7 @@ public class RecipesCtrl implements Initializable {
         try{
             if(translator==null)
                 translator=new Translator("896ce36f-3671-4891-b615-c1f16494872f:fx");
-            TextResult result=translator.translateText(text, "en", locale.getLanguage());
+            TextResult result= translator.translateText(text, "en", locale.getLanguage());
             String translated=result.getText();
             translationCache.put(cacheKey, translated);
             return translated;
@@ -423,5 +556,177 @@ public class RecipesCtrl implements Initializable {
             return text;
         }
 
+    }
+
+
+    public void showAlert(String title, String message) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
+
+    @FXML
+    public void refreshIngredientDisplay(Recipe recipe) {
+        ingredientList.getItems().clear();
+        for (Ingredient ing : recipe.getIngredients()) {
+            if (ing == null || ing.getName() == null) continue;
+            String display = normalizeUnitDisplay(ing.getName());
+            ingredientList.getItems().add(display);
+        }
+    }
+
+    @FXML
+    public void clickApplyScale() {
+        Recipe selected = getSelectedRecipe();
+        if (selected == null) {
+            showAlert("No recipe selected", "Please select a recipe first.");
+            return;
+        }
+
+        try {
+            double factor = Double.parseDouble(scaleField.getText());
+            int servings = Integer.parseInt(servingsField.getText());
+
+            if (factor <= 0 || servings <= 0) {
+                showAlert("Invalid input", "Values must be positive.");
+                return;
+            }
+
+            selected.setScaleFactor(factor);
+            selected.setServings(servings);
+
+            NutritionalValue scaled = selected.getScaledNutritionalValue();
+            showAlert(
+                    "Scaled values",
+                    String.format(
+                            "Per serving (x%.1f scale, %d servings): %.1f kcal, %.1f g fat, %.1f g protein, %.1f g carbs",
+                            factor,
+                            servings,
+                            scaled.getKcal(),
+                            scaled.getFat(),
+                            scaled.getProtein(),
+                            scaled.getCarbohydrates()
+                    ));
+        } catch (NumberFormatException e) {
+            showAlert("Error", "Please enter valid numeric values.");
+
+        }
+    }
+
+    @FXML
+    private void clickResetScale() {
+        Recipe selected = getSelectedRecipe();
+        if (selected == null) {
+            showAlert("No recipe selected", "Please select a recipe first.");
+            return;
+        }
+
+        selected.resetScaling();
+        scaleField.clear();
+        servingsField.clear();
+        showAlert("Reset", "Scaling has been reset to default");
+    }
+
+    /**
+     * Helper method for normalizing units
+     * @param ingredientLine Gets an ingredient line that has its unit and value
+     * @return returns an ingredient line with its normalized value if normalization applies
+     */
+    private String normalizeUnitDisplay(String ingredientLine) {
+        if (ingredientLine == null) return "";
+
+        String lower = ingredientLine.toLowerCase().trim();
+
+        try {
+            if(lower.contains(" g")) {
+                double value = Double.parseDouble(lower.split(" ")[0]);
+                if (value >= 1000) {
+                    value/= 1000;
+                    return String.format("%.2f kg %s",
+                            value, ingredientLine.substring(ingredientLine.indexOf("g") + 1).trim());
+                }
+            }
+
+            if(lower.contains(" ml")) {
+                double value = Double.parseDouble(lower.split(" ")[0]);
+                if (value >= 1000) {
+                    value/= 1000;
+                    return String.format("%.2f l %s",
+                            value, ingredientLine.substring(ingredientLine.indexOf("ml") + 2).trim());
+                }
+            }
+
+            if(lower.contains(" kg")) {
+                double value = Double.parseDouble(lower.split(" ")[0]);
+                if (value < 1) {
+                    value *= 1000;
+                    return String.format("%.2f g %s",
+                            value, ingredientLine.substring(ingredientLine.indexOf("kg") + 2).trim());
+                }
+            }
+
+            if(lower.contains(" l")) {
+                double value = Double.parseDouble(lower.split(" ")[0]);
+                if (value < 1) {
+                    value *= 1000;
+                    return String.format("%.2f ml %s",
+                            value, ingredientLine.substring(ingredientLine.indexOf("l") + 1).trim());
+                }
+            }
+        } catch (Exception e) {
+            showAlert("Error normalizing", "Please try again");
+        }
+        return ingredientLine;
+    }
+
+    private void handleWebSocketMessage(String message) {
+        System.out.println("Processing WebSocket: " + message);
+
+        // If message is about recipes, refresh
+        if (message.contains("ADD:") || message.contains("UPDATE:") ||
+                message.contains("DELETE:") || message.contains("RECIPE")) {
+            Platform.runLater(this::clickRefresh);
+        }
+    }
+    //class in a class usage for easier access to recipeCtrl fields.
+    private class WebSocketClient implements WebSocket.Listener {
+        private WebSocket webSocket;
+        private Consumer<String> messageHandler;
+
+        public void connect(String url, Consumer<String> handler) {
+            this.messageHandler = handler;
+            try {
+                HttpClient.newHttpClient()
+                        .newWebSocketBuilder()
+                        .buildAsync(URI.create(url), this);
+            } catch (Exception e) {
+                System.err.println("WebSocket error: " + e.getMessage());
+            }
+        }
+
+        @Override public void onOpen(WebSocket webSocket) {
+            this.webSocket = webSocket;
+            webSocket.request(1);
+            System.out.println("WebSocket connected");
+        }
+
+        @Override public CompletionStage<?> onText(WebSocket webSocket, CharSequence data, boolean last) {
+            String message = data.toString();
+            System.out.println("Received: " + message);
+            Platform.runLater(() -> {
+                if (messageHandler != null) {
+                    messageHandler.accept(message);
+                }
+            });
+            webSocket.request(1);
+            return WebSocket.Listener.super.onText(webSocket, data, last);
+        }
+        public void disconnect() {
+            if (webSocket != null) {
+                webSocket.sendClose(1000, "Done");
+            }
+        }
     }
 }

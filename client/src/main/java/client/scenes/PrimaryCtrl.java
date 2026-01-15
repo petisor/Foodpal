@@ -5,10 +5,13 @@ import client.MyFXML;
 import com.google.inject.Inject;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 import javafx.stage.Stage;
 import javafx.util.Pair;
 
 import java.util.Locale;
+import java.util.Optional;
 import java.util.ResourceBundle;
 
 public class PrimaryCtrl {
@@ -40,7 +43,6 @@ public class PrimaryCtrl {
         this.shoppingListScene = new Scene(shoppingList.getValue());
         this.ingredientsScene = new Scene(ingredients.getValue());
 
-        // Link controllers to primary control for scene switching
         recipes.getKey().setPrimaryCtrl(this);
         shoppingList.getKey().setPrimaryCtrl(this);
 
@@ -107,4 +109,14 @@ public class PrimaryCtrl {
             System.err.println("Could not load language for: "+ locale);
         }
     }
+
+    public boolean showConfirmation(String message) {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle("Confirm Deletion");
+        alert.setHeaderText(message);
+        alert.initOwner(primaryStage); // optional: owner window
+        Optional<ButtonType> result = alert.showAndWait();
+        return result.isPresent() && result.get() == ButtonType.OK;
+    }
+
 }
