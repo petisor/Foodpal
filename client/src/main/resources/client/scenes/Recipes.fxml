@@ -60,10 +60,9 @@
 
                 <ToolBar prefHeight="40.0" prefWidth="200.0">
                     <items>
-                        <Button alignment="CENTER" mnemonicParsing="false" onAction="#clickAddRecipe" prefHeight="35.0" prefWidth="50.0" style="-fx-font-size: 24; -fx-font-weight: bold;-fx-padding: 0 6; -fx-background-color: lightgreen;" text="%button.add" />
-                        <Button alignment="CENTER" mnemonicParsing="false" onAction="#clickDeleteRecipe" prefHeight="35.0" prefWidth="50.0" style="-fx-font-size: 24; -fx-font-weight: bold;-fx-padding: 0 6; -fx-background-color: ED6666;" text="%button.delete" />
+                        <Button alignment="CENTER" mnemonicParsing="false" onAction="#clickAddRecipe" prefHeight="35.0" prefWidth="71.0" style="-fx-font-size: 24; -fx-font-weight: bold;-fx-padding: 0 6; -fx-background-color: lightgreen;" text="%button.add" />
+                        <Button alignment="CENTER" mnemonicParsing="false" onAction="#clickDeleteRecipe" prefHeight="35.0" prefWidth="100.0" style="-fx-font-size: 24; -fx-font-weight: bold;-fx-padding: 0 6; -fx-background-color: ED6666;" text="%button.delete" />
                         <Button alignment="CENTER" mnemonicParsing="false" onAction="#clickEditRecipe" prefHeight="35.0" prefWidth="50.0" style="-fx-font-size: 24; -fx-font-weight: bold;-fx-padding: 0 6; -fx-background-color: yellow;" text="%button.edit" />
-
                     </items>
                 </ToolBar>
             </children>

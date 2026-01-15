@@ -346,6 +346,16 @@ public class RecipesCtrl implements Initializable {
     }
 
     @FXML
+    private void clickDeletePreparation(){
+        System.out.println("Delete prep button clicked!");
+    }
+
+    @FXML
+    private void clickEditPreparation(){
+        System.out.println("Edit selected prep step");
+    }
+
+    @FXML
     private void clickToggleFavorite() {
         Recipe selected = getSelectedRecipe();
         if (selected == null) {
