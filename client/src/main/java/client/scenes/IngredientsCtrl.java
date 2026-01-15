@@ -281,12 +281,10 @@ public class IngredientsCtrl {
         editing = true;
         applyButton.setVisible(true);
 
-        // Name
         nameLabel.setVisible(false);
         nameField.setVisible(true);
         nameField.setText(selectedIngredient.getName());
 
-        // Nutrition fields: show TextFields, hide labels
         proteinLabel.setVisible(false);
         fatLabel.setVisible(false);
         carbsLabel.setVisible(false);
@@ -303,6 +301,7 @@ public class IngredientsCtrl {
     @FXML
     private void applyEdit() {
         try {
+            // Parse nutritional values
             NutritionalValue nv = new NutritionalValue(
                     Double.parseDouble(fatField.getText()),
                     Double.parseDouble(proteinField.getText()),
@@ -312,9 +311,27 @@ public class IngredientsCtrl {
             selectedIngredient.setName(nameField.getText());
             selectedIngredient.setNutritionalValue(nv);
 
-            Ingredient updated = server.updateIngredient(selectedIngredient.getId(), selectedIngredient);
+            Ingredient updated;
 
-            // Show labels again
+            if (selectedIngredient.getId() == 0) {
+                updated = server.addIngredient(selectedIngredient);
+
+                int index = ingredientObservableList.indexOf(selectedIngredient);
+                if (index >= 0) {
+                    ingredientObservableList.set(index, updated);
+                } else {
+                    ingredientObservableList.add(updated);
+                }
+
+            } else {
+                updated = server.updateIngredient(selectedIngredient.getId(), selectedIngredient);
+
+                int index = ingredientObservableList.indexOf(selectedIngredient);
+                if (index >= 0) {
+                    ingredientObservableList.set(index, updated);
+                }
+            }
+
             nameLabel.setVisible(true);
             nameField.setVisible(false);
 
@@ -328,11 +345,15 @@ public class IngredientsCtrl {
 
             showIngredientDetails(updated);
 
+            selectedIngredient = updated;
+
             editing = false;
             applyButton.setVisible(false);
 
         } catch (Exception e) {
             e.printStackTrace();
+            Alert alert = new Alert(Alert.AlertType.ERROR, "Failed to save ingredient: " + e.getMessage());
+            alert.showAndWait();
         }
     }
 
