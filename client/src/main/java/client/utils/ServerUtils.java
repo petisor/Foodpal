@@ -19,6 +19,7 @@ import commons.Ingredient;
 import commons.Recipe;
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.client.ClientBuilder;
+import jakarta.ws.rs.client.Entity;
 import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.MediaType;
 import org.glassfish.jersey.client.ClientConfig;
@@ -83,5 +84,17 @@ public class ServerUtils {
     public void deleteIngredient(Long id) {
         restTemplate.delete(SERVER + "/api/ingredients/" + id);
     }
+
+    public Ingredient updateIngredient(long id, Ingredient ingredient) {
+        return restTemplate
+                .exchange(
+                        SERVER + "api/ingredients/" + id,
+                        org.springframework.http.HttpMethod.PUT,
+                        new org.springframework.http.HttpEntity<>(ingredient),
+                        Ingredient.class
+                )
+                .getBody();
+    }
+
 
 }

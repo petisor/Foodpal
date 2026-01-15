@@ -10,6 +10,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
@@ -30,6 +31,13 @@ public class IngredientsCtrl {
     private Label nameLabel;
 
     @FXML
+    private Label proteinLabel;
+    @FXML
+    private Label fatLabel;
+    @FXML
+    private Label carbsLabel;
+
+    @FXML
     private TextField proteinField;
 
     @FXML
@@ -43,6 +51,24 @@ public class IngredientsCtrl {
 
     @FXML
     private Label usedInRecipesLabel;
+
+    @FXML
+    private Button applyButton;
+
+    @FXML
+    private Button editButton;
+
+    @FXML
+    private TextField nameField;
+
+    @FXML
+    private VBox detailsVBox;
+    @FXML
+    private Label placeholderLabel;
+
+    private boolean editing = false;
+
+    private Ingredient selectedIngredient;
 
     private ObservableList<Ingredient> ingredientObservableList;
 
@@ -58,13 +84,18 @@ public class IngredientsCtrl {
         ingredientObservableList.clear();
         clickRefresh();
 
-        ingredientListView.getSelectionModel()
-                .selectedItemProperty()
-                .addListener((obs, oldVal, newVal) -> {
-                    if (newVal != null) {
-                        showIngredientDetails(newVal);
+        clearDetails();
+
+        ingredientListView.getSelectionModel().selectedItemProperty().addListener(
+                (obs, old, selected) -> {
+                    if (selected == null) {
+                        clearDetails();
+                    } else {
+                        selectedIngredient = selected;
+                        showIngredientDetails(selected);
                     }
-                });
+                }
+        );
 
         ingredientListView.setCellFactory(lv -> new javafx.scene.control.ListCell<>() {
             @Override
@@ -77,28 +108,50 @@ public class IngredientsCtrl {
                 }
             }
         });
-
     }
 
+
     private void showIngredientDetails(Ingredient ingredient) {
+        placeholderLabel.setVisible(false);
+        detailsVBox.setVisible(true);
+
         nameLabel.setText(ingredient.getName());
 
         NutritionalValue nv = ingredient.getNutritionalValue();
         if (nv != null) {
+            proteinLabel.setText(String.valueOf(nv.getProtein()));
+            fatLabel.setText(String.valueOf(nv.getFat()));
+            carbsLabel.setText(String.valueOf(nv.getCarbohydrates()));
+
             proteinField.setText(String.valueOf(nv.getProtein()));
             fatField.setText(String.valueOf(nv.getFat()));
             carbsField.setText(String.valueOf(nv.getCarbohydrates()));
+
             kcalLabel.setText(String.valueOf(nv.getKcal()));
         } else {
+            proteinLabel.setText("0");
+            fatLabel.setText("0");
+            carbsLabel.setText("0");
+
             proteinField.clear();
             fatField.clear();
             carbsField.clear();
+
             kcalLabel.setText("0");
         }
+
+        proteinLabel.setVisible(true);
+        fatLabel.setVisible(true);
+        carbsLabel.setVisible(true);
+
+        proteinField.setVisible(false);
+        fatField.setVisible(false);
+        carbsField.setVisible(false);
 
         int recipeCount = ingredient.getRecipes() != null ? ingredient.getRecipes().size() : 0;
         usedInRecipesLabel.setText("Used in " + recipeCount + " recipe(s)");
     }
+
 
 
     @FXML
@@ -200,6 +253,88 @@ public class IngredientsCtrl {
         usedInRecipesLabel.setText("");
     }
 
+    private void clearDetails() {
+        selectedIngredient = null;
+
+        placeholderLabel.setVisible(true);
+        detailsVBox.setVisible(false);
+
+        nameLabel.setText("Choose an ingredient or add a new one");
+
+        proteinField.clear();
+        fatField.clear();
+        carbsField.clear();
+        proteinField.setEditable(false);
+        fatField.setEditable(false);
+        carbsField.setEditable(false);
+
+        kcalLabel.setText("");
+        usedInRecipesLabel.setText("");
+        applyButton.setVisible(false);
+    }
+
+
+    @FXML
+    private void startEdit() {
+        if (selectedIngredient == null) return;
+
+        editing = true;
+        applyButton.setVisible(true);
+
+        // Name
+        nameLabel.setVisible(false);
+        nameField.setVisible(true);
+        nameField.setText(selectedIngredient.getName());
+
+        // Nutrition fields: show TextFields, hide labels
+        proteinLabel.setVisible(false);
+        fatLabel.setVisible(false);
+        carbsLabel.setVisible(false);
+
+        proteinField.setVisible(true);
+        fatField.setVisible(true);
+        carbsField.setVisible(true);
+
+        proteinField.setEditable(true);
+        fatField.setEditable(true);
+        carbsField.setEditable(true);
+    }
+
+    @FXML
+    private void applyEdit() {
+        try {
+            NutritionalValue nv = new NutritionalValue(
+                    Double.parseDouble(fatField.getText()),
+                    Double.parseDouble(proteinField.getText()),
+                    Double.parseDouble(carbsField.getText())
+            );
+
+            selectedIngredient.setName(nameField.getText());
+            selectedIngredient.setNutritionalValue(nv);
+
+            Ingredient updated = server.updateIngredient(selectedIngredient.getId(), selectedIngredient);
+
+            // Show labels again
+            nameLabel.setVisible(true);
+            nameField.setVisible(false);
+
+            proteinLabel.setVisible(true);
+            fatLabel.setVisible(true);
+            carbsLabel.setVisible(true);
+
+            proteinField.setVisible(false);
+            fatField.setVisible(false);
+            carbsField.setVisible(false);
+
+            showIngredientDetails(updated);
+
+            editing = false;
+            applyButton.setVisible(false);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 
     @FXML
     private void openOptions() {
