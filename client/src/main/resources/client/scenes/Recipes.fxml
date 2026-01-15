@@ -60,7 +60,7 @@
 
                 <ToolBar prefHeight="40.0" prefWidth="200.0">
                     <items>
-                        <Button alignment="CENTER" mnemonicParsing="false" onAction="#clickAddRecipe" prefHeight="35.0" prefWidth="60.0" style="-fx-font-size: 24; -fx-font-weight: bold;-fx-padding: 0 6; -fx-background-color: lightgreen;" text="%button.add" />
+                        <Button alignment="CENTER" mnemonicParsing="false" onAction="#clickAddRecipe" prefHeight="35.0" prefWidth="71.0" style="-fx-font-size: 24; -fx-font-weight: bold;-fx-padding: 0 6; -fx-background-color: lightgreen;" text="%button.add" />
                         <Button alignment="CENTER" mnemonicParsing="false" onAction="#clickDeleteRecipe" prefHeight="35.0" prefWidth="100.0" style="-fx-font-size: 24; -fx-font-weight: bold;-fx-padding: 0 6; -fx-background-color: ED6666;" text="%button.delete" />
                     </items>
                 </ToolBar>
@@ -97,8 +97,8 @@
                 <TextField fx:id="scaleField" promptText="e.g. 2.0" />
 
                 <HBox spacing="10">
-                    <Button text="Apply Scale" onAction="#clickApplyScale" />
-                    <Button text="Reset Scale" onAction="#clickResetScale" />
+                    <Button onAction="#clickApplyScale" text="%button.apply_scale" />
+                    <Button onAction="#clickResetScale" text="%button.reset_scale" />
                 </HBox>
 
                 <Label text="%label.preparation" />
@@ -107,6 +107,8 @@
                 <HBox alignment="CENTER_RIGHT" prefHeight="49.0" prefWidth="561.0">
                     <children>
                         <Button mnemonicParsing="false" onAction="#clickAddPreparation" text="%button.add_preparation" />
+                  <Button mnemonicParsing="false" onAction="#clickDeletePreparation" text="%button.delete_preparation" />
+                  <Button mnemonicParsing="false" onAction="#clickEditPreparation" text="%button.edit_preparation" />
                     </children>
                 </HBox>
             </children>
