@@ -142,11 +142,12 @@ public class RecipeToShoppingOverviewCtrl {
             TextField nameField = new TextField();
             nameField.setPromptText("Ingredient amount");
             ChoiceBox<Unit> unitChoice = new ChoiceBox<>(FXCollections.observableArrayList(Unit.values()));
+            unitChoice.setId("edit-unit-choice");
             unitChoice.setValue(Unit.Gram);
             VBox box = new VBox(10);
             box.setStyle("-fx-padding: 10;");
             box.getChildren().addAll(
-                    new Label("Name:"), nameField,
+                    new Label("Amount:"), nameField,
                     new Label("Unit:"), unitChoice
             );
 
