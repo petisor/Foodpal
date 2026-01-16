@@ -99,6 +99,7 @@ public class RecipesCtrl implements Initializable {
 
     public void setShowFavoritesOnly(boolean showFavoritesOnly) {
         this.showFavoritesOnly = showFavoritesOnly;
+        clickRefresh();
     }
 
     // Navigation
@@ -415,6 +416,23 @@ public class RecipesCtrl implements Initializable {
         }
     }
 
+    @FXML
+    public void clickClearFavourites() {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle("Delete Favourites");
+        alert.setHeaderText(null);
+        alert.setContentText("Are you sure you want to delete your favourites?");
+        ButtonType buttonTypeYes = new ButtonType("Yes");
+        ButtonType buttonTypeNo = new ButtonType("No");
+        alert.getButtonTypes().setAll(buttonTypeYes, buttonTypeNo);
+        Optional<ButtonType> result = alert.showAndWait();
+        if (result.isPresent() && result.get() == buttonTypeYes) {
+            configService.clearFavorites();
+            recipeList.getItems().clear();
+            System.out.println("Favourites cleared.");
+        }
+    }
+
     public void showRecipe(Recipe recipe) {
         recipeName.setText("");
         ingredientList.getItems().clear();
@@ -480,6 +498,18 @@ public class RecipesCtrl implements Initializable {
 
     @FXML
     private void openRecipeOptions() {
+        if (recipeOptionsMenu.getItems().size() > 3) {
+            recipeOptionsMenu.getItems().subList(3, recipeOptionsMenu.getItems().size()).clear();
+        }
+        if (showFavoritesOnly) {
+            recipeOptionsMenu.getItems().add(new SeparatorMenuItem());
+
+            MenuItem clear = new MenuItem("Clear Favourites");
+            clear.setStyle("-fx-text-fill: red; -fx-font-weight: bold;"); // Red text to prevent mistakes
+            clear.setOnAction(e -> clickClearFavourites());
+
+            recipeOptionsMenu.getItems().add(clear);
+        }
         recipeOptionsMenu.show(optionsButton, javafx.geometry.Side.BOTTOM, 0, 0);
     }
 
