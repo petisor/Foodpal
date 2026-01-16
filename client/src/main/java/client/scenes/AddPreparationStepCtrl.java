@@ -62,6 +62,7 @@ public class AddPreparationStepCtrl {
             showAlert("Warning", "Step description can't be empty");
         }
     }
+
     /**
      * Called when "Cancel" is clicked.
      */
