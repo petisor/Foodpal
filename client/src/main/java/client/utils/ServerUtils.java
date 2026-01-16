@@ -16,6 +16,7 @@
 package client.utils;
 
 import commons.Ingredient;
+import commons.PreparationStep;
 import commons.Recipe;
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.client.ClientBuilder;
@@ -82,6 +83,12 @@ public class ServerUtils {
 
     public void deleteIngredient(Long id) {
         restTemplate.delete(SERVER + "/api/ingredients/" + id);
+    }
+
+    public PreparationStep addPreparationStep(long recipeId, PreparationStep step){
+        return restTemplate.postForObject(
+                SERVER+"api/preparation/"+recipeId,
+                step, PreparationStep.class);
     }
 
 }

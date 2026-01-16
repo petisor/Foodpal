@@ -1,5 +1,7 @@
 package client.scenes;
 
+import client.utils.ServerUtils;
+import com.google.inject.Inject;
 import commons.PreparationStep;
 import commons.Recipe;
 
@@ -16,6 +18,13 @@ public class AddPreparationStepCtrl {
     private RecipesCtrl recipesCtrl;
 
     private Recipe currentRecipe;
+
+    private final ServerUtils server;
+
+    @Inject
+    public AddPreparationStepCtrl(ServerUtils server){
+        this.server=server;
+    }
     /**
      * Sets the reference to the main controller so we can pass data back.
      */
@@ -38,36 +47,21 @@ public class AddPreparationStepCtrl {
         String stepText  = fieldStepString.getText();
         // Only add if the text is not empty
         if (stepText != null && !stepText.trim().isEmpty()) {
-            PreparationStep step=new PreparationStep(stepText);
-            currentRecipe.getSteps().add(step);
-           // sendUpdate(currentRecipe);
-            //refresh the main screen since we modified some of the data
-            recipesCtrl.showRecipe(currentRecipe);
-            close();
+           try{
+               PreparationStep step=new PreparationStep(stepText);
+              PreparationStep saved=server.addPreparationStep(currentRecipe.getId(), step);
+              currentRecipe.getSteps().add(saved);
+               //refresh the main screen since we modified some of the data
+               recipesCtrl.showRecipe(currentRecipe);
+               close();
+           } catch (Exception e) {
+               e.printStackTrace();
+               showAlert("Error", "Failed to save preparation step: "+e.getMessage());
+           }
+        } else {
+            showAlert("Warning", "Step description can't be empty");
         }
     }
-    /*
-    updates the database. this method is similar to sendPost from Add_Del_RecipeCtrl
-     */
-   /* public void sendUpdate(Recipe recipe){
-        try{
-
-            var client= ClientBuilder.newClient();
-            var response=client.target("http://localhost:8080/api/recipe/edit")
-                    .request(MediaType.APPLICATION_JSON)
-                    .put(Entity.entity(recipe, MediaType.APPLICATION_JSON));
-            Platform.runLater(() -> {
-                if (response.getStatus() != 200) {
-                    showAlert("Fail", "Failed to save step: " + response.getStatus());
-                }
-            }
-            );
-        } catch (Exception e){
-            e.printStackTrace();
-        }
-
-    } */
-
     /**
      * Called when "Cancel" is clicked.
      */

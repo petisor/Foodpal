@@ -331,6 +331,8 @@ public class RecipesCtrl implements Initializable {
         Recipe selected=getSelectedRecipe();
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/client/scenes/addPreparationStep.fxml"));
+
+            loader.setControllerFactory(type -> new AddPreparationStepCtrl(server));
             Parent root = loader.load();
 
             AddPreparationStepCtrl ctrl = loader.getController();

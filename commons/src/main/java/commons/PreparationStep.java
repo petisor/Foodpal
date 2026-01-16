@@ -1,5 +1,6 @@
 package commons;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 @Entity
@@ -35,7 +36,7 @@ public class    PreparationStep {
     public void setDescription(String description) {
         this.description = description;
     }
-
+    @JsonIgnore
     public Recipe getRecipe() {
         return recipe;
     }

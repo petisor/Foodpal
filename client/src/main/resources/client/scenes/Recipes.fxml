@@ -26,13 +26,13 @@
                 <Button mnemonicParsing="false" onAction="#clickBack" prefHeight="25.0" prefWidth="97.0" style="-fx-background-color: lightblue; -fx-font-weight: bold;" text="%button.back" />
                 <Pane prefHeight="30.0" prefWidth="170.0" HBox.hgrow="ALWAYS">
                <children>
-                  <MenuButton fx:id="language" layoutX="-2.0" layoutY="2.0" mnemonicParsing="false">
+                  <MenuButton fx:id="language" layoutX="-7.0" mnemonicParsing="false">
                     <items>
                       <MenuItem mnemonicParsing="false" text="Action 1" />
                       <MenuItem mnemonicParsing="false" text="Action 2" />
                     </items>
                   </MenuButton>
-                  <MenuButton fx:id="languageFilter" layoutX="76.0" layoutY="1.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="119.0" text="Filter Languages">
+                  <MenuButton fx:id="languageFilter" layoutX="80.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="119.0" text="Filter Languages">
                     <items>
                         <CheckMenuItem fx:id="filterEnglish" mnemonicParsing="false" text="English" />
                         <CheckMenuItem fx:id="filterDutch" mnemonicParsing="false" text="Dutch" />
@@ -56,13 +56,13 @@
                     <Button onAction="#searchRecipes" text="%button.search" />
                 </HBox>
 
-                <ListView fx:id="recipeList" prefHeight="313.0" prefWidth="193.0" VBox.vgrow="ALWAYS" />
+                <ListView fx:id="recipeList" prefHeight="313.0" prefWidth="241.0" VBox.vgrow="ALWAYS" />
+                  <Button alignment="CENTER" mnemonicParsing="false" onAction="#clickEditRecipe" prefHeight="35.0" prefWidth="193.0" style="-fx-font-size: 14; -fx-font-weight: bold; -fx-padding: 0 6; -fx-background-color: yellow;" text="%button.edit" />
 
                 <ToolBar prefHeight="40.0" prefWidth="200.0">
                     <items>
-                        <Button alignment="CENTER" mnemonicParsing="false" onAction="#clickAddRecipe" prefHeight="35.0" prefWidth="71.0" style="-fx-font-size: 24; -fx-font-weight: bold;-fx-padding: 0 6; -fx-background-color: lightgreen;" text="%button.add" />
-                        <Button alignment="CENTER" mnemonicParsing="false" onAction="#clickDeleteRecipe" prefHeight="35.0" prefWidth="100.0" style="-fx-font-size: 24; -fx-font-weight: bold;-fx-padding: 0 6; -fx-background-color: ED6666;" text="%button.delete" />
-                        <Button alignment="CENTER" mnemonicParsing="false" onAction="#clickEditRecipe" prefHeight="35.0" prefWidth="50.0" style="-fx-font-size: 24; -fx-font-weight: bold;-fx-padding: 0 6; -fx-background-color: yellow;" text="%button.edit" />
+                        <Button alignment="CENTER" mnemonicParsing="false" onAction="#clickAddRecipe" prefHeight="35.0" prefWidth="76.0" style="-fx-font-size: 14; -fx-font-weight: bold; -fx-padding: 0 6; -fx-background-color: lightgreen;" text="%button.add" />
+                        <Button alignment="CENTER" mnemonicParsing="false" onAction="#clickDeleteRecipe" prefHeight="35.0" prefWidth="100.0" style="-fx-font-size: 14; -fx-font-weight: bold; -fx-padding: 0 6; -fx-background-color: ED6666;" text="%button.delete" />
                     </items>
                 </ToolBar>
             </children>
@@ -98,8 +98,8 @@
                 <TextField fx:id="scaleField" promptText="e.g. 2.0" />
 
                 <HBox spacing="10">
-                    <Button text="Apply Scale" onAction="#clickApplyScale" />
-                    <Button text="Reset Scale" onAction="#clickResetScale" />
+                    <Button onAction="#clickApplyScale" text="%button.apply_scale" />
+                    <Button onAction="#clickResetScale" text="%button.reset_scale" />
                 </HBox>
 
                 <Label text="%label.preparation" />
@@ -108,6 +108,8 @@
                 <HBox alignment="CENTER_RIGHT" prefHeight="49.0" prefWidth="561.0">
                     <children>
                         <Button mnemonicParsing="false" onAction="#clickAddPreparation" text="%button.add_preparation" />
+                  <Button mnemonicParsing="false" onAction="#clickDeletePreparation" text="%button.delete_preparation" />
+                  <Button mnemonicParsing="false" onAction="#clickEditPreparation" text="%button.edit_preparation" />
                     </children>
                 </HBox>
             </children>
