@@ -12,13 +12,19 @@ public class ShoppingItem {
     private Ingredient ingredient;
     private double amount;
     private Unit unit;
+    private String Rname="";
 
     public ShoppingItem(Ingredient ingredient, double amount, Unit unit) {
         this.ingredient = ingredient;
         this.amount = amount;
         this.unit = unit;
     }
-
+    public String getRName() {
+        return Rname;
+    }
+    public void setRName(String name) {
+        this.Rname = name;
+    }
     public Ingredient getIngredient() {
         return ingredient;
     }
