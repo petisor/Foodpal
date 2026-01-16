@@ -32,8 +32,12 @@ public class RecipeToShoppingOverviewCtrl {
     public void setRecipe(Recipe recipe) {
         if (recipe.getIngredients() != null) {
             for (Ingredient ing : recipe.getIngredients()) {
-                ingredientItems.add(new ShoppingItem(ing, 1, Unit.Piece).toString());
-                savedList.add(new ShoppingItem(ing, 1, Unit.Piece));
+               ShoppingItem si= new ShoppingItem(ing, 1, Unit.Piece);
+               String str=si.toString()+" ("+recipe.getTitle()+") ";
+               String str2= recipe.getTitle();
+                ingredientItems.add(str);
+                si.setRName(str2);
+                savedList.add(si);
             }
         }
         ingredientsListView.setItems(ingredientItems);
@@ -116,7 +120,8 @@ public class RecipeToShoppingOverviewCtrl {
             shoppingListCtrl.getShoppingItems().add(
                     item.getAmount() + " " +
                             item.getUnit().getUnit() + " " +
-                            item.getIngredient().getName()
+                            item.getIngredient().getName()+" ("+
+                            item.getRName()+") "
             );
         }
 
@@ -136,9 +141,15 @@ public class RecipeToShoppingOverviewCtrl {
             dialog.setHeaderText("Enter new ingredient ammount below:");
             TextField nameField = new TextField();
             nameField.setPromptText("Ingredient amount");
+            ChoiceBox<Unit> unitChoice = new ChoiceBox<>(FXCollections.observableArrayList(Unit.values()));
+            unitChoice.setId("edit-unit-choice");
+            unitChoice.setValue(Unit.Gram);
             VBox box = new VBox(10);
             box.setStyle("-fx-padding: 10;");
-            box.getChildren().add(nameField);
+            box.getChildren().addAll(
+                    new Label("Amount:"), nameField,
+                    new Label("Unit:"), unitChoice
+            );
 
             dialog.getDialogPane().setContent(box);
             dialog.getDialogPane().getButtonTypes()
@@ -149,7 +160,7 @@ public class RecipeToShoppingOverviewCtrl {
                 return;
 
             }
-
+            Unit unit = unitChoice.getValue();
             double newAmount;
             try {
             newAmount = Double.parseDouble(nameField.getText());
@@ -157,10 +168,11 @@ public class RecipeToShoppingOverviewCtrl {
             } catch (NumberFormatException e) {
                 return;
             }
-
+            savedList.get(selectedIngredient).setUnit(unit);
             savedList.get(selectedIngredient).setAmount(newAmount);
             ShoppingItem shoppingItem=savedList.get(selectedIngredient);
-            ingredientItems.set(selectedIngredient, shoppingItem.toString());
+            String newName=shoppingItem.getIngredient().getName()+" ("+shoppingItem.getRName()+") "+shoppingItem.getAmount()+" "+shoppingItem.getUnit();
+            ingredientItems.set(selectedIngredient, newName);
             refreshListView();
 
     }

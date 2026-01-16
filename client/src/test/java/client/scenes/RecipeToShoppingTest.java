@@ -3,6 +3,7 @@ package client.scenes;
 import commons.*;
 import javafx.scene.Scene;
 import javafx.scene.control.ListView;
+import javafx.scene.input.KeyCode;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
@@ -11,6 +12,7 @@ import org.testfx.framework.junit5.ApplicationTest;
 
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
+import org.testfx.util.WaitForAsyncUtils;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -73,21 +75,30 @@ public class RecipeToShoppingTest extends ApplicationTest {
 
     @Test
     void editIngredientWorks() {
-        clickOn(".list-cell"); // select first
+        clickOn(".list-cell");
         clickOn("#editAmount");
+        WaitForAsyncUtils.waitForFxEvents();
 
         clickOn(".text-field");
         write("3");
+
+        clickOn("#edit-unit-choice");
+        type(KeyCode.DOWN);
+        type(KeyCode.ENTER);
+
         clickOn("OK");
 
         ListView<String> listView =
                 lookup(".list-view").queryListView();
 
-        boolean found = listView.getItems()
+        boolean found1 = listView.getItems()
                 .stream()
                 .anyMatch(item -> item.contains("3"));
+        boolean found2 = listView.getItems()
+                .stream()
+                .anyMatch(item -> item.contains("kg"));
 
-        assertTrue(found);
+        assertTrue(found1 && found2);
     }
 
     @Test
