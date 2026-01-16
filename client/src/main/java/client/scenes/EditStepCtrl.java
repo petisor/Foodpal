@@ -62,7 +62,7 @@ public class EditStepCtrl {
      * Called when "Cancel" is clicked.
      */
     @FXML
-    public void onCancel() {
+    public void clickCancel() {
         close();
     }
 

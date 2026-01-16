@@ -77,6 +77,7 @@ public class RecipesCtrl implements Initializable {
     @FXML
     private CheckMenuItem filterRomanian;
 
+    private ResourceBundle resourceBundle;
     private Locale currentLocale = Locale.ENGLISH;
 
     private ContextMenu recipeOptionsMenu;
@@ -108,6 +109,7 @@ public class RecipesCtrl implements Initializable {
 
     @Override
     public void initialize(URL location, ResourceBundle resourceBundle) {
+        this.resourceBundle=resourceBundle;
         recipeList.setCellFactory(param -> new ListCell<Recipe>() {
             @Override
             protected void updateItem(Recipe item, boolean empty) {
@@ -387,7 +389,33 @@ public class RecipesCtrl implements Initializable {
 
     @FXML
     private void clickEditPreparation(){
-        System.out.println("Edit selected prep step");
+        int selectedIndex=preparationList.getSelectionModel().getSelectedIndex();
+        Recipe selectedRecipe=getSelectedRecipe();
+        if(selectedRecipe==null || selectedIndex<0){
+            showAlert("No selection", "Please select a step to edit");
+            return;
+        }
+        if(selectedIndex>=selectedRecipe.getSteps().size()){
+            showAlert("Error", "List not in sync. Please refresh.");
+            return;
+        }
+        PreparationStep preparationStep=selectedRecipe.getSteps().get(selectedIndex);
+        try{
+            FXMLLoader loader=new FXMLLoader(getClass().getResource("/client/scenes/editPreparationStep.fxml"), this.resourceBundle);
+            loader.setControllerFactory(type -> new EditStepCtrl(server));
+            Parent root=loader.load();
+
+            EditStepCtrl ctrl=loader.getController();
+            ctrl.setRecipesCtrl(this);
+            ctrl.setRecipe(selectedRecipe);
+            ctrl.setStepEdit(preparationStep);
+            Stage stage=new Stage();
+            stage.setTitle("Edit Preparation Step");
+            stage.setScene(new Scene(root));
+            stage.show();
+        }catch (Exception e){
+            e.printStackTrace();
+        }
     }
 
     @FXML
