@@ -26,7 +26,7 @@ public class RecipeSearchController {
 
     /**
      * Search recipes by multiple words
-     * Case sensitive, multi-term(all words must match somewhere)
+     * Case insensitive, multi-term(all words must match somewhere)
      * It searches across the title, description, createdBy, ingredient names and preparation steps
      */
     @GetMapping(path = {"", "/"})
