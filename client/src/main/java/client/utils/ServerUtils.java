@@ -16,6 +16,7 @@
 package client.utils;
 
 import commons.Ingredient;
+import commons.PreparationStep;
 import commons.Recipe;
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.client.ClientBuilder;
@@ -84,6 +85,34 @@ public class ServerUtils {
         restTemplate.delete(SERVER + "/api/ingredients/" + id);
     }
 
+    public PreparationStep addPreparationStep(long recipeId, PreparationStep step){
+        return restTemplate.postForObject(
+                SERVER+"api/preparation/"+recipeId,
+                step, PreparationStep.class);
+    }
+
+    /**
+     * deletes a preparation step by id
+     * @param id of the step that is deleted
+     * @return the deletion of the step, if it s not possible throw exception
+     */
+    public void deletePreparationStep(long id){
+        try{
+            restTemplate.delete(SERVER + "api/preparation/" + id);
+        } catch (Exception e){
+            throw new RuntimeException("Failed to delete step on server", e);
+        }
+    }
+    public PreparationStep updatePreparationStep(long id, PreparationStep step){
+        try{
+            restTemplate.put(SERVER+ "api/preparation/"+ id, step);
+            return step; //for the UI to be able to use it
+            //put doesn't return the object
+        } catch (Exception e){
+            throw new RuntimeException("Failed to update step on server", e);
+        }
+    }
+
     public Ingredient updateIngredient(long id, Ingredient ingredient) {
         return restTemplate
                 .exchange(
@@ -94,6 +123,5 @@ public class ServerUtils {
                 )
                 .getBody();
     }
-
-
+    
 }
