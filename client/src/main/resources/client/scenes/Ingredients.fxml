@@ -7,111 +7,151 @@
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.control.ToolBar?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Priority?>
 <?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
+<?import javafx.scene.layout.StackPane?>
 
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="client.scenes.IngredientsCtrl">
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
+            prefHeight="400.0" prefWidth="600.0"
+            xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="client.scenes.IngredientsCtrl">
+
+    <!-- Top bar -->
     <top>
-        <HBox prefHeight="45.0" prefWidth="200.0" spacing="10.0" style="-fx-border-color: gray;" BorderPane.alignment="CENTER">
+        <HBox prefHeight="45.0" prefWidth="200.0" spacing="10.0" style="-fx-border-color: gray;"
+              BorderPane.alignment="CENTER">
             <padding>
-                <Insets bottom="5.0" left="5.0" right="5.0" top="8.0" />
+                <Insets bottom="5.0" left="5.0" right="5.0" top="8.0"/>
             </padding>
             <children>
-                <Button mnemonicParsing="false" onAction="#clickBack" prefHeight="25.0" prefWidth="97.0" style="-fx-background-color: lightblue; -fx-font-weight: bold;" text="Back" />
-                <Pane prefHeight="30.0" prefWidth="100.0" HBox.hgrow="ALWAYS" />
-                <Label alignment="CENTER" minHeight="-Infinity" prefHeight="27.0" prefWidth="125.0" style="-fx-font-size: 18; -fx-font-weight: bold;" text="Ingredients" />
-                <Pane prefHeight="30.0" prefWidth="150.0" HBox.hgrow="ALWAYS" />
-                <Button graphicTextGap="2.0" mnemonicParsing="false" onAction="#clickRefresh" prefHeight="34.0" prefWidth="44.0" style="-fx-font-size: 16; -fx-padding: 1 1 1 1; -fx-font-weight: bold; -fx-background-color: lightblue;" text="⟳" />
-                <Button fx:id="optionsButton" mnemonicParsing="false" onAction="#openOptions" prefHeight="34.0" prefWidth="44.0" style="-fx-background-color: lightgray; -fx-font-size: 20; -fx-padding: 0;" text="⋮" />
+                <Button mnemonicParsing="false" onAction="#clickBack"
+                        prefHeight="25.0" prefWidth="97.0"
+                        style="-fx-background-color: lightblue; -fx-font-weight: bold;"
+                        text="Back"/>
+                <Pane prefHeight="30.0" prefWidth="100.0" HBox.hgrow="ALWAYS"/>
+                <Label alignment="CENTER" minHeight="-Infinity" prefHeight="27.0" prefWidth="125.0"
+                       style="-fx-font-size: 18; -fx-font-weight: bold;"
+                       text="Ingredients"/>
+                <Pane prefHeight="30.0" prefWidth="150.0" HBox.hgrow="ALWAYS"/>
+                <Button graphicTextGap="2.0" mnemonicParsing="false" onAction="#clickRefresh"
+                        prefHeight="34.0" prefWidth="44.0"
+                        style="-fx-font-size: 16; -fx-padding: 1 1 1 1; -fx-font-weight: bold; -fx-background-color: lightblue;"
+                        text="⟳"/>
+                <Button fx:id="optionsButton" mnemonicParsing="false" onAction="#openOptions"
+                        prefHeight="34.0" prefWidth="44.0" style="-fx-background-color: lightgray; -fx-font-size: 20; -fx-padding: 0;"
+                        text="⋮"/>
             </children>
         </HBox>
     </top>
+
+    <!-- Left: list of ingredients -->
     <left>
-        <VBox prefHeight="354.0" prefWidth="194.0" style="-fx-border-color: gray; -fx-border-width: 0 1 0 0;" BorderPane.alignment="CENTER">
+        <VBox prefHeight="354.0" prefWidth="194.0" style="-fx-border-color: gray; -fx-border-width: 0 1 0 0;"
+              BorderPane.alignment="CENTER">
             <children>
                 <HBox alignment="CENTER_LEFT" spacing="10" style="-fx-padding: 10;">
-                    <TextField fx:id="searchField" promptText="Search ingredients..." />
-                    <Button onAction="#searchIngredient" text="Search" />
+                    <TextField fx:id="searchField" promptText="Search ingredients..."/>
+                    <Button onAction="#searchIngredient" text="Search"/>
                 </HBox>
-                <ListView fx:id="ingredientListView" prefHeight="313.0" prefWidth="193.0" VBox.vgrow="ALWAYS" />
+                <ListView fx:id="ingredientListView" prefHeight="313.0" prefWidth="193.0" VBox.vgrow="ALWAYS"/>
                 <ToolBar prefHeight="40.0" prefWidth="200.0">
                     <items>
-                        <Button alignment="CENTER" mnemonicParsing="false" onAction="#clickAddIngredient" prefHeight="35.0" prefWidth="60.0" style="-fx-font-size: 24; -fx-font-weight: bold; -fx-padding: 0 6; -fx-background-color: lightgreen;" text="Add" />
-                        <Button alignment="CENTER" mnemonicParsing="false" onAction="#clickDeleteIngredient" prefHeight="35.0" prefWidth="100.0" style="-fx-font-size: 24; -fx-font-weight: bold; -fx-padding: 0 6; -fx-background-color: ED6666;" text="Delete" />
+                        <Button alignment="CENTER" mnemonicParsing="false" onAction="#clickAddIngredient"
+                                prefHeight="35.0" prefWidth="60.0"
+                                style="-fx-font-size: 24; -fx-font-weight: bold; -fx-padding: 0 6; -fx-background-color: lightgreen;"
+                                text="Add"/>
+                        <Button alignment="CENTER" mnemonicParsing="false" onAction="#clickDeleteIngredient"
+                                prefHeight="35.0" prefWidth="100.0"
+                                style="-fx-font-size: 24; -fx-font-weight: bold; -fx-padding: 0 6; -fx-background-color: ED6666;"
+                                text="Delete"/>
                     </items>
                 </ToolBar>
             </children>
         </VBox>
     </left>
+
+    <!-- Center: ingredient details -->
     <center>
-        <VBox prefHeight="200.0" prefWidth="100.0" BorderPane.alignment="CENTER">
-            <children>
-                <HBox prefHeight="27.0" prefWidth="406.0">
-                    <children>
-                        <Label fx:id="nameLabel" prefHeight="27.0" prefWidth="109.0" text="Chocolate">
-                     <font>
-                        <Font size="22.0" />
-                     </font>
-                  </Label>
-                        <Label alignment="CENTER_RIGHT" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" prefHeight="48.0" prefWidth="266.0" text="per 100 g  " HBox.hgrow="ALWAYS" />
-                    </children>
+        <StackPane BorderPane.alignment="CENTER">
+                <Label fx:id="placeholderLabel" text="Choose an ingredient or add a new one"
+                       style="-fx-font-size: 18; -fx-font-weight: bold;"
+                       wrapText="true" textAlignment="CENTER"/>
+
+                <VBox fx:id="detailsVBox" visible="false" spacing="15" alignment="CENTER">
                     <padding>
-                        <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                        <Insets top="10" right="10" bottom="10" left="10"/>
                     </padding>
-                </HBox>
-                <HBox prefHeight="182.0" prefWidth="406.0">
-                    <children>
-                        <VBox alignment="CENTER_RIGHT" prefHeight="182.0" prefWidth="293.0" spacing="15.0">
-                            <children>
-                                <Label alignment="CENTER_RIGHT" text="Protein:">
-                                    <font>
-                                        <Font size="18.0" />
-                                    </font>
-                                </Label>
-                                <Label text="Fat:">
-                                    <font>
-                                        <Font size="18.0" />
-                                    </font>
-                                </Label>
-                                <Label text="Carbohydrates: ">
-                                    <font>
-                                        <Font size="18.0" />
-                                    </font>
-                                </Label>
-                            </children>
-                            <padding>
-                                <Insets right="10.0" />
-                            </padding>
-                        </VBox>
-                        <VBox alignment="CENTER_LEFT" prefHeight="277.0" prefWidth="305.0" spacing="15.0">
-                            <children>
-                                <TextField fx:id="proteinField" prefHeight="25.0" prefWidth="34.0" promptText="Protein (g)" />
-                                <TextField fx:id="fatField" promptText="Fat (g)" />
-                                <TextField fx:id="carbsField" promptText="Carbohydrates (g)" />
-                            </children>
-                            <padding>
-                                <Insets left="10.0" right="10.0" />
-                            </padding>
-                        </VBox>
-                    </children>
-                </HBox>
-                <HBox alignment="CENTER" prefHeight="40.0" prefWidth="406.0" spacing="10.0">
-                    <padding>
-                        <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
-                    </padding>
-                    <children>
-                        <Label text="Inferred kcal:" />
-                        <Label fx:id="kcalLabel" alignment="TOP_RIGHT" text="300" />
-                    </children>
-                </HBox>
-                <HBox alignment="CENTER" prefHeight="48.0" prefWidth="406.0">
-                    <children>
-                        <Label fx:id="usedInRecipesLabel" alignment="CENTER" text="Used in 21 recipes" />
-                    </children>
-                </HBox>
-            </children>
-        </VBox>
+
+                    <!-- Ingredient name -->
+                    <HBox spacing="10" alignment="CENTER">
+                        <Label fx:id="nameLabel" text="Choose an ingredient..."
+                               style="-fx-font-size: 32px; -fx-font-weight: bold;"
+                               alignment="CENTER"/>
+                        <TextField fx:id="nameField" visible="false" style="-fx-font-size: 16px;"/>
+                        <Button fx:id="editButton" text="✎" onAction="#startEdit" />
+                    </HBox>
+
+                    <!-- Nutrients using GridPane -->
+                    <GridPane hgap="10" vgap="10" alignment="CENTER" fx:id="nutrientsGrid">
+                        <columnConstraints>
+                            <ColumnConstraints fx:id="labelColumn" halignment="RIGHT" hgrow="ALWAYS" percentWidth="50"/>
+                            <ColumnConstraints fx:id="valueColumn" halignment="LEFT" hgrow="ALWAYS" percentWidth="50"/>
+                        </columnConstraints>
+
+                        <!-- Protein -->
+                        <Label text="Protein:" GridPane.rowIndex="0" GridPane.columnIndex="0"
+                               style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+                        <HBox spacing="5" GridPane.rowIndex="0" GridPane.columnIndex="1" alignment="CENTER_LEFT">
+                            <Label fx:id="proteinLabel" text="0" style="-fx-font-size: 18px;" HBox.hgrow="ALWAYS"  minWidth="50" maxWidth="Infinity" wrapText="false" ellipsisString=""/>
+                            <TextField fx:id="proteinField" promptText="Protein (g)" visible="false" style="-fx-font-size: 16px;" HBox.hgrow="ALWAYS"/>
+                        </HBox>
+
+                        <!-- Fat -->
+                        <Label text="Fat:" GridPane.rowIndex="1" GridPane.columnIndex="0"
+                               style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+                        <HBox spacing="5" GridPane.rowIndex="1" GridPane.columnIndex="1" alignment="CENTER_LEFT">
+                            <Label fx:id="fatLabel" text="0" style="-fx-font-size: 18px;" HBox.hgrow="ALWAYS"  minWidth="50" maxWidth="Infinity" wrapText="false" ellipsisString=""/>
+                            <TextField fx:id="fatField" promptText="Fat (g)" visible="false" style="-fx-font-size: 16px;" HBox.hgrow="ALWAYS"/>
+                        </HBox>
+
+                        <!-- Carbs -->
+                        <Label text="Carbohydrates:" GridPane.rowIndex="2" GridPane.columnIndex="0"
+                               style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+                        <HBox spacing="5" GridPane.rowIndex="2" GridPane.columnIndex="1" alignment="CENTER_LEFT">
+                            <Label fx:id="carbsLabel" text="0" style="-fx-font-size: 18px;" HBox.hgrow="ALWAYS"  minWidth="50" maxWidth="Infinity" wrapText="false" ellipsisString=""/>
+                            <TextField fx:id="carbsField" promptText="Carbs (g)" visible="false" style="-fx-font-size: 16px;" HBox.hgrow="ALWAYS"/>
+                        </HBox>
+                    </GridPane>
+
+                    <!-- Apply button -->
+                    <HBox alignment="CENTER" spacing="10">
+                        <Button fx:id="applyButton"
+                                text="Apply"
+                                visible="false"
+                                onAction="#applyEdit">
+                            <font>
+                                <Font size="16.0"/>
+                            </font>
+                        </Button>
+                    </HBox>
+
+                    <!-- Inferred kcal -->
+                    <HBox alignment="CENTER" spacing="5">
+                        <Label text="Inferred kcal:"/>
+                        <Label fx:id="kcalLabel" text="0"/>
+                    </HBox>
+
+                    <!-- Used in recipes -->
+                    <HBox alignment="CENTER" spacing="5">
+                        <Label fx:id="usedInRecipesLabel" text=""/>
+                    </HBox>
+                </VBox>
+        </StackPane>
     </center>
 </BorderPane>

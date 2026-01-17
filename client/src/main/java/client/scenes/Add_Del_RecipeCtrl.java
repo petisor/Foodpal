@@ -109,7 +109,7 @@ public class Add_Del_RecipeCtrl {
 
         // Create new Recipe, no id copied
         Recipe cloned = new Recipe(
-                original.getTitle(),
+                original.getTitle() + " (cloned)",
                 original.getDescription(),
                 original.getCreatedBy()
         );

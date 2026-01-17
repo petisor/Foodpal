@@ -22,7 +22,7 @@ public class PrimaryCtrl {
     private Scene ingredientsScene;
 
     private ShoppingListCtrl shoppingListCtrl;
-
+    private RecipesCtrl recipesCtrl;
     private final MyFXML myFXML;
 
     @Inject
@@ -47,6 +47,7 @@ public class PrimaryCtrl {
         shoppingList.getKey().setPrimaryCtrl(this);
 
         this.setShoppingListCtrl(shoppingList.getKey());
+        this.recipesCtrl = recipes.getKey();
 
         showWelcome();
         primaryStage.show();
@@ -58,6 +59,9 @@ public class PrimaryCtrl {
     }
 
     public void showRecipes() {
+        recipesCtrl.setShowFavoritesOnly(false);
+        recipesCtrl.clickRefresh();
+
         primaryStage.setTitle("Recipes");
         primaryStage.setScene(recipesScene);
     }
@@ -73,6 +77,14 @@ public class PrimaryCtrl {
             shoppingListCtrl.refreshListView();
         }
         primaryStage.setScene(shoppingListScene);
+    }
+
+    public void showFavourites() {
+        recipesCtrl.setShowFavoritesOnly(true);
+        recipesCtrl.clickRefresh();
+
+        primaryStage.setTitle("My Favourites");
+        primaryStage.setScene(recipesScene);
     }
 
     public void setShoppingListCtrl(ShoppingListCtrl shoppingListCtrl) {

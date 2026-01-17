@@ -85,4 +85,46 @@ public class IngredientsCtrlTest {
         controller.clickRefresh();
         assertEquals(2, ingredientListView.getItems().size());
     }
+
+    @Test
+    void selectingIngredientSetsSelectedIngredient() {
+        controller.clickRefresh();
+
+        Ingredient first = ingredientListView.getItems().get(0);
+        ingredientListView.getSelectionModel().select(first);
+
+        assertEquals(first, ingredientListView.getSelectionModel().getSelectedItem());
+    }
+
+    @Test
+    void emptySearchShowsAllIngredients() {
+        controller.clickRefresh();
+        searchField.setText("");
+        controller.searchIngredient();
+
+        assertEquals(2, ingredientListView.getItems().size());
+    }
+
+    @Test
+    void searchIsCaseInsensitive() {
+        controller.clickRefresh();
+        searchField.setText("toMa");
+        controller.searchIngredient();
+
+        assertEquals(1, ingredientListView.getItems().size());
+        assertEquals("Tomato", ingredientListView.getItems().get(0).getName());
+    }
+
+    @Test
+    void deletingIngredientRemovesItFromList() {
+        controller.clickRefresh();
+
+        Ingredient ingredient = ingredientListView.getItems().get(0);
+        ingredientListView.getSelectionModel().select(ingredient);
+
+        controller.ingredientObservableList.remove(ingredient);
+
+        assertEquals(1, ingredientListView.getItems().size());
+    }
+
 }

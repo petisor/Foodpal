@@ -82,6 +82,7 @@ public class RecipesCtrl implements Initializable {
 
     private ContextMenu recipeOptionsMenu;
 
+    private boolean showFavoritesOnly = false;
 
 
     @Inject
@@ -95,6 +96,11 @@ public class RecipesCtrl implements Initializable {
         this.addDelRecipeCtrl = addDelRecipeCtrl;
         this.editUpdateRecipeCtrl = editUpdateRecipeCtrl;
         this.configService = configService;
+    }
+
+    public void setShowFavoritesOnly(boolean showFavoritesOnly) {
+        this.showFavoritesOnly = showFavoritesOnly;
+        clickRefresh();
     }
 
     // Navigation
@@ -204,6 +210,9 @@ public class RecipesCtrl implements Initializable {
             if(lg==null)
                 lg="English";
             if(selectedLanguages.contains(lg)){
+                if (showFavoritesOnly && !recipe.isFavorite()) {
+                    continue;
+                }
                 String displayName=recipe.getTitle();
                 // this is to show the recipe is favorited (at least for now)
                 if(recipe.isFavorite()){
@@ -215,7 +224,7 @@ public class RecipesCtrl implements Initializable {
     }
 
     @FXML
-    private void clickRefresh() {
+    public void clickRefresh() {
         //get the list of recipes from the server
         ArrayList<Recipe> retrievedRecipeList = server.getAllRecipesFromDatabase();
         recipeMap.clear();
@@ -425,10 +434,13 @@ public class RecipesCtrl implements Initializable {
             return;
         }
         boolean isNowFav = configService.toggleFavorite(selected.getId());
-        // we need this because we want to see the change when we favorite
-        // something, the star should appear with this
         selected.setFavorite(isNowFav);
-        recipeList.refresh();
+
+        if (showFavoritesOnly && !isNowFav) {
+            applyFilter();
+        } else {
+            recipeList.refresh(); // Updating the star
+        }
     }
 
     public void addIngredientToRecipe(String ingredient) {
@@ -464,6 +476,23 @@ public class RecipesCtrl implements Initializable {
             PreparationStep preparationStep= new PreparationStep(step);
             currentRecipe.getSteps().add(preparationStep);
             //  preparationStep.setRecipe(currentRecipe); // we do this so they are both related to one another
+        }
+    }
+
+    @FXML
+    public void clickClearFavourites() {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle("Delete Favourites");
+        alert.setHeaderText(null);
+        alert.setContentText("Are you sure you want to delete your favourites?");
+        ButtonType buttonTypeYes = new ButtonType("Yes");
+        ButtonType buttonTypeNo = new ButtonType("No");
+        alert.getButtonTypes().setAll(buttonTypeYes, buttonTypeNo);
+        Optional<ButtonType> result = alert.showAndWait();
+        if (result.isPresent() && result.get() == buttonTypeYes) {
+            configService.clearFavorites();
+            recipeList.getItems().clear();
+            System.out.println("Favourites cleared.");
         }
     }
 
@@ -514,10 +543,18 @@ public class RecipesCtrl implements Initializable {
 
         clone.setOnAction(e -> clickClone());
         favorite.setOnAction(e -> clickToggleFavorite());
+        download.setOnAction(e -> clickDownLoad());
 
         recipeOptionsMenu = new ContextMenu(clone, download, favorite);
     }
-
+    private void clickDownLoad(){
+        Recipe currentRecipe = getSelectedRecipe();
+        if (currentRecipe == null) {
+            System.out.println("Cannot download null recipe");
+            return;
+        }
+        currentRecipe.saveToDownloads();
+    }
     private void clickClone() {
         Recipe currentRecipe = getSelectedRecipe();
         if (currentRecipe == null) {
@@ -532,6 +569,18 @@ public class RecipesCtrl implements Initializable {
 
     @FXML
     private void openRecipeOptions() {
+        if (recipeOptionsMenu.getItems().size() > 3) {
+            recipeOptionsMenu.getItems().subList(3, recipeOptionsMenu.getItems().size()).clear();
+        }
+        if (showFavoritesOnly) {
+            recipeOptionsMenu.getItems().add(new SeparatorMenuItem());
+
+            MenuItem clear = new MenuItem("Clear Favourites");
+            clear.setStyle("-fx-text-fill: red; -fx-font-weight: bold;"); // Red text to prevent mistakes
+            clear.setOnAction(e -> clickClearFavourites());
+
+            recipeOptionsMenu.getItems().add(clear);
+        }
         recipeOptionsMenu.show(optionsButton, javafx.geometry.Side.BOTTOM, 0, 0);
     }
 

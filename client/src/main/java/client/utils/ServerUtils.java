@@ -113,4 +113,15 @@ public class ServerUtils {
         }
     }
 
+    public Ingredient updateIngredient(long id, Ingredient ingredient) {
+        return restTemplate
+                .exchange(
+                        SERVER + "api/ingredients/" + id,
+                        org.springframework.http.HttpMethod.PUT,
+                        new org.springframework.http.HttpEntity<>(ingredient),
+                        Ingredient.class
+                )
+                .getBody();
+    }
+    
 }
