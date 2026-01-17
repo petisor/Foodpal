@@ -83,7 +83,7 @@ class RecipesCtrlTest {
         };
 
         // Passing nulls for the things that don't matter
-        ctrl = new RecipesCtrl(null, fakeServer, null, null, fakeConfigService);
+        ctrl = new RecipesCtrl(null, fakeServer, null, null, null,fakeConfigService);
 
         // Inject the javafx fields
         list = new ListView<>();
@@ -145,7 +145,7 @@ class RecipesCtrlTest {
             }
         };
 
-        ctrl = new RecipesCtrl(null, fakeServer, null, null, fakeConfigService);
+        ctrl = new RecipesCtrl(null, fakeServer, null, null,null,  fakeConfigService);
         // A new injection is needed because it is a new controller
         inject("recipeList", list);
         inject("searchField", new TextField());

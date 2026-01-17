@@ -38,6 +38,7 @@ public class RecipesCtrl implements Initializable {
     private final PrimaryCtrl primaryCtrl; // For navigation
     private final ServerUtils server;
     private final Add_Del_RecipeCtrl addDelRecipeCtrl;
+    private final Add_Del_IngredientCtrl addDelIngredientCtrl;
     private final Edit_Update_RecipeCtrl editUpdateRecipeCtrl;
     private final Map<String, Recipe> recipeMap = new HashMap<>();
     private final ConfigService configService;
@@ -90,11 +91,13 @@ public class RecipesCtrl implements Initializable {
                        ServerUtils server,
                        Add_Del_RecipeCtrl addDelRecipeCtrl,
                        Edit_Update_RecipeCtrl editUpdateRecipeCtrl,
+                       Add_Del_IngredientCtrl addDelIngredientCtrl,
                        ConfigService configService) {
         this.primaryCtrl = primaryCtrl;
         this.server = server;
         this.addDelRecipeCtrl = addDelRecipeCtrl;
         this.editUpdateRecipeCtrl = editUpdateRecipeCtrl;
+        this.addDelIngredientCtrl= addDelIngredientCtrl;
         this.configService = configService;
     }
 
@@ -321,20 +324,26 @@ public class RecipesCtrl implements Initializable {
 
     @FXML
     private void clickAddIngredient() {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/client/scenes/AddIngredientToRecipe.fxml"));
-            Parent root = loader.load();
-
-            AddIngredientToRecipe addIngredientToRecipeCtrl = loader.getController();
-            addIngredientToRecipeCtrl.setMyRecipesCtrl(this);
-
-            Stage stage = new Stage();
-            stage.setTitle("Add ingredient");
-            stage.setScene(new Scene(root));
-            stage.show();
-        } catch (IOException e) {
-            e.printStackTrace();
+        Recipe selectedRecipe = getSelectedRecipe();
+        if (selectedRecipe == null) {
+            return;
         }
+        Ingredient ingredient=addDelIngredientCtrl.addIngredient();
+        if (ingredient != null) {
+            selectedRecipe.addIngredient(ingredient);
+            refreshIngredientDisplay(selectedRecipe);
+           // editUpdateRecipeCtrl.UpdateRecipe(selectedRecipe);//this will need to be changed after the ingredients are linked properly
+            //clickRefresh();
+        }
+
+    }
+    @FXML
+    private void clickDeleteIngredient() {
+        return;
+    }
+    @FXML
+    private void clickEditIngredient() {
+        return;
     }
 
     @FXML
@@ -509,7 +518,7 @@ public class RecipesCtrl implements Initializable {
 
         if (recipe.getIngredients() != null) {
             for (Ingredient ing : recipe.getIngredients()) {
-                String display = normalizeUnitDisplay(ing.getName());
+                String display = normalizeUnitDisplay(ing);
                 ingredientList.getItems().add(display);
             }
         }
@@ -704,7 +713,8 @@ public class RecipesCtrl implements Initializable {
         ingredientList.getItems().clear();
         for (Ingredient ing : recipe.getIngredients()) {
             if (ing == null || ing.getName() == null) continue;
-            String display = normalizeUnitDisplay(ing.getName());
+            String str=ing.getName()+" "+ing.getAmount()+" "+ing.getUnit();
+            String display = normalizeUnitDisplay(ing);
             ingredientList.getItems().add(display);
         }
     }
@@ -763,54 +773,40 @@ public class RecipesCtrl implements Initializable {
 
     /**
      * Helper method for normalizing units
-     * @param ingredientLine Gets an ingredient line that has its unit and value
+     * @param ing Gets an ingredient line that has its unit and value
      * @return returns an ingredient line with its normalized value if normalization applies
      */
-    private String normalizeUnitDisplay(String ingredientLine) {
-        if (ingredientLine == null) return "";
+    private String normalizeUnitDisplay(Ingredient ing) {
+        if (ing == null) return "";
 
-        String lower = ingredientLine.toLowerCase().trim();
-
-        try {
-            if(lower.contains(" g")) {
-                double value = Double.parseDouble(lower.split(" ")[0]);
-                if (value >= 1000) {
-                    value/= 1000;
-                    return String.format("%.2f kg %s",
-                            value, ingredientLine.substring(ingredientLine.indexOf("g") + 1).trim());
-                }
+        double value = ing.getAmount();
+        Unit unit = ing.getUnit();
+        String name = ing.getName();
+        switch (unit) {
+            case Gram -> {
+                if (value >= 1000)
+                    return String.format("%.2f kg %s", value / 1000, name);
+                return String.format("%.2f g %s", value, name);
             }
-
-            if(lower.contains(" ml")) {
-                double value = Double.parseDouble(lower.split(" ")[0]);
-                if (value >= 1000) {
-                    value/= 1000;
-                    return String.format("%.2f l %s",
-                            value, ingredientLine.substring(ingredientLine.indexOf("ml") + 2).trim());
-                }
+            case Kilogram -> {
+                if (value < 1)
+                    return String.format("%.2f g %s", value * 1000, name);
+                return String.format("%.2f kg %s", value, name);
             }
-
-            if(lower.contains(" kg")) {
-                double value = Double.parseDouble(lower.split(" ")[0]);
-                if (value < 1) {
-                    value *= 1000;
-                    return String.format("%.2f g %s",
-                            value, ingredientLine.substring(ingredientLine.indexOf("kg") + 2).trim());
-                }
+            case Milliliter -> {
+                if (value >= 1000)
+                    return String.format("%.2f l %s", value / 1000, name);
+                return String.format("%.2f ml %s", value, name);
             }
-
-            if(lower.contains(" l")) {
-                double value = Double.parseDouble(lower.split(" ")[0]);
-                if (value < 1) {
-                    value *= 1000;
-                    return String.format("%.2f ml %s",
-                            value, ingredientLine.substring(ingredientLine.indexOf("l") + 1).trim());
-                }
+            case Liter -> {
+                if (value < 1)
+                    return String.format("%.2f ml %s", value * 1000, name);
+                return String.format("%.2f l %s", value, name);
             }
-        } catch (Exception e) {
-            showAlert("Error normalizing", "Please try again");
+            default -> {
+                return value + " " + unit + " " + name;
+            }
         }
-        return ingredientLine;
     }
 
     private void handleWebSocketMessage(String message) {

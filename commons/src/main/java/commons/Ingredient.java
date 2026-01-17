@@ -20,6 +20,8 @@ public class Ingredient {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private long id;
+    private double amount;
+    private Unit unit;
 
     @ManyToMany(mappedBy = "ingredients", fetch = FetchType.LAZY)
     @JsonIgnore
@@ -41,6 +43,22 @@ public class Ingredient {
     }
 
     public Ingredient() {
+    }
+
+    public void setUnit(Unit unit) {
+        this.unit = unit;
+    }
+    public Unit getUnit()
+    {
+        return unit;
+    }
+
+    public double getAmount() {
+        return amount;
+    }
+
+    public void setAmount(double amount) {
+        this.amount = amount;
     }
 
     public Set<Recipe> getRecipes() {
