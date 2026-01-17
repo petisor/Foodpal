@@ -52,7 +52,7 @@ public class RecipesCtrl implements Initializable {
     @FXML
     private Label recipeName;
     @FXML
-    private ListView<String> ingredientList;
+    private ListView<Ingredient> ingredientList;
     @FXML
     private ListView<String> preparationList;
     @FXML
@@ -134,6 +134,17 @@ public class RecipesCtrl implements Initializable {
                         displayName += " ★";
                     }
                     setText(displayName);
+                }
+            }
+        });
+        ingredientList.setCellFactory(lv -> new ListCell<>() {
+            @Override
+            protected void updateItem(Ingredient item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    setText(normalizeUnitDisplay(item));
                 }
             }
         });
@@ -270,7 +281,6 @@ public class RecipesCtrl implements Initializable {
         Recipe updated = editUpdateRecipeCtrl.editRecipe(selectedRecipe);
         // Click refresh should do
         if (updated != null) {
-            recipeMap.put(updated.getTitle(), updated);
             clickRefresh();
         }
     }
@@ -333,17 +343,31 @@ public class RecipesCtrl implements Initializable {
             selectedRecipe.addIngredient(ingredient);
             refreshIngredientDisplay(selectedRecipe);
            // editUpdateRecipeCtrl.UpdateRecipe(selectedRecipe);//this will need to be changed after the ingredients are linked properly
-            //clickRefresh();
         }
 
     }
     @FXML
     private void clickDeleteIngredient() {
-        return;
+        Recipe selectedRecipe = getSelectedRecipe();
+        if (selectedRecipe == null) {
+            return;
+        }
+        Ingredient ingredient=getSelectedIngredient();
+        if (ingredient != null) {
+            selectedRecipe.removeIngredient(ingredient);
+            refreshIngredientDisplay(selectedRecipe);
+        }
     }
     @FXML
     private void clickEditIngredient() {
-        return;
+        Recipe selectedRecipe = getSelectedRecipe();
+        Ingredient ingredient = getSelectedIngredient();
+
+        if (selectedRecipe == null || ingredient == null) return;
+
+        if (addDelIngredientCtrl.editIngredient(ingredient)) {
+            refreshIngredientDisplay(selectedRecipe);
+        }
     }
 
     @FXML
@@ -452,26 +476,14 @@ public class RecipesCtrl implements Initializable {
         }
     }
 
-    public void addIngredientToRecipe(String ingredient) {
-        Recipe recipe = getSelectedRecipe();
-        if (ingredient != null && !ingredient.isEmpty()) {
-            ingredientList.getItems().add(ingredient);
-            NutritionalValue nt=new NutritionalValue(0,0,0);
-            Ingredient ingredient1=new Ingredient(ingredient,nt);
-            recipeMap.put(recipe.getTitle(), recipe);
-        }
-
-        Recipe currentRecipe=getSelectedRecipe();
-        if(currentRecipe!=null)
-        {
-            Ingredient newIngredient=new Ingredient(ingredient, new NutritionalValue(0, 0, 0));
-            currentRecipe.addIngredient(newIngredient);
-        }
-    }
 
     private Recipe getSelectedRecipe() {
         // I believe with only this it should work
         return recipeList.getSelectionModel().getSelectedItem();
+    }
+    private Ingredient getSelectedIngredient()
+    {
+        return ingredientList.getSelectionModel().getSelectedItem();
     }
 
     public void addPreparationStep(String step) {
@@ -517,10 +529,7 @@ public class RecipesCtrl implements Initializable {
         recipeName.setText(recipe.getTitle());
 
         if (recipe.getIngredients() != null) {
-            for (Ingredient ing : recipe.getIngredients()) {
-                String display = normalizeUnitDisplay(ing);
-                ingredientList.getItems().add(display);
-            }
+            ingredientList.getItems().addAll(recipe.getIngredients());
         }
 
         if (recipe.getSteps() != null) {
@@ -711,11 +720,8 @@ public class RecipesCtrl implements Initializable {
     @FXML
     public void refreshIngredientDisplay(Recipe recipe) {
         ingredientList.getItems().clear();
-        for (Ingredient ing : recipe.getIngredients()) {
-            if (ing == null || ing.getName() == null) continue;
-            String str=ing.getName()+" "+ing.getAmount()+" "+ing.getUnit();
-            String display = normalizeUnitDisplay(ing);
-            ingredientList.getItems().add(display);
+        if (recipe != null && recipe.getIngredients() != null) {
+            ingredientList.getItems().addAll(recipe.getIngredients());
         }
     }
 
