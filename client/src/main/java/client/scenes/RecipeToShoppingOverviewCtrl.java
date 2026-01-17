@@ -32,7 +32,7 @@ public class RecipeToShoppingOverviewCtrl {
     public void setRecipe(Recipe recipe) {
         if (recipe.getIngredients() != null) {
             for (Ingredient ing : recipe.getIngredients()) {
-               ShoppingItem si= new ShoppingItem(ing, 1, Unit.Piece);
+               ShoppingItem si= new ShoppingItem(ing, ing.getAmount(), ing.getUnit());
                String str=si.toString()+" ("+recipe.getTitle()+") ";
                String str2= recipe.getTitle();
                 ingredientItems.add(str);
