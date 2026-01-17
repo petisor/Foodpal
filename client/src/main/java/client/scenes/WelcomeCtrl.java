@@ -29,6 +29,11 @@ public class WelcomeCtrl implements Initializable {
     }
 
     @FXML
+    private void clickFavourites() {
+        pc.showFavourites();
+    }
+
+    @FXML
     private void clickIngredients() {
         System.out.println("Ingredients button clicked!");
         pc.showIngredients();

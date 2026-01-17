@@ -44,6 +44,13 @@ public class ConfigService {
         return config;
     }
 
+    public void clearFavorites() {
+        if (config != null) {
+            config.getFavoriteRecipeIds().clear();
+            saveConfig();
+        }
+    }
+
     // this adds and deletes favorites to the config file
     // return !isFav because when user clicks, they will
     // change the state of favorite
