@@ -564,6 +564,10 @@ public class RecipesCtrl implements Initializable {
         }
         currentRecipe.saveToDownloads();
     }
+
+    /**
+     * Clones a recipe whilst asking the user for the cloned recipes name as outlined in the backlog
+     */
     private void clickClone() {
         Recipe currentRecipe = getSelectedRecipe();
         if (currentRecipe == null) {
@@ -571,9 +575,33 @@ public class RecipesCtrl implements Initializable {
             return;
         }
 
-        Recipe clonedRecipe = addDelRecipeCtrl.cloneRecipe(currentRecipe);
-        recipeMap.put(clonedRecipe.getTitle(), clonedRecipe);
-        clickRefresh();
+        TextInputDialog dialog = new TextInputDialog(currentRecipe.getTitle() + " (copy)");
+        dialog.setTitle("Clone Recipe");
+        dialog.setHeaderText("Enter a name for the cloned recipe:");
+        dialog.setContentText("Name:");
+
+        Optional<String> result = dialog.showAndWait();
+        if (result.isEmpty()) {
+            return;
+        }
+
+        String newTitle = result.get().trim();
+        if (newTitle.isEmpty()) {
+            showAlert("Invalid name", "Please enter a non-empty name.");
+            return;
+        }
+
+        if (recipeMap.containsKey(newTitle)) {
+            showAlert("Name already used", "Please choose a different name.");
+            return;
+        }
+
+        Recipe clonedRecipe = addDelRecipeCtrl.cloneRecipe(currentRecipe, newTitle);
+
+        if (clonedRecipe != null) {
+            recipeMap.put(clonedRecipe.getTitle(), clonedRecipe);
+            clickRefresh();
+        }
     }
 
     @FXML
