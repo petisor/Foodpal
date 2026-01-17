@@ -28,3 +28,38 @@
     - Where / why did we misestimate ?
 -  Question  round :  Does  anyone  have  anything  to  add  before  the  meeting  closes ?  (2  min )
 -  Closure  (1  min )
+
+
+
+-meeting started: 14:49
+-closed the meeting at: 15:15
+
+-everybody is doing good
+
+- ta announcements:
+    - TA took a look at the project and saw some issues with the basic requirements
+    but the team already knew about those.
+    - also its important we finish the basic requirements!
+
+- Feedback & the things we noticed:
+  - creating ingredients when creating a recipes
+  - make a clear readme for how the program works 
+  - scales for things like 'a pinch of salt' or '1 tablespoon' 
+  - display the amount of an ingredient in a recipe
+  - save the ingredients in the database
+  - download function check and maybe fix it 
+  - clone function fix
+  - refresh automatically on start 
+  - edit button for ingredients
+  - bug fix toggle favourite 
+  - translating when all the buttons are there
+
+- planning:
+  - the internal freeze date is wednesday 23:59
+  - the basic requirements should be done by sunday 
+
+- what went well:
+  - the meeting on thursday was useful for setting the internal deadline and knowing what there is still left to do 
+  what could be better:
+  - a little slow start because of the resits 
+
