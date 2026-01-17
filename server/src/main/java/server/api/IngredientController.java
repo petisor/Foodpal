@@ -67,4 +67,19 @@ public class IngredientController {
         return ResponseEntity.ok("Successfully deleted"); // found and deleted
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<Ingredient> update(
+            @PathVariable long id,
+            @RequestBody Ingredient ingredient) {
+
+        if (!repo.existsById(id)) {
+            return ResponseEntity.notFound().build();
+        }
+
+        ingredient.setId(id);
+        Ingredient saved = repo.save(ingredient);
+        return ResponseEntity.ok(saved);
+    }
+
+
 }
