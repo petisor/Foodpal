@@ -210,14 +210,37 @@ public class Recipe {
     public String toString() {
         StringBuilder sb = new StringBuilder();
 
-        sb.append("Recipe: ").append(title).append("\n");
-        sb.append("Created By: ").append(createdBy).append("\n");
-        sb.append("Favorite: ").append(favorite ? "Yes" : "No").append("\n\n");
+        sb.append("Title: ").append(title == null ? "" : title).append("\n");
+        sb.append("Created by: ").append(createdBy == null ? "" : createdBy).append("\n");
+        sb.append("Description: ").append(description == null ? "" : description).append("\n");
 
-        sb.append("Description:\n");
-        sb.append(description == null ? "(No description)" : description).append("\n");
+        if (language != null) {
+            sb.append("Language: ").append(language).append("\n");
+        }
 
+        sb.append("\nIngredients:\n");
+        if (ingredients == null || ingredients.isEmpty()) {
+            sb.append("(No ingredients)\n");
+        } else {
+            for (Ingredient ing : ingredients) {
+                if (ing == null) continue;
+                String name = ing.getName() == null ? "" : ing.getName();
+                sb.append("- ").append(name).append("\n");
+            }
+        }
+
+        sb.append("\nPreparation steps:\n");
+        if (steps == null || steps.isEmpty()) {
+            sb.append("(No preparation steps)\n");
+        } else {
+            int i = 1;
+            for (PreparationStep step : steps) {
+                if (step == null) continue;
+                String desc = step.getDescription() == null ? "" : step.getDescription();
+                sb.append(i).append(". ").append(desc).append("\n");
+                i++;
+            }
+        }
         return sb.toString();
     }
-
 }
