@@ -480,10 +480,18 @@ public class RecipesCtrl implements Initializable {
 
         clone.setOnAction(e -> clickClone());
         favorite.setOnAction(e -> clickToggleFavorite());
+        download.setOnAction(e -> clickDownLoad());
 
         recipeOptionsMenu = new ContextMenu(clone, download, favorite);
     }
-
+    private void clickDownLoad(){
+        Recipe currentRecipe = getSelectedRecipe();
+        if (currentRecipe == null) {
+            System.out.println("Cannot download null recipe");
+            return;
+        }
+        currentRecipe.saveToDownloads();
+    }
     private void clickClone() {
         Recipe currentRecipe = getSelectedRecipe();
         if (currentRecipe == null) {
