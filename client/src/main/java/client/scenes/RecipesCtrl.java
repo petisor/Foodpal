@@ -15,6 +15,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+import javafx.scene.input.KeyCode;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -146,6 +147,14 @@ public class RecipesCtrl implements Initializable {
         );
 
         searchField.setOnAction(event -> searchRecipes());
+        searchField.setOnKeyPressed(e -> {
+            if (e.getCode() == KeyCode.ESCAPE) {
+                searchField.clear();
+                clickRefresh();
+                recipeList.requestFocus();
+                e.consume();
+            }
+        });
 
         if (!recipeList.getItems().isEmpty()) {
             recipeList.getSelectionModel().selectFirst();
@@ -596,8 +605,8 @@ public class RecipesCtrl implements Initializable {
 
         try {
             var client = ClientBuilder.newClient();
-            var target = client.target("http://localhost:8080/api/recipe/search")
-                    .queryParam("search", text);
+            var target = client.target("http://localhost:8080/api/search/recipes")
+                    .queryParam("q", text);
 
             List<Recipe> found = target
                     .request(MediaType.APPLICATION_JSON)
@@ -617,8 +626,9 @@ public class RecipesCtrl implements Initializable {
                 }
             }
             applyFilter();
+            recipeList.requestFocus();
         } catch (Exception e) {
-            System.out.println("Error connecting to server");
+            System.out.println("Search request failed");
             e.printStackTrace();
 
             // Basic alert system

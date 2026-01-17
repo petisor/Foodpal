@@ -73,21 +73,6 @@ class RecipeControllerTest {
                 .andExpect(jsonPath("$", hasSize(2)));
     }
 
-
-    @Test
-    void searchRecipes() throws Exception {
-        Mockito.when(db.findAll()).thenReturn(List.of(
-                new Recipe("Pizza", "Tomato pizza", "me"),
-                new Recipe("Cake", "Chocolate cake", "me")
-        ));
-
-        mockMvc.perform(get("/api/recipe/search")
-                        .param("search", "pizza"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].title", is("Pizza")));
-    }
-
-
     @Test
     void updateRecipe_success() throws Exception {
         Recipe existing = new Recipe("Old", "Old desc", "me");

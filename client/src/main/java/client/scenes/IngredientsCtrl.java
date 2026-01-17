@@ -13,9 +13,15 @@ import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+import javafx.scene.input.KeyCode;
+
+import jakarta.ws.rs.client.ClientBuilder;
+import jakarta.ws.rs.core.GenericType;
+import jakarta.ws.rs.core.MediaType;
 
 
-import java.util.ArrayList;
+
+import java.util.*;
 
 public class IngredientsCtrl {
 
@@ -86,6 +92,16 @@ public class IngredientsCtrl {
         clickRefresh();
 
         clearDetails();
+
+        searchField.setOnAction(event -> searchIngredient());
+        searchField.setOnKeyPressed(e -> {
+            if (e.getCode() == KeyCode.ESCAPE) {
+                searchField.clear();
+                clickRefresh();
+                ingredientListView.requestFocus();
+                e.consume();
+            }
+        });
 
         ingredientListView.getSelectionModel().selectedItemProperty().addListener(
                 (obs, old, selected) -> {
@@ -174,15 +190,23 @@ public class IngredientsCtrl {
 
     @FXML
     void searchIngredient() {
-        String query = searchField.getText().trim().toLowerCase();
+        String query = searchField.getText().trim();
+
+        if (query.isEmpty()) {
+            clickRefresh();
+            return;
+        }
         try {
-            ArrayList<Ingredient> ingredients = server.getAllIngredientsFromDatabase();
+            var client = ClientBuilder.newClient();
+            var target = client.target("http://localhost:8080/api/search/ingredients")
+                    .queryParam("q", query);
+            List<Ingredient> found = target
+                    .request(MediaType.APPLICATION_JSON)
+                    .get(new GenericType<List<Ingredient>>() {});
+
             ingredientObservableList.clear();
-            for (Ingredient ing : ingredients) {
-                if (ing.getName().toLowerCase().contains(query)) {
-                    ingredientObservableList.add(ing);
-                }
-            }
+            ingredientObservableList.addAll(found);
+            ingredientListView.requestFocus();
         } catch (Exception e) {
             ingredientObservableList.clear();
             e.printStackTrace();
