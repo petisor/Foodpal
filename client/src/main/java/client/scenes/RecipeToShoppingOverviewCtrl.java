@@ -14,14 +14,20 @@ import java.util.Optional;
 
 public class RecipeToShoppingOverviewCtrl {
 
-    @FXML private ListView<String> ingredientsListView;
-    @FXML private Button addIngredientBtn;
-    @FXML private Button removeIngredientBtn;
-    @FXML private Button confirmBtn;
-    @FXML private Button cancelBtn;
-    @FXML private Button editAmount;
+    @FXML
+    ListView<String> ingredientsListView;
+    @FXML
+    Button addIngredientBtn;
+    @FXML
+    Button removeIngredientBtn;
+    @FXML
+    Button confirmBtn;
+    @FXML
+    Button cancelBtn;
+    @FXML
+    Button editAmount;
 
-    private ObservableList<String> ingredientItems = FXCollections.observableArrayList();
+    ObservableList<String> ingredientItems = FXCollections.observableArrayList();
     private ShoppingListCtrl shoppingListCtrl;
     private List<ShoppingItem> savedList=new ArrayList<>();
 
@@ -31,8 +37,8 @@ public class RecipeToShoppingOverviewCtrl {
 
     public void setRecipe(Recipe recipe) {
         if (recipe.getIngredients() != null) {
-            for (Ingredient ing : recipe.getIngredients()) {
-               ShoppingItem si= new ShoppingItem(ing, 1, Unit.Piece);
+            for (RecipeIngredient ing : recipe.getIngredients()) {
+               ShoppingItem si= new ShoppingItem(ing.getIngredient(), ing.getAmount(), ing.getUnit());
                String str=si.toString()+" ("+recipe.getTitle()+") ";
                String str2= recipe.getTitle();
                 ingredientItems.add(str);
@@ -65,6 +71,7 @@ public class RecipeToShoppingOverviewCtrl {
 
         ChoiceBox<Unit> unitChoice = new ChoiceBox<>(FXCollections.observableArrayList(Unit.values()));
         unitChoice.setValue(Unit.Gram);
+        unitChoice.setId("edit-unit-choice");
 
         VBox box = new VBox(10);
         box.setStyle("-fx-padding: 10;");
@@ -108,7 +115,7 @@ public class RecipeToShoppingOverviewCtrl {
         }
     }
 
-    private void confirm() {
+    void confirm() {
         if (shoppingListCtrl == null) {
             System.out.println("ShoppingListCtrl not ready.");
             return;
@@ -116,13 +123,19 @@ public class RecipeToShoppingOverviewCtrl {
 
         for (ShoppingItem item : savedList) {
             shoppingListCtrl.getShoppingList().addItem(item);
-
+            if(!item.getRName().isEmpty())
             shoppingListCtrl.getShoppingItems().add(
                     item.getAmount() + " " +
                             item.getUnit().getUnit() + " " +
                             item.getIngredient().getName()+" ("+
                             item.getRName()+") "
             );
+            else
+                shoppingListCtrl.getShoppingItems().add(
+                        item.getAmount() + " " +
+                                item.getUnit().getUnit() + " " +
+                                item.getIngredient().getName()+" "
+                );
         }
 
         shoppingListCtrl.refreshListView();
@@ -171,8 +184,12 @@ public class RecipeToShoppingOverviewCtrl {
             savedList.get(selectedIngredient).setUnit(unit);
             savedList.get(selectedIngredient).setAmount(newAmount);
             ShoppingItem shoppingItem=savedList.get(selectedIngredient);
-            String newName=shoppingItem.getIngredient().getName()+" ("+shoppingItem.getRName()+") "+shoppingItem.getAmount()+" "+shoppingItem.getUnit();
-            ingredientItems.set(selectedIngredient, newName);
+            String newName;
+            if(!shoppingItem.getRName().isEmpty())
+                newName=shoppingItem.getIngredient().getName()+" ("+shoppingItem.getRName()+") "+shoppingItem.getAmount()+" "+shoppingItem.getUnit();
+            else
+                newName=shoppingItem.getIngredient().getName()+" "+shoppingItem.getAmount()+" "+shoppingItem.getUnit();
+        ingredientItems.set(selectedIngredient, newName);
             refreshListView();
 
     }
@@ -183,7 +200,7 @@ public class RecipeToShoppingOverviewCtrl {
 
     public void refreshListView() {
         if (ingredientsListView != null) {
-            ingredientsListView.setItems(FXCollections.observableArrayList(ingredientItems));
+            ingredientsListView.setItems(ingredientItems);
         }
     }
 

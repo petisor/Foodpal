@@ -39,6 +39,7 @@ public class RecipesCtrl implements Initializable {
     private final PrimaryCtrl primaryCtrl; // For navigation
     private final ServerUtils server;
     private final Add_Del_RecipeCtrl addDelRecipeCtrl;
+    private final Add_Del_IngredientCtrl addDelIngredientCtrl;
     private final Edit_Update_RecipeCtrl editUpdateRecipeCtrl;
     private final Map<String, Recipe> recipeMap = new HashMap<>();
     private final ConfigService configService;
@@ -52,7 +53,7 @@ public class RecipesCtrl implements Initializable {
     @FXML
     private Label recipeName;
     @FXML
-    private ListView<String> ingredientList;
+    private ListView<RecipeIngredient> ingredientList;
     @FXML
     private ListView<String> preparationList;
     @FXML
@@ -91,11 +92,13 @@ public class RecipesCtrl implements Initializable {
                        ServerUtils server,
                        Add_Del_RecipeCtrl addDelRecipeCtrl,
                        Edit_Update_RecipeCtrl editUpdateRecipeCtrl,
+                       Add_Del_IngredientCtrl addDelIngredientCtrl,
                        ConfigService configService) {
         this.primaryCtrl = primaryCtrl;
         this.server = server;
         this.addDelRecipeCtrl = addDelRecipeCtrl;
         this.editUpdateRecipeCtrl = editUpdateRecipeCtrl;
+        this.addDelIngredientCtrl= addDelIngredientCtrl;
         this.configService = configService;
     }
 
@@ -132,6 +135,17 @@ public class RecipesCtrl implements Initializable {
                         displayName += " ★";
                     }
                     setText(displayName);
+                }
+            }
+        });
+        ingredientList.setCellFactory(lv -> new ListCell<>() {
+            @Override
+            protected void updateItem(RecipeIngredient item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    setText(normalizeUnitDisplay(item));
                 }
             }
         });
@@ -276,7 +290,6 @@ public class RecipesCtrl implements Initializable {
         Recipe updated = editUpdateRecipeCtrl.editRecipe(selectedRecipe);
         // Click refresh should do
         if (updated != null) {
-            recipeMap.put(updated.getTitle(), updated);
             clickRefresh();
         }
     }
@@ -330,19 +343,39 @@ public class RecipesCtrl implements Initializable {
 
     @FXML
     private void clickAddIngredient() {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/client/scenes/AddIngredientToRecipe.fxml"));
-            Parent root = loader.load();
+        Recipe selectedRecipe = getSelectedRecipe();
+        if (selectedRecipe == null) {
+            return;
+        }
+        RecipeIngredient ingredient=addDelIngredientCtrl.addIngredient();
+        if (ingredient != null) {
+            selectedRecipe.addIngredient(ingredient.getIngredient(), ingredient.getAmount(), ingredient.getUnit());
+            refreshIngredientDisplay(selectedRecipe);
+           // editUpdateRecipeCtrl.UpdateRecipe(selectedRecipe);//this will need to be changed after the ingredients are linked properly
+        }
 
-            AddIngredientToRecipe addIngredientToRecipeCtrl = loader.getController();
-            addIngredientToRecipeCtrl.setMyRecipesCtrl(this);
+    }
+    @FXML
+    private void clickDeleteIngredient() {
+        Recipe selectedRecipe = getSelectedRecipe();
+        if (selectedRecipe == null) {
+            return;
+        }
+        RecipeIngredient ingredient=getSelectedIngredient();
+        if (ingredient != null) {
+            selectedRecipe.removeIngredient(ingredient);
+            refreshIngredientDisplay(selectedRecipe);
+        }
+    }
+    @FXML
+    private void clickEditIngredient() {
+        Recipe selectedRecipe = getSelectedRecipe();
+        RecipeIngredient ingredient = getSelectedIngredient();
 
-            Stage stage = new Stage();
-            stage.setTitle("Add ingredient");
-            stage.setScene(new Scene(root));
-            stage.show();
-        } catch (IOException e) {
-            e.printStackTrace();
+        if (selectedRecipe == null || ingredient == null) return;
+
+        if (addDelIngredientCtrl.editIngredient(ingredient)) {
+            refreshIngredientDisplay(selectedRecipe);
         }
     }
 
@@ -452,26 +485,14 @@ public class RecipesCtrl implements Initializable {
         }
     }
 
-    public void addIngredientToRecipe(String ingredient) {
-        Recipe recipe = getSelectedRecipe();
-        if (ingredient != null && !ingredient.isEmpty()) {
-            ingredientList.getItems().add(ingredient);
-            NutritionalValue nt=new NutritionalValue(0,0,0);
-            Ingredient ingredient1=new Ingredient(ingredient,nt);
-            recipeMap.put(recipe.getTitle(), recipe);
-        }
-
-        Recipe currentRecipe=getSelectedRecipe();
-        if(currentRecipe!=null)
-        {
-            Ingredient newIngredient=new Ingredient(ingredient, new NutritionalValue(0, 0, 0));
-            currentRecipe.addIngredient(newIngredient);
-        }
-    }
 
     private Recipe getSelectedRecipe() {
         // I believe with only this it should work
         return recipeList.getSelectionModel().getSelectedItem();
+    }
+    private RecipeIngredient getSelectedIngredient()
+    {
+        return ingredientList.getSelectionModel().getSelectedItem();
     }
 
     public void addPreparationStep(String step) {
@@ -517,10 +538,7 @@ public class RecipesCtrl implements Initializable {
         recipeName.setText(recipe.getTitle());
 
         if (recipe.getIngredients() != null) {
-            for (Ingredient ing : recipe.getIngredients()) {
-                String display = normalizeUnitDisplay(ing.getName());
-                ingredientList.getItems().add(display);
-            }
+            ingredientList.getItems().addAll(recipe.getIngredients());
         }
 
         if (recipe.getSteps() != null) {
@@ -740,10 +758,8 @@ public class RecipesCtrl implements Initializable {
     @FXML
     public void refreshIngredientDisplay(Recipe recipe) {
         ingredientList.getItems().clear();
-        for (Ingredient ing : recipe.getIngredients()) {
-            if (ing == null || ing.getName() == null) continue;
-            String display = normalizeUnitDisplay(ing.getName());
-            ingredientList.getItems().add(display);
+        if (recipe != null && recipe.getIngredients() != null) {
+            ingredientList.getItems().addAll(recipe.getIngredients());
         }
     }
 
@@ -801,54 +817,40 @@ public class RecipesCtrl implements Initializable {
 
     /**
      * Helper method for normalizing units
-     * @param ingredientLine Gets an ingredient line that has its unit and value
+     * @param ing Gets an ingredient line that has its unit and value
      * @return returns an ingredient line with its normalized value if normalization applies
      */
-    private String normalizeUnitDisplay(String ingredientLine) {
-        if (ingredientLine == null) return "";
+    private String normalizeUnitDisplay(RecipeIngredient ing) {
+        if (ing == null) return "";
 
-        String lower = ingredientLine.toLowerCase().trim();
-
-        try {
-            if(lower.contains(" g")) {
-                double value = Double.parseDouble(lower.split(" ")[0]);
-                if (value >= 1000) {
-                    value/= 1000;
-                    return String.format("%.2f kg %s",
-                            value, ingredientLine.substring(ingredientLine.indexOf("g") + 1).trim());
-                }
+        double value = ing.getAmount();
+        Unit unit = ing.getUnit();
+        String name = ing.getIngredientName();
+        switch (unit) {
+            case Gram -> {
+                if (value >= 1000)
+                    return String.format("%.2f kg %s", value / 1000, name);
+                return String.format("%.2f g %s", value, name);
             }
-
-            if(lower.contains(" ml")) {
-                double value = Double.parseDouble(lower.split(" ")[0]);
-                if (value >= 1000) {
-                    value/= 1000;
-                    return String.format("%.2f l %s",
-                            value, ingredientLine.substring(ingredientLine.indexOf("ml") + 2).trim());
-                }
+            case Kilogram -> {
+                if (value < 1)
+                    return String.format("%.2f g %s", value * 1000, name);
+                return String.format("%.2f kg %s", value, name);
             }
-
-            if(lower.contains(" kg")) {
-                double value = Double.parseDouble(lower.split(" ")[0]);
-                if (value < 1) {
-                    value *= 1000;
-                    return String.format("%.2f g %s",
-                            value, ingredientLine.substring(ingredientLine.indexOf("kg") + 2).trim());
-                }
+            case Milliliter -> {
+                if (value >= 1000)
+                    return String.format("%.2f l %s", value / 1000, name);
+                return String.format("%.2f ml %s", value, name);
             }
-
-            if(lower.contains(" l")) {
-                double value = Double.parseDouble(lower.split(" ")[0]);
-                if (value < 1) {
-                    value *= 1000;
-                    return String.format("%.2f ml %s",
-                            value, ingredientLine.substring(ingredientLine.indexOf("l") + 1).trim());
-                }
+            case Liter -> {
+                if (value < 1)
+                    return String.format("%.2f ml %s", value * 1000, name);
+                return String.format("%.2f l %s", value, name);
             }
-        } catch (Exception e) {
-            showAlert("Error normalizing", "Please try again");
+            default -> {
+                return value + " " + unit + " " + name;
+            }
         }
-        return ingredientLine;
     }
 
     private void handleWebSocketMessage(String message) {

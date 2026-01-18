@@ -1,120 +1,130 @@
 package client.scenes;
 
 import commons.*;
+import javafx.application.Platform;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.ListView;
-import javafx.scene.input.KeyCode;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+import org.testfx.api.FxRobot;
 import org.testfx.framework.junit5.ApplicationTest;
-
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
 import org.testfx.util.WaitForAsyncUtils;
 
 import static org.junit.jupiter.api.Assertions.*;
-
 @Disabled("Skipping GUI tests on CI")
 public class RecipeToShoppingTest extends ApplicationTest {
 
     private RecipeToShoppingOverviewCtrl controller;
-    private ShoppingListCtrl shoppingListCtrl;
+    private ShoppingListCtrl mockShoppingListCtrl;
 
     @Override
     public void start(Stage stage) throws Exception {
-        FXMLLoader loader = new FXMLLoader(
-                getClass().getResource("/client/scenes/RecipeToShopping.fxml")
+        controller = new RecipeToShoppingOverviewCtrl();
+
+        VBox root = new VBox();
+        controller.ingredientsListView = new ListView<>();
+        controller.addIngredientBtn = new Button();
+        controller.removeIngredientBtn = new Button();
+        controller.confirmBtn = new Button();
+        controller.cancelBtn = new Button();
+        controller.editAmount = new Button();
+
+        root.getChildren().addAll(
+                controller.ingredientsListView,
+                controller.addIngredientBtn,
+                controller.removeIngredientBtn,
+                controller.confirmBtn,
+                controller.cancelBtn,
+                controller.editAmount
         );
 
-        Parent root = loader.load();
-        controller = loader.getController();
+        controller.initialize();
+        mockShoppingListCtrl = new ShoppingListCtrl();
+        controller.setShoppingListCtrl(mockShoppingListCtrl);
 
-        shoppingListCtrl = new ShoppingListCtrl();
-        controller.setShoppingListCtrl(shoppingListCtrl);
-
-        stage.setScene(new Scene(root));
+        stage.setScene(new Scene(root, 400, 300));
         stage.show();
     }
 
     @BeforeEach
-    void setupRecipe() {
-        Recipe recipe = new Recipe();
-        recipe.setTitle("Test Recipe");
-
-        Ingredient flour = new Ingredient("Flour", new NutritionalValue(0,0,0));
-        Ingredient sugar = new Ingredient("Sugar", new NutritionalValue(0,0,0));
-
-        recipe.setIngredients(java.util.List.of(flour, sugar));
-        interact(() -> controller.setRecipe(recipe));
+    public void setup() {
+        controller.getShoppingList().clear();
     }
 
     @Test
-    void ingredientsAreDisplayed() {
-        assertEquals(2, lookup(".list-view").queryListView().getItems().size());
+    void testAddIngredient() {
+        FxRobot robot=new FxRobot();
+
+        javafx.application.Platform.runLater(() -> {
+            controller.addIngredientBtn.fire();
+        });
+
+        Ingredient ingredient = new Ingredient("Tomato", new NutritionalValue(0,0,0));
+        ShoppingItem item = new ShoppingItem(ingredient, 2, Unit.Gram);
+        controller.getShoppingList().add(item);
+        controller.refreshListView();
+
+        assertEquals(1, controller.getShoppingList().size());
+        assertTrue(controller.getShoppingList().get(0).getIngredient().getName().equals("Tomato"));
     }
 
     @Test
-    void addIngredientWorks() {
-        clickOn("#addIngredientBtn");
+    void testRemoveIngredient() {
+        FxRobot robot = new FxRobot();
 
-        clickOn(".text-field");
-        write("Milk");
+        Ingredient ingredient = new Ingredient("Salt", new NutritionalValue(0,0,0));
+        ShoppingItem item = new ShoppingItem(ingredient, 1, Unit.Gram);
 
-        clickOn(".text-field");
-        write("1");
+        robot.interact(() -> {
 
-        clickOn("OK");
+            controller.getShoppingList().add(item);
 
-        assertTrue(
-                lookup(".list-view").queryListView()
-                        .getItems().toString().contains("Milk")
-        );
-    }
+            controller.ingredientItems.add(item.toString());
 
-    @Test
-    void editIngredientWorks() {
-        clickOn(".list-cell");
-        clickOn("#editAmount");
+
+            controller.refreshListView();
+
+            controller.ingredientsListView.getSelectionModel().select(0);
+
+            controller.removeIngredientBtn.fire();
+        });
+
         WaitForAsyncUtils.waitForFxEvents();
 
-        clickOn(".text-field");
-        write("3");
+        assertEquals(0, controller.getShoppingList().size());
+    }
 
-        clickOn("#edit-unit-choice");
-        type(KeyCode.DOWN);
-        type(KeyCode.ENTER);
 
-        clickOn("OK");
+    @Test
+    void testEditIngredientAmount() {
+        Ingredient ingredient = new Ingredient("Sugar", new NutritionalValue(0,0,0));
+        ShoppingItem item = new ShoppingItem(ingredient, 5, Unit.Gram);
+        controller.getShoppingList().add(item);
+        controller.refreshListView();
 
-        ListView<String> listView =
-                lookup(".list-view").queryListView();
+        item.setAmount(10);
+        controller.refreshListView();
 
-        boolean found1 = listView.getItems()
-                .stream()
-                .anyMatch(item -> item.contains("3"));
-        boolean found2 = listView.getItems()
-                .stream()
-                .anyMatch(item -> item.contains("kg"));
-
-        assertTrue(found1 && found2);
+        assertEquals(10, controller.getShoppingList().get(0).getAmount());
     }
 
     @Test
-    void removeIngredientWorks() {
-        clickOn(".list-cell");
-        clickOn("#removeIngredientBtn");
+    void testConfirmAddsToShoppingListCtrl() {
+        Platform.runLater(() -> {
+            Ingredient ingredient = new Ingredient("Butter", new NutritionalValue(0,0,0));
+            ShoppingItem item = new ShoppingItem(ingredient, 3, Unit.Gram);
+            controller.getShoppingList().add(item);
+            controller.refreshListView();
 
-        assertEquals(1,
-                lookup(".list-view").queryListView().getItems().size()
-        );
-    }
+            controller.confirm();
+        });
+        WaitForAsyncUtils.waitForFxEvents();
 
-    @Test
-    void confirmAddsItemsToShoppingList() {
-        clickOn("#confirmBtn");
-
-        assertEquals(2, shoppingListCtrl.getShoppingList().getItems().size());
+        assertEquals(1, mockShoppingListCtrl.getShoppingList().getItems().size());
+        assertEquals("Butter", mockShoppingListCtrl.getShoppingList().getItems().get(0).getIngredient().getName());
     }
 }

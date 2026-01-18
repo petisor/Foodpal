@@ -1,9 +1,6 @@
 package client.scenes;
 
-import commons.Ingredient;
-import commons.NutritionalValue;
-import commons.PreparationStep;
-import commons.Recipe;
+import commons.*;
 import jakarta.ws.rs.client.ClientBuilder;
 import jakarta.ws.rs.client.Entity;
 import jakarta.ws.rs.core.MediaType;
@@ -106,7 +103,7 @@ public class Add_Del_RecipeCtrl {
      */
     public Recipe cloneRecipe(Recipe original) {
         if (original == null) return null;
-        return cloneRecipe(original, original.getTitle());
+        return cloneRecipe(original, original.getTitle() + " (copy)");
     }
 
     public Recipe cloneRecipe(Recipe original, String newTitle) {
@@ -117,25 +114,28 @@ public class Add_Del_RecipeCtrl {
                 original.getDescription(),
                 original.getCreatedBy()
         );
-        cloned.setFavorite(false);
+
+        cloned.setFavorite(original.isFavorite());
+        cloned.setLanguage(original.getLanguage());
 
         if (original.getIngredients() != null) {
-            for (Ingredient ing : original.getIngredients()) {
-                if (ing == null) continue;
+            for (RecipeIngredient ri : original.getIngredients()) {
+                if (ri == null || ri.getIngredient() == null) continue;
 
+                Ingredient ing = ri.getIngredient();
                 NutritionalValue nv = ing.getNutritionalValue();
-                NutritionalValue nvCopy = null;
 
-                if (nv != null) {
-                    nvCopy = new NutritionalValue(
-                            nv.getFat(),
-                            nv.getProtein(),
-                            nv.getCarbohydrates()
-                    );
-                }
+                NutritionalValue nvCopy = nv == null ? null :
+                        new NutritionalValue(nv.getFat(), nv.getProtein(), nv.getCarbohydrates());
 
-                Ingredient copy = new Ingredient(ing.getName(), nvCopy);
-                cloned.addIngredient(copy);
+                Ingredient ingredientCopy = new Ingredient(ing.getName(), nvCopy);
+
+                cloned.addIngredient(
+                    ingredientCopy,
+                    ri.getAmount(),
+                    ri.getUnit()
+                );
+
             }
         }
 

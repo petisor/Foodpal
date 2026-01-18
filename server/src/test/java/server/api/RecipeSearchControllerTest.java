@@ -1,9 +1,6 @@
 package server.api;
 
-import commons.Ingredient;
-import commons.NutritionalValue;
-import commons.PreparationStep;
-import commons.Recipe;
+import commons.*;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -61,11 +58,11 @@ public class RecipeSearchControllerTest {
     @Test
     void searchMultiTermAndMatchesAcrossIngredientAndStep() throws Exception {
         Recipe hummus = new Recipe("Hummus", "Tasty Hummus", "lebanese tester");
-        hummus.getIngredients().add(new Ingredient("Chickpeas", new NutritionalValue(0,0,0)));
+        hummus.getIngredients().add(new RecipeIngredient( 1.00,new Ingredient("Chickpeas", new NutritionalValue(0,0,0)), Unit.Gram));
         hummus.getSteps().add(new PreparationStep("Grind chickpeas"));
 
         Recipe salad = new Recipe("Chickpea Salad", "delicious salad", "lebanese tester");
-        salad.getIngredients().add(new Ingredient("Chickpeas", new NutritionalValue(0,0,0)));
+        salad.getIngredients().add(new RecipeIngredient( 1.00,new Ingredient("Chickpeas", new NutritionalValue(0,0,0)), Unit.Gram));
         salad.getSteps().add(new PreparationStep("mix it in the bowl"));
 
         Mockito.when(db.findAll()).thenReturn(List.of(hummus, salad));

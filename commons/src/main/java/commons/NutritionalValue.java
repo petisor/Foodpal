@@ -68,18 +68,18 @@ public class NutritionalValue {
 
     @Override
     public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o) return true;
+        if (!(o instanceof NutritionalValue)) return false;
         NutritionalValue that = (NutritionalValue) o;
-        return Double.compare(fat, that.fat) == 0 &&
-                Double.compare(protein, that.protein) == 0 &&
-                Double.compare(carbohydrates, that.carbohydrates) == 0;
+        return Double.compare(that.fat, fat) == 0 &&
+                Double.compare(that.protein, protein) == 0 &&
+                Double.compare(that.carbohydrates, carbohydrates) == 0;
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(fat, protein, carbohydrates);
     }
-
     @Override
     public String toString() {
         return "fat: " + fat + "g, " + "protein: " + protein + "g, "
