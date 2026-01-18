@@ -15,6 +15,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+import javafx.scene.input.KeyCode;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -146,6 +147,14 @@ public class RecipesCtrl implements Initializable {
         );
 
         searchField.setOnAction(event -> searchRecipes());
+        searchField.setOnKeyPressed(e -> {
+            if (e.getCode() == KeyCode.ESCAPE) {
+                searchField.clear();
+                clickRefresh();
+                recipeList.requestFocus();
+                e.consume();
+            }
+        });
 
         if (!recipeList.getItems().isEmpty()) {
             recipeList.getSelectionModel().selectFirst();
@@ -555,6 +564,10 @@ public class RecipesCtrl implements Initializable {
         }
         currentRecipe.saveToDownloads();
     }
+
+    /**
+     * Clones a recipe whilst asking the user for the cloned recipes name as outlined in the backlog
+     */
     private void clickClone() {
         Recipe currentRecipe = getSelectedRecipe();
         if (currentRecipe == null) {
@@ -562,9 +575,33 @@ public class RecipesCtrl implements Initializable {
             return;
         }
 
-        Recipe clonedRecipe = addDelRecipeCtrl.cloneRecipe(currentRecipe);
-        recipeMap.put(clonedRecipe.getTitle(), clonedRecipe);
-        clickRefresh();
+        TextInputDialog dialog = new TextInputDialog(currentRecipe.getTitle() + " (copy)");
+        dialog.setTitle("Clone Recipe");
+        dialog.setHeaderText("Enter a name for the cloned recipe:");
+        dialog.setContentText("Name:");
+
+        Optional<String> result = dialog.showAndWait();
+        if (result.isEmpty()) {
+            return;
+        }
+
+        String newTitle = result.get().trim();
+        if (newTitle.isEmpty()) {
+            showAlert("Invalid name", "Please enter a non-empty name.");
+            return;
+        }
+
+        if (recipeMap.containsKey(newTitle)) {
+            showAlert("Name already used", "Please choose a different name.");
+            return;
+        }
+
+        Recipe clonedRecipe = addDelRecipeCtrl.cloneRecipe(currentRecipe, newTitle);
+
+        if (clonedRecipe != null) {
+            recipeMap.put(clonedRecipe.getTitle(), clonedRecipe);
+            clickRefresh();
+        }
     }
 
     @FXML
@@ -596,8 +633,8 @@ public class RecipesCtrl implements Initializable {
 
         try {
             var client = ClientBuilder.newClient();
-            var target = client.target("http://localhost:8080/api/recipe/search")
-                    .queryParam("search", text);
+            var target = client.target("http://localhost:8080/api/search/recipes")
+                    .queryParam("q", text);
 
             List<Recipe> found = target
                     .request(MediaType.APPLICATION_JSON)
@@ -617,8 +654,9 @@ public class RecipesCtrl implements Initializable {
                 }
             }
             applyFilter();
+            recipeList.requestFocus();
         } catch (Exception e) {
-            System.out.println("Error connecting to server");
+            System.out.println("Search request failed");
             e.printStackTrace();
 
             // Basic alert system

@@ -1,6 +1,5 @@
 package server.api;
 
-import commons.Ingredient;
 import commons.PreparationStep;
 import commons.Recipe;
 import org.springframework.http.ResponseEntity;
@@ -9,7 +8,6 @@ import server.database.RecipeRepository;
 import server.config.WebSocketHandler;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @RestController
@@ -81,65 +79,6 @@ public class RecipeController {
         System.out.println("WebSocket broadcast: Recipe updated");
 
         return ResponseEntity.ok(updated);
-    }
-
-    /**
-     * Search endpoint that filters recipes by title, description, ingredients, and preparation steps.
-     */
-    @GetMapping("/search")
-    public List<Recipe> searchRecipes(@RequestParam String search) {
-        // If search is empty, return all
-        if (search == null || search.isEmpty()) {
-            return db.findAll();
-        }
-
-        String[] words = search.toLowerCase().split(" ");
-        List<Recipe> allRecipes = db.findAll();
-        List<Recipe> results = new ArrayList<>();
-
-        for (Recipe recipe : allRecipes) {
-            String title = recipe.getTitle() == null ? "" : recipe.getTitle().toLowerCase();
-            String description = recipe.getDescription() == null ? "" : recipe.getDescription().toLowerCase();
-
-            // Combine all ingredients
-            StringBuilder ingredientsBuilder = new StringBuilder();
-            if (recipe.getIngredients() != null) {
-                for (Ingredient ing : recipe.getIngredients()) {
-                    if (ing != null && ing.getName() != null) {
-                        ingredientsBuilder.append(ing.getName().toLowerCase()).append(" ");
-                    }
-                }
-            }
-            String ingredientsText = ingredientsBuilder.toString();
-
-            // Combine all preparation steps
-            StringBuilder stepsBuilder = new StringBuilder();
-            if (recipe.getSteps() != null) {
-                for (PreparationStep step : recipe.getSteps()) {
-                    if (step != null && step.getDescription() != null) {
-                        stepsBuilder.append(step.getDescription().toLowerCase()).append(" ");
-                    }
-                }
-            }
-            String stepsText = stepsBuilder.toString();
-
-            boolean match = true;
-            for (String word : words) {
-                if (!(title.contains(word) ||
-                        description.contains(word) ||
-                        ingredientsText.contains(word) ||
-                        stepsText.contains(word))) {
-                    match = false;
-                    break;
-                }
-            }
-
-            if (match) {
-                results.add(recipe);
-            }
-        }
-
-        return results;
     }
 
     @DeleteMapping("/{id}/delete")

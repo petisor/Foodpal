@@ -102,41 +102,53 @@ public class Add_Del_RecipeCtrl {
     /**
      * makes a new recipe based on the selected one
      * @param original the recipe that is being cloned
-     * @return
+     * @return Returns a new recipe with a name that has been selected by the user.
      */
     public Recipe cloneRecipe(Recipe original) {
         if (original == null) return null;
+        return cloneRecipe(original, original.getTitle());
+    }
 
-        // Create new Recipe, no id copied
+    public Recipe cloneRecipe(Recipe original, String newTitle) {
+        if (original == null) return null;
+
         Recipe cloned = new Recipe(
-                original.getTitle() + " (cloned)",
+                newTitle,
                 original.getDescription(),
                 original.getCreatedBy()
         );
-        cloned.setFavorite(original.isFavorite());
-        //copy ingredients
-        for (Ingredient ing : original.getIngredients()) {
+        cloned.setFavorite(false);
 
-            //copy nutritional value per ingredient
-            NutritionalValue nv = ing.getNutritionalValue();
-            NutritionalValue nvCopy = null;
+        if (original.getIngredients() != null) {
+            for (Ingredient ing : original.getIngredients()) {
+                if (ing == null) continue;
 
-            if (nv != null) {
-                nvCopy = new NutritionalValue(
-                        nv.getFat(),
-                        nv.getProtein(),
-                        nv.getCarbohydrates()
-                );
+                NutritionalValue nv = ing.getNutritionalValue();
+                NutritionalValue nvCopy = null;
+
+                if (nv != null) {
+                    nvCopy = new NutritionalValue(
+                            nv.getFat(),
+                            nv.getProtein(),
+                            nv.getCarbohydrates()
+                    );
+                }
+
+                Ingredient copy = new Ingredient(ing.getName(), nvCopy);
+                cloned.addIngredient(copy);
             }
-            Ingredient copy = new Ingredient(ing.getName(), nvCopy);
-            cloned.addIngredient(copy); // sets recipe correctly
         }
-        //copy preparation steps
-        for (PreparationStep step : original.getSteps()) {
-            PreparationStep copy = new PreparationStep(step.getDescription());
-            copy.setRecipe(cloned);
-            cloned.getSteps().add(copy);
+
+        if (original.getSteps() != null) {
+            for (PreparationStep step : original.getSteps()) {
+                if (step == null) continue;
+
+                PreparationStep copy = new PreparationStep(step.getDescription());
+                copy.setRecipe(cloned);
+                cloned.getSteps().add(copy);
+            }
         }
+
         sendPost(cloned);
         return cloned;
     }
