@@ -74,7 +74,7 @@ public class IngredientsCtrlTest {
         searchField.setText("Tom");
         controller.searchIngredient();
         assertEquals(1, ingredientListView.getItems().size());
-        assertEquals("Tomato", ingredientListView.getItems().get(0));
+        assertEquals("Tomato", ingredientListView.getItems().get(0).getName());
     }
 
     @Test

@@ -9,8 +9,7 @@ import server.database.RecipeRepository;
 import server.config.WebSocketHandler;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 @RestController
 @RequestMapping("/api/recipe")
@@ -105,8 +104,8 @@ public class RecipeController {
             StringBuilder ingredientsBuilder = new StringBuilder();
             if (recipe.getIngredients() != null) {
                 for (RecipeIngredient ing : recipe.getIngredients()) {
-                    if (ing != null && ing.getIngredientName() != null) {
-                        ingredientsBuilder.append(ing.getIngredientName().toLowerCase()).append(" ");
+                    if (ing != null && ing.getIngredient().getName() != null) {
+                        ingredientsBuilder.append(ing.getIngredient().getName().toLowerCase()).append(" ");
                     }
                 }
             }
