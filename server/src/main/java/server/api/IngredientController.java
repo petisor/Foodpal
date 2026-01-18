@@ -81,5 +81,14 @@ public class IngredientController {
         return ResponseEntity.ok(saved);
     }
 
+    @GetMapping("/{id}/usage-count")
+    public ResponseEntity<Long> getUsageCount(@PathVariable long id) {
+        if (!repo.existsById(id)) {
+            return ResponseEntity.notFound().build();
+        }
+        long count = repo.countRecipesUsingIngredient(id);
+        return ResponseEntity.ok(count);
+    }
+
 
 }

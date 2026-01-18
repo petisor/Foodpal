@@ -149,7 +149,7 @@ public class IngredientsCtrl {
         fatField.setVisible(false);
         carbsField.setVisible(false);
 
-        int recipeCount = ingredient.getRecipes() != null ? ingredient.getRecipes().size() : 0;
+        int recipeCount = getRecipeUsageCount(ingredient);
         usedInRecipesLabel.setText("Used in " + recipeCount + " recipe(s)");
     }
 
@@ -217,13 +217,20 @@ public class IngredientsCtrl {
         }
     }
 
+    private int getRecipeUsageCount(Ingredient ingredient) {
+        if (ingredient == null || ingredient.getId() == 0) {
+            return 0;
+        }
+        return server.countRecipesUsingIngredient(ingredient.getId());
+    }
+
 
     @FXML
     private void clickDeleteIngredient() {
         Ingredient selected = ingredientListView.getSelectionModel().getSelectedItem();
         if (selected == null) return;
 
-        int recipeCount = selected.getRecipes() != null ? selected.getRecipes().size() : 0;
+        int recipeCount = getRecipeUsageCount(selected);
 
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
         alert.setTitle("Delete Ingredient");

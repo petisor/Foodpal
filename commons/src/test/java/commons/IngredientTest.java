@@ -22,12 +22,10 @@ public class IngredientTest {
 
         Set<Recipe> recipeSet = new HashSet<>();
         recipeSet.add(recipe);
-        ingredient.setRecipes(recipeSet);
 
         assertEquals(1L, ingredient.getId());
         assertEquals("apple", ingredient.getName());
         assertEquals(nv, ingredient.getNutritionalValue());
-        assertEquals(recipeSet, ingredient.getRecipes());
     }
 
     @Test
@@ -76,6 +74,8 @@ public class IngredientTest {
         Ingredient ingredient1 = new Ingredient("meow", nutritionalValue1);
         NutritionalValue nutritionalValue2 = new NutritionalValue(10, 14, 4);
         Ingredient ingredient2 = new Ingredient("pisici", nutritionalValue2);
+        ingredient1.setId(1l);
+        ingredient2.setId(2l);
         assertNotEquals(ingredient1.hashCode(), ingredient2.hashCode());
     }
 

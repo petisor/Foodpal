@@ -2,6 +2,7 @@ package client.scenes;
 
 import commons.Ingredient;
 import commons.NutritionalValue;
+import commons.RecipeIngredient;
 import commons.Unit;
 import javafx.application.Platform;
 import javafx.scene.Scene;
@@ -33,7 +34,7 @@ public class AddEditIngredientTest extends ApplicationTest {
     @Test
     void testAddIngredientDialog() {
         FxRobot robot = new FxRobot();
-        AtomicReference<Ingredient> result = new AtomicReference<>();
+        AtomicReference<RecipeIngredient> result = new AtomicReference<>();
 
         Platform.runLater(() -> {
             result.set(controller.addIngredient());
@@ -51,9 +52,9 @@ public class AddEditIngredientTest extends ApplicationTest {
 
         WaitForAsyncUtils.waitForFxEvents();
 
-        Ingredient ingredient = result.get();
+        RecipeIngredient ingredient = result.get();
         assertNotNull(ingredient);
-        assertEquals("Sugar", ingredient.getName());
+        assertEquals("Sugar", ingredient.getIngredientName());
         assertEquals(50, ingredient.getAmount());
         assertEquals(Unit.Gram, ingredient.getUnit());
         assertEquals(0, ingredient.getNutritionalValue().getFat());
@@ -69,10 +70,9 @@ public class AddEditIngredientTest extends ApplicationTest {
                 "Butter",
                 new NutritionalValue(80, 1, 0)
         );
-        ingredient.setAmount(20);
-        ingredient.setUnit(Unit.Gram);
+        RecipeIngredient ri=new RecipeIngredient(20,ingredient,Unit.Gram);
 
-        Platform.runLater(() -> controller.editIngredient(ingredient));
+        Platform.runLater(() -> controller.editIngredient(ri));
         WaitForAsyncUtils.waitForFxEvents();
 
         TextField nameField = robot.lookup(".text-field").nth(0).query();
@@ -88,10 +88,10 @@ public class AddEditIngredientTest extends ApplicationTest {
         robot.clickOn(amountField).eraseText(amountField.getText().length()).write("10");
         robot.clickOn("OK");
 
-        assertEquals("Olive Oil", ingredient.getName());
-        assertEquals(10, ingredient.getAmount());
-        assertEquals(100, ingredient.getNutritionalValue().getFat());
-        assertEquals(0, ingredient.getNutritionalValue().getProtein());
-        assertEquals(0, ingredient.getNutritionalValue().getCarbohydrates());
+        assertEquals("Olive Oil", ri.getIngredientName());
+        assertEquals(10, ri.getAmount());
+        assertEquals(100, ri.getNutritionalValue().getFat());
+        assertEquals(0, ri.getNutritionalValue().getProtein());
+        assertEquals(0, ri.getNutritionalValue().getCarbohydrates());
     }
 }

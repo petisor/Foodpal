@@ -1,8 +1,8 @@
 package server.api;
 
-import commons.Ingredient;
 import commons.PreparationStep;
 import commons.Recipe;
+import commons.RecipeIngredient;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import server.database.RecipeRepository;
@@ -104,9 +104,9 @@ public class RecipeController {
             // Combine all ingredients
             StringBuilder ingredientsBuilder = new StringBuilder();
             if (recipe.getIngredients() != null) {
-                for (Ingredient ing : recipe.getIngredients()) {
-                    if (ing != null && ing.getName() != null) {
-                        ingredientsBuilder.append(ing.getName().toLowerCase()).append(" ");
+                for (RecipeIngredient ing : recipe.getIngredients()) {
+                    if (ing != null && ing.getIngredientName() != null) {
+                        ingredientsBuilder.append(ing.getIngredientName().toLowerCase()).append(" ");
                     }
                 }
             }

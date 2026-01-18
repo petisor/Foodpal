@@ -40,13 +40,14 @@ public class RecipeCloneTest {
         // Add ingredient and test cloning propagation
         NutritionalValue nv =  new NutritionalValue(1.0, 2.0, 50.0);
         Ingredient ingredient = new Ingredient("Flour", nv);
-        original.addIngredient(ingredient);
+        RecipeIngredient ri=new RecipeIngredient(1,ingredient,Unit.Gram);
+        original.addIngredient(ingredient,1,Unit.Gram);
 
         Recipe cloneWithIngredient = new Recipe(original.getTitle(), original.getDescription(), original.getCreatedBy());
         cloneWithIngredient.setFavorite(original.isFavorite());
-        for (Ingredient i : original.getIngredients()) {
-            Ingredient copy = new Ingredient(i.getName(), i.getNutritionalValue());
-            cloneWithIngredient.addIngredient(copy);
+        for (RecipeIngredient i : original.getIngredients()) {
+            Ingredient copy = new Ingredient(i.getIngredientName(), i.getNutritionalValue());
+            cloneWithIngredient.addIngredient(copy,i.getAmount(),i.getUnit());
         }
         recipeMap.put(cloneWithIngredient.getTitle() + "_2", cloneWithIngredient);
 

@@ -52,7 +52,7 @@ public class RecipesCtrl implements Initializable {
     @FXML
     private Label recipeName;
     @FXML
-    private ListView<Ingredient> ingredientList;
+    private ListView<RecipeIngredient> ingredientList;
     @FXML
     private ListView<String> preparationList;
     @FXML
@@ -139,7 +139,7 @@ public class RecipesCtrl implements Initializable {
         });
         ingredientList.setCellFactory(lv -> new ListCell<>() {
             @Override
-            protected void updateItem(Ingredient item, boolean empty) {
+            protected void updateItem(RecipeIngredient item, boolean empty) {
                 super.updateItem(item, empty);
                 if (empty || item == null) {
                     setText(null);
@@ -338,9 +338,9 @@ public class RecipesCtrl implements Initializable {
         if (selectedRecipe == null) {
             return;
         }
-        Ingredient ingredient=addDelIngredientCtrl.addIngredient();
+        RecipeIngredient ingredient=addDelIngredientCtrl.addIngredient();
         if (ingredient != null) {
-            selectedRecipe.addIngredient(ingredient);
+            selectedRecipe.addIngredient(ingredient.getIngredient(), ingredient.getAmount(), ingredient.getUnit());
             refreshIngredientDisplay(selectedRecipe);
            // editUpdateRecipeCtrl.UpdateRecipe(selectedRecipe);//this will need to be changed after the ingredients are linked properly
         }
@@ -352,7 +352,7 @@ public class RecipesCtrl implements Initializable {
         if (selectedRecipe == null) {
             return;
         }
-        Ingredient ingredient=getSelectedIngredient();
+        RecipeIngredient ingredient=getSelectedIngredient();
         if (ingredient != null) {
             selectedRecipe.removeIngredient(ingredient);
             refreshIngredientDisplay(selectedRecipe);
@@ -361,7 +361,7 @@ public class RecipesCtrl implements Initializable {
     @FXML
     private void clickEditIngredient() {
         Recipe selectedRecipe = getSelectedRecipe();
-        Ingredient ingredient = getSelectedIngredient();
+        RecipeIngredient ingredient = getSelectedIngredient();
 
         if (selectedRecipe == null || ingredient == null) return;
 
@@ -481,7 +481,7 @@ public class RecipesCtrl implements Initializable {
         // I believe with only this it should work
         return recipeList.getSelectionModel().getSelectedItem();
     }
-    private Ingredient getSelectedIngredient()
+    private RecipeIngredient getSelectedIngredient()
     {
         return ingredientList.getSelectionModel().getSelectedItem();
     }
@@ -782,12 +782,12 @@ public class RecipesCtrl implements Initializable {
      * @param ing Gets an ingredient line that has its unit and value
      * @return returns an ingredient line with its normalized value if normalization applies
      */
-    private String normalizeUnitDisplay(Ingredient ing) {
+    private String normalizeUnitDisplay(RecipeIngredient ing) {
         if (ing == null) return "";
 
         double value = ing.getAmount();
         Unit unit = ing.getUnit();
-        String name = ing.getName();
+        String name = ing.getIngredientName();
         switch (unit) {
             case Gram -> {
                 if (value >= 1000)

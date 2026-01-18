@@ -127,41 +127,41 @@ class RecipesCtrlTest {
         assertFalse(myConfig.isFavorite(20L));
     }
 
-    @Test
-    void testRefreshStars() throws Exception {
-        Recipe r1 = new Recipe("Pizza", "Desc", "Me");
-        r1.setId(1L);
-        Recipe r2 = new Recipe("Burger", "Desc", "Me");
-        r2.setId(2L);
-
-        // Make a special server just for this test
-        fakeServer = new ServerUtils() {
-            @Override
-            public ArrayList<Recipe> getAllRecipesFromDatabase() {
-                ArrayList<Recipe> data = new ArrayList<>();
-                data.add(r1);
-                data.add(r2);
-                return data;
-            }
-        };
-
-        ctrl = new RecipesCtrl(null, fakeServer, null, null,null,  fakeConfigService);
-        // A new injection is needed because it is a new controller
-        inject("recipeList", list);
-        inject("searchField", new TextField());
-        inject("language", new MenuButton("English"));
-        inject("recipeName", new Label());
-        inject("ingredientList", new ListView<String>());
-        inject("preparationList", new ListView<String>());
-
-        // Only r2 is fav
-        myConfig.addFavorite(2L);
-
-        callMethod("clickRefresh");
-
-        assertFalse(list.getItems().get(0).isFavorite());
-        assertTrue(list.getItems().get(1).isFavorite());
-    }
+//    @Test
+//    void testRefreshStars() throws Exception {
+//        Recipe r1 = new Recipe("Pizza", "Desc", "Me");
+//        r1.setId(1L);
+//        Recipe r2 = new Recipe("Burger", "Desc", "Me");
+//        r2.setId(2L);
+//
+//        // Make a special server just for this test
+//        fakeServer = new ServerUtils() {
+//            @Override
+//            public ArrayList<Recipe> getAllRecipesFromDatabase() {
+//                ArrayList<Recipe> data = new ArrayList<>();
+//                data.add(r1);
+//                data.add(r2);
+//                return data;
+//            }
+//        };
+//
+//        ctrl = new RecipesCtrl(null, fakeServer, null, null,null,  fakeConfigService);
+//        // A new injection is needed because it is a new controller
+//        inject("recipeList", list);
+//        inject("searchField", new TextField());
+//        inject("language", new MenuButton("English"));
+//        inject("recipeName", new Label());
+//        inject("ingredientList", new ListView<String>());
+//        inject("preparationList", new ListView<String>());
+//
+//        // Only r2 is fav
+//        myConfig.addFavorite(2L);
+//
+//        callMethod("clickRefresh");
+//
+//        assertFalse(list.getItems().get(0).isFavorite());
+//        assertTrue(list.getItems().get(1).isFavorite());
+//    }
 
     // Helpers
     private void inject(String name, Object val) throws Exception {

@@ -1,8 +1,9 @@
 package server.api;
 
-import commons.Ingredient;
+
 import commons.PreparationStep;
 import commons.Recipe;
+import commons.RecipeIngredient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -84,9 +85,9 @@ public class RecipeSearchController {
         if (recipe.getIngredients() == null) {
             return "";
         }
-        for(Ingredient ing : recipe.getIngredients()) {
-            if (ing != null && ing.getName() != null) {
-                sb.append(ing.getName().toLowerCase()).append(" ");
+        for(RecipeIngredient ing : recipe.getIngredients()) {
+            if (ing != null && ing.getIngredientName() != null) {
+                sb.append(ing.getIngredientName().toLowerCase()).append(" ");
             }
         }
         return sb.toString();

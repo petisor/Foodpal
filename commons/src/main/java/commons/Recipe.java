@@ -5,19 +5,20 @@ import jakarta.persistence.*;
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
 import java.util.*;
 
 @Entity
 public class Recipe {
+
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
-    private long id;private String title;
+    private long id;
+
+    private String title;
     private boolean favorite;
     private String createdBy;
     private String description;
+    private String language;
 
     @Transient
     private double scaleFactor = 1.0;
@@ -25,153 +26,125 @@ public class Recipe {
     @Transient
     private int servings = 1;
 
-    private String language;
 
-    @ManyToMany
-    @JoinTable(
-            name = "recipe_ingredient",
-            joinColumns = @JoinColumn(name = "recipe_id"),
-            inverseJoinColumns = @JoinColumn(name = "ingredient_id")
+    @ElementCollection
+    @CollectionTable(
+            name = "recipe_ingredients",
+            joinColumns = @JoinColumn(name = "recipe_id")
     )
-    private Set<Ingredient> ingredients = new HashSet<>();
+    private List<RecipeIngredient> ingredients = new ArrayList<>();
+
 
     @OneToMany(mappedBy = "recipe", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PreparationStep> steps = new ArrayList<>();
 
-    public Recipe() {
-        // JAX-RS / Jackson needs this
-    }
+    public Recipe() {}
 
     public Recipe(String title, String description, String createdBy) {
         this.title = title;
         this.favorite = false;
         this.createdBy = createdBy;
         this.description = description;
-        this.language="English"; //set the default for english
-        this.favorite=false;
+        this.language = "English";
     }
 
-    public double getScaleFactor() {
-        return scaleFactor;
-    }
-
-    public void setScaleFactor(double scaleFactor) {
-        if(scaleFactor > 0) {
-            this.scaleFactor = scaleFactor;
-        }
-    }
-
-    public int getServings() {
-        return servings;
-    }
-
-    public void setServings(int servings) {
-        if(servings > 0) {
-            this.servings = servings;
-        }
-    }
 
     public long getId() { return id; }
+
+    public String getTitle() { return title; }
+
+    public void setTitle(String title) { this.title = title; }
+
+    public boolean isFavorite() { return favorite; }
+
+    public void setFavorite(boolean favorite) { this.favorite = favorite; }
+
+    public String getCreatedBy() { return createdBy; }
+
+    public void setCreatedBy(String createdBy) { this.createdBy = createdBy; }
+
+    public String getDescription() { return description; }
+
+    public void setDescription(String description) { this.description = description; }
+
+    public String getLanguage() { return language; }
+
+    public String setLanguage(String language) {
+        return this.language = language;
+    }
+
+    public double getScaleFactor() { return scaleFactor; }
+
+    public void setScaleFactor(double scaleFactor) {
+        if (scaleFactor > 0) this.scaleFactor = scaleFactor;
+    }
+
+    public int getServings() { return servings; }
+
+    public void setServings(int servings) {
+        if (servings > 0) this.servings = servings;
+    }
+
     public void setId(long id) {
         this.id = id;
     }
 
-    public String getLanguage(){
-        return language;
-    }
-    public String setLanguage(String language){
-        return this.language=language;
-    }
-    public void setIngredients(List<Ingredient> ingredients) {
-        for(int i=0;i<ingredients.size();i++) {
-            addIngredient(ingredients.get(i));
-        }
-    }
-
-    public String getTitle() {
-        return title;
-    }
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
-    public boolean isFavorite() {
-        return favorite;
-    }
-
-    public void setFavorite(boolean favorite) {
-        this.favorite = favorite;
-    }
-
-
-    public String getCreatedBy() {
-        return createdBy;
-    }
-
-    public void setCreatedBy(String createdBy) {
-        this.createdBy = createdBy;
-    }
-
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public Set<Ingredient> getIngredients() {
+    public List<RecipeIngredient> getIngredients() {
         return ingredients;
     }
+
+    public void addIngredient(Ingredient ingredient, double amount, Unit unit) {
+        ingredients.add(new RecipeIngredient(amount, ingredient, unit));
+    }
+
+    public void removeIngredient(RecipeIngredient ingredient) {
+        ingredients.remove(ingredient);
+    }
+
 
     public List<PreparationStep> getSteps() {
         return steps;
     }
 
-    public void addIngredient(Ingredient ingredient) {
-        ingredients.add(ingredient);
-        ingredient.getRecipes().add(this);
-    }
-
-
-    public void removeIngredient(Ingredient ingredient) {
-        ingredients.remove(ingredient);
-        ingredient.setRecipes(null);
-    }
-    public void addStep(PreparationStep step){
+    public void addStep(PreparationStep step) {
         steps.add(step);
         step.setRecipe(this);
     }
+
     public void removeStep(PreparationStep step) {
         steps.remove(step);
         step.setRecipe(null);
     }
+
+
     @JsonIgnore
     public NutritionalValue getScaledNutritionalValue() {
-        if(ingredients == null || ingredients.isEmpty()) {
-            return new NutritionalValue(0,0,0);
+        if (ingredients.isEmpty()) {
+            return new NutritionalValue(0, 0, 0);
         }
 
-        double totalFat = 0;
-        double totalProtein = 0;
-        double totalCarbs = 0;
+        double fat = 0;
+        double protein = 0;
+        double carbs = 0;
 
-        for (Ingredient ing : ingredients) {
-            if (ing == null || ing.getNutritionalValue() == null) continue;
-            NutritionalValue nv = ing.getScaledNutritionalValue(scaleFactor);
-            totalFat += nv.getFat();
-            totalProtein += nv.getProtein();
-            totalCarbs += nv.getCarbohydrates();
+        for (RecipeIngredient ri : ingredients) {
+            NutritionalValue nv = ri.getNutritionalValue();
+            if (nv == null) continue;
+
+            double factor = (ri.getAmount() / 100.0) * scaleFactor;
+
+            fat += nv.getFat() * factor;
+            protein += nv.getProtein() * factor;
+            carbs += nv.getCarbohydrates() * factor;
         }
 
         if (servings > 0) {
-            totalFat /= servings;
-            totalProtein /= servings;
-            totalCarbs /= servings;
+            fat /= servings;
+            protein /= servings;
+            carbs /= servings;
         }
 
-        return new NutritionalValue(totalFat, totalProtein, totalCarbs);
+        return new NutritionalValue(fat, protein, carbs);
     }
 
     public void resetScaling() {
@@ -179,45 +152,37 @@ public class Recipe {
         this.servings = 1;
     }
 
+
     public void saveToDownloads() {
-        // Get the user's Desktop path using getProperty
         String userHome = System.getProperty("user.home");
         String safeName = title.replaceAll("[^a-zA-Z0-9\\-_ ]", "_");
         String filePath = userHome + "/Downloads/" + safeName + ".txt";
 
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
             writer.write(this.toString());
-            System.out.println("Recipe saved to Downloads: " + filePath);
         } catch (IOException e) {
             System.err.println("Error writing recipe to file: " + e.getMessage());
         }
     }
 
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (!(o instanceof Recipe)) return false;
         Recipe recipe = (Recipe) o;
-        return id == recipe.id && favorite == recipe.favorite && Objects.equals(title, recipe.title) && Objects.equals(createdBy, recipe.createdBy) && Objects.equals(description, recipe.description);
+        return id == recipe.id;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, title, favorite, createdBy, description);
+        return Objects.hash(id);
     }
 
-    @Override
-    public String toString() {
-        StringBuilder sb = new StringBuilder();
+    public void setIngredients(List<Ingredient> flour) {
+        for (Ingredient ingredient : flour) {
+            RecipeIngredient r=new RecipeIngredient(1,ingredient,Unit.Gram);
+        }//only for testing purpouses
 
-        sb.append("Recipe: ").append(title).append("\n");
-        sb.append("Created By: ").append(createdBy).append("\n");
-        sb.append("Favorite: ").append(favorite ? "Yes" : "No").append("\n\n");
-
-        sb.append("Description:\n");
-        sb.append(description == null ? "(No description)" : description).append("\n");
-
-        return sb.toString();
     }
-
 }

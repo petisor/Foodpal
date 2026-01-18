@@ -50,11 +50,11 @@ public class ShoppingListCtrl {
             return;
         }
 
-        for (Ingredient ing : recipe.getIngredients()) {
+        for (RecipeIngredient ing : recipe.getIngredients()) {
             // Default to 1 Piece if recipe has only names (our current situation where a recipe only has names, not amount/unit)
-            ShoppingItem item = new ShoppingItem(ing, 1, Unit.Piece);
+            ShoppingItem item = new ShoppingItem(ing.getIngredient(), 1, Unit.Piece);
             shoppingList.addItem(item);
-            shoppingItems.add("1 " + Unit.Piece.getUnit() + " " + ing.getName() +
+            shoppingItems.add("1 " + Unit.Piece.getUnit() + " " + ing.getIngredientName() +
                     " (from " + recipe.getTitle() + ")");
         }
 

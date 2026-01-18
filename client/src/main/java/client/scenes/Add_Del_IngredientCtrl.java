@@ -2,6 +2,7 @@ package client.scenes;
 
 import commons.Ingredient;
 import commons.NutritionalValue;
+import commons.RecipeIngredient;
 import commons.Unit;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
@@ -11,7 +12,7 @@ import javafx.scene.layout.VBox;
 import java.util.Optional;
 
 public class Add_Del_IngredientCtrl {
-    public Ingredient addIngredient()
+    public RecipeIngredient addIngredient()
     {
         Dialog<ButtonType> dialog = new Dialog<>();
         dialog.setTitle("Add Ingredient");
@@ -68,18 +69,17 @@ public class Add_Del_IngredientCtrl {
         }
         NutritionalValue nt=new NutritionalValue(fats,proteins,carbohydrates);
         Ingredient ingredient=new Ingredient(nameField.getText(),nt);
-        ingredient.setUnit(unitChoice.getValue());
-        ingredient.setAmount(amount);
-        return ingredient;
+        RecipeIngredient ri=new RecipeIngredient(amount,ingredient,unitChoice.getValue());
+        return ri;
 
     }
-    public boolean editIngredient(Ingredient ingredient) {
+    public boolean editIngredient(RecipeIngredient ingredient) {
 
         Dialog<ButtonType> dialog = new Dialog<>();
         dialog.setTitle("Edit Ingredient");
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
 
-        TextField nameField = new TextField(ingredient.getName());
+        TextField nameField = new TextField(ingredient.getIngredientName());
         TextField fatField = new TextField(String.valueOf(ingredient.getNutritionalValue().getFat()));
         TextField proteinField = new TextField(String.valueOf(ingredient.getNutritionalValue().getProtein()));
         TextField carbohydratesField = new TextField(String.valueOf(ingredient.getNutritionalValue().getCarbohydrates()));
@@ -104,7 +104,7 @@ public class Add_Del_IngredientCtrl {
         if (result.isEmpty() || result.get() != ButtonType.OK) return false;
 
         try {
-            ingredient.setName(nameField.getText());
+            ingredient.setIngredientName(nameField.getText());
             ingredient.setAmount(Double.parseDouble(amountField.getText()));
             ingredient.setUnit(unitChoice.getValue());
 

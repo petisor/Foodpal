@@ -111,8 +111,8 @@ public class RecipeTest {
     void testScalingAffectsNutritionalValues() {
         Ingredient flour = new Ingredient("Flour", new NutritionalValue(1,2,3));
         Ingredient sugar = new Ingredient("Sugar", new NutritionalValue(2,4,6));
-        recipe.addIngredient(flour);
-        recipe.addIngredient(sugar);
+        recipe.addIngredient(flour,100,Unit.Gram);
+        recipe.addIngredient(sugar,100,Unit.Gram);
 
         recipe.setScaleFactor(2.0);
         recipe.setServings(2);

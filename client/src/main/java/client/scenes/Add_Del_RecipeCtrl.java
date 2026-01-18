@@ -1,9 +1,6 @@
 package client.scenes;
 
-import commons.Ingredient;
-import commons.NutritionalValue;
-import commons.PreparationStep;
-import commons.Recipe;
+import commons.*;
 import jakarta.ws.rs.client.ClientBuilder;
 import jakarta.ws.rs.client.Entity;
 import jakarta.ws.rs.core.MediaType;
@@ -115,7 +112,7 @@ public class Add_Del_RecipeCtrl {
         );
         cloned.setFavorite(original.isFavorite());
         //copy ingredients
-        for (Ingredient ing : original.getIngredients()) {
+        for (RecipeIngredient ing : original.getIngredients()) {
 
             //copy nutritional value per ingredient
             NutritionalValue nv = ing.getNutritionalValue();
@@ -128,8 +125,8 @@ public class Add_Del_RecipeCtrl {
                         nv.getCarbohydrates()
                 );
             }
-            Ingredient copy = new Ingredient(ing.getName(), nvCopy);
-            cloned.addIngredient(copy); // sets recipe correctly
+            RecipeIngredient copy = new RecipeIngredient(ing.getAmount(),ing.getIngredient(),ing.getUnit());
+            cloned.addIngredient(copy.getIngredient(), copy.getAmount(), copy.getUnit()); // sets recipe correctly
         }
         //copy preparation steps
         for (PreparationStep step : original.getSteps()) {

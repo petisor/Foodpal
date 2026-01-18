@@ -123,5 +123,12 @@ public class ServerUtils {
                 )
                 .getBody();
     }
-    
+
+    public int countRecipesUsingIngredient(long ingredientId) {
+        return restTemplate.getForObject(
+                SERVER + "/api/ingredients/" + ingredientId + "/usage-count",
+                Integer.class
+        );
+    }
+
 }
