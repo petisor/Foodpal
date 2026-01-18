@@ -66,12 +66,13 @@ public class Ingredient {
         if (this == o) return true;
         if (!(o instanceof Ingredient)) return false;
         Ingredient that = (Ingredient) o;
-        return Objects.equals(id, that.id);
+        return Objects.equals(name, that.name) &&
+                Objects.equals(nutritionalValue, that.nutritionalValue);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(name, nutritionalValue);
     }
 
 

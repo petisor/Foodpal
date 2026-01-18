@@ -57,11 +57,11 @@ public class ShoppingItem {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o.getClass() == ShoppingItem.class)) return false;
+        if (!(o instanceof ShoppingItem)) return false;
         ShoppingItem shoppingItem = (ShoppingItem) o;
-        return amount == shoppingItem.amount &&
+        return Double.compare(shoppingItem.amount, amount) == 0 &&
                 unit == shoppingItem.unit &&
-                ingredient.equals(shoppingItem.ingredient);
+                Objects.equals(ingredient, shoppingItem.ingredient);
     }
 
     @Override
