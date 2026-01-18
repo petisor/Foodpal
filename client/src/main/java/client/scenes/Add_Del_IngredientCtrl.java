@@ -25,6 +25,12 @@ public class Add_Del_IngredientCtrl {
         TextField amountField = new TextField();
         ChoiceBox<Unit> unitChoice = new ChoiceBox<>(FXCollections.observableArrayList(Unit.values()));
         unitChoice.setValue(Unit.Gram);
+        nameField.setId("nameField");
+        fatField.setId("fatField");
+        proteinField.setId("proteinField");
+        carbohydratesField.setId("carbsField");
+        amountField.setId("amountField");
+        unitChoice.setId("unitChoice");
 
         VBox box = new VBox(10);
         box.setStyle("-fx-padding: 10;");
