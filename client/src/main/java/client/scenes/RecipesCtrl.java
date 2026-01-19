@@ -13,6 +13,8 @@ import javafx.fxml.Initializable;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.scene.input.KeyCode;
@@ -27,6 +29,7 @@ import java.util.*;
 import com.deepl.api.Translator;
 import com.deepl.api.TextResult;
 import javafx.application.Platform;
+
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.WebSocket;
@@ -217,15 +220,49 @@ public class RecipesCtrl implements Initializable {
             language.setText(resourceBundle.getLocale().getDisplayLanguage());
         }
 
-        MenuItem english=new MenuItem("English");
-        MenuItem dutch=new MenuItem("Dutch");
-        MenuItem romanian=new MenuItem("Romanian");
+        ImageView ukFlag=getFlagIcon("/client/images/uk_flag.png");
+        ImageView nlFlag=getFlagIcon("/client/images/nl_flag.png");
+        ImageView roFlag=getFlagIcon("/client/images/ro_flag.png");
 
-        english.setOnAction(e -> primaryCtrl.changeLanguage(new Locale("en")));
-        dutch.setOnAction(e -> primaryCtrl.changeLanguage(new Locale("nl")));
-        romanian.setOnAction(e -> primaryCtrl.changeLanguage((new Locale("ro"))));
+        if(currentLocale.getLanguage().equals("nl")){
+            language.setGraphic(nlFlag);
+        } else if(currentLocale.getLanguage().equals("ro")){
+            language.setGraphic(roFlag);
+        }else {
+            language.setGraphic(ukFlag);
+        }
+        language.setText("");
+        MenuItem english=new MenuItem("", getFlagIcon("/client/images/uk_flag.png"));
+        MenuItem dutch=new MenuItem("", getFlagIcon("/client/images/nl_flag.png"));
+        MenuItem romanian=new MenuItem("", getFlagIcon("/client/images/ro_flag.png"));
+
+        english.setOnAction(e -> {
+            primaryCtrl.changeLanguage(new Locale("en"));
+            language.setGraphic(getFlagIcon("/client/images/uk_flag.png"));
+        });
+        dutch.setOnAction(e ->{
+            primaryCtrl.changeLanguage(new Locale("nl"));
+            language.setGraphic(getFlagIcon("/client/images/nl_flag.png"));
+        });
+        romanian.setOnAction(e -> {
+            primaryCtrl.changeLanguage(new Locale("ro"));
+            language.setGraphic(getFlagIcon("/client/images/ro_flag.png"));
+        });
 
         language.getItems().setAll(english, dutch, romanian);
+    }
+
+    //helper to load images clearly
+    private ImageView getFlagIcon(String path){
+        try{
+            ImageView imageView=new ImageView(new Image(getClass().getResourceAsStream(path)));
+            imageView.setFitHeight(20);
+            imageView.setFitWidth(20);
+            return imageView;
+        } catch (Exception e) {
+            System.out.println("Could not load flag icon: "+ path);
+            return null;
+        }
     }
 
     private void filterListener(){
