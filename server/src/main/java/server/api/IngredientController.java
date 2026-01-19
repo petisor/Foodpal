@@ -6,6 +6,9 @@ import commons.RecipeIngredient;
 import server.database.RecipeRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Transactional;
+import server.config.WebSocketHandler;
 import server.database.IngredientRepository;
 
 import java.util.List;
@@ -18,6 +21,9 @@ public class IngredientController {
     private final IngredientRepository repo;
 
     private final RecipeRepository recipeDb;
+
+    @Autowired
+    private WebSocketHandler webSocketHandler;
 
     public IngredientController(IngredientRepository repo, RecipeRepository recipeDb) {
         this.repo = repo;
@@ -64,13 +70,30 @@ public class IngredientController {
         return ResponseEntity.ok(saved);
     }
 
+    @Transactional
     @DeleteMapping("/{id}")
     public ResponseEntity<String> delete(@PathVariable("id") long id) {
         if (!repo.existsById(id)) {
             return ResponseEntity.notFound().build(); // return 404 if it does not exist
         }
+        List<Recipe> affected = recipeDb.findAllByIngredientId(id);
+        for (Recipe r : affected) {
+            if (r.getIngredients() == null) continue;
+
+            r.getIngredients().removeIf(ri ->
+                    ri != null && ri.getIngredientId() != null && ri.getIngredientId() == id
+            );
+        }
+        recipeDb.saveAll(affected);
+
+        if (webSocketHandler != null) {
+            for (Recipe r : affected) {
+                webSocketHandler.broadcast("UPDATE;" + r.getId() + ":" + r.getTitle());
+            }
+        }
+
         repo.deleteById(id);
-        return ResponseEntity.ok("Successfully deleted"); // found and deleted
+        return ResponseEntity.ok("Successfully deleted");
     }
 
     @PutMapping("/{id}")
@@ -98,6 +121,12 @@ public class IngredientController {
             }
 
             recipeDb.saveAll(affected);
+
+            if (webSocketHandler != null) {
+                for (Recipe r : affected) {
+                    webSocketHandler.broadcast("UPDATE:" + r.getId() + ":" + r.getTitle());
+                }
+            }
 
             return ResponseEntity.ok(saved);
 

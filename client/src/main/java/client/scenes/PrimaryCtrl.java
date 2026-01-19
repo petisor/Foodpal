@@ -24,6 +24,7 @@ public class PrimaryCtrl {
     private ShoppingListCtrl shoppingListCtrl;
     private RecipesCtrl recipesCtrl;
     private final MyFXML myFXML;
+    private IngredientsCtrl ingredientsCtrl;
 
     @Inject
     public PrimaryCtrl(MyFXML myFXML){
@@ -48,6 +49,7 @@ public class PrimaryCtrl {
 
         this.setShoppingListCtrl(shoppingList.getKey());
         this.recipesCtrl = recipes.getKey();
+        this.ingredientsCtrl = ingredients.getKey();
 
         showWelcome();
         primaryStage.show();
@@ -68,6 +70,9 @@ public class PrimaryCtrl {
 
     public void showIngredients() {
         primaryStage.setTitle("Ingredients");
+        if (ingredientsCtrl != null) {
+            ingredientsCtrl.clickRefresh();
+        }
         primaryStage.setScene(ingredientsScene);
     }
 

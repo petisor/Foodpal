@@ -19,7 +19,9 @@ import commons.Ingredient;
 import commons.PreparationStep;
 import commons.Recipe;
 import jakarta.ws.rs.ProcessingException;
+import jakarta.ws.rs.client.Client;
 import jakarta.ws.rs.client.ClientBuilder;
+import jakarta.ws.rs.client.Entity;
 import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.MediaType;
 import org.glassfish.jersey.client.ClientConfig;
@@ -36,11 +38,19 @@ public class ServerUtils {
     private static final String SERVER = "http://localhost:8080/";
 
     public Ingredient addIngredient(Ingredient ingredient) {
+
         return restTemplate.postForObject(
                 SERVER + "/api/ingredients",
                 ingredient,
                 Ingredient.class
         );
+    }
+
+    public Ingredient addIngredientToDatabase(Ingredient ingredient) {
+        var client = ClientBuilder.newClient();
+        return client.target("http://localhost:8080/api/ingredients")
+                .request(APPLICATION_JSON)
+                .post(Entity.entity(ingredient, MediaType.APPLICATION_JSON), Ingredient.class);
     }
 
     /**
