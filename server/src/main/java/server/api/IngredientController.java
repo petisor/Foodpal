@@ -1,8 +1,11 @@
 package server.api;
 
+import com.google.gson.JsonObject;
 import commons.Ingredient;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import server.config.WebSocketHandler;
 import server.database.IngredientRepository;
 
 import java.util.List;
@@ -13,6 +16,8 @@ public class IngredientController {
 
 
     private final IngredientRepository repo;
+    @Autowired
+    private WebSocketHandler webSocketHandler;
 
     public IngredientController(IngredientRepository repo) {
         this.repo = repo;
@@ -55,6 +60,12 @@ public class IngredientController {
         }
 
         Ingredient saved = repo.save(ingredient);
+
+        //send websocket refresh method
+        JsonObject message = new JsonObject();
+        message.addProperty("type", "refresh");
+        webSocketHandler.broadcastIngredients(message);
+
         return ResponseEntity.ok(saved);
     }
 
@@ -64,6 +75,11 @@ public class IngredientController {
             return ResponseEntity.notFound().build(); // return 404 if it does not exist
         }
         repo.deleteById(id);
+        //send websocket refresh method
+        JsonObject message = new JsonObject();
+        message.addProperty("type", "refresh");
+        webSocketHandler.broadcastIngredients(message);
+
         return ResponseEntity.ok("Successfully deleted"); // found and deleted
     }
 
@@ -78,6 +94,12 @@ public class IngredientController {
 
         ingredient.setId(id);
         Ingredient saved = repo.save(ingredient);
+
+        //send websocket refresh method
+        JsonObject message = new JsonObject();
+        message.addProperty("type", "refresh");
+        webSocketHandler.broadcastIngredients(message);
+
         return ResponseEntity.ok(saved);
     }
 

@@ -1,9 +1,12 @@
 package server.api;
 
+import com.google.gson.JsonObject;
 import commons.PreparationStep;
 import commons.Recipe;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import server.config.WebSocketHandler;
 import server.database.PreparationStepRepository;
 import server.database.RecipeRepository;
 
@@ -15,6 +18,8 @@ import java.util.Optional;
 public class PreparationStepController {
     private final PreparationStepRepository repo;
     private final RecipeRepository recipeRepository;
+    @Autowired
+    private WebSocketHandler webSocketHandler;
 
     public PreparationStepController(PreparationStepRepository repo, RecipeRepository recipeRepository){
         this.repo=repo;
@@ -64,6 +69,11 @@ public class PreparationStepController {
         Recipe recipe=recipeOptional.get();
         preparationStep.setRecipe(recipe);
 
+        //send websocket refresh method
+        JsonObject message = new JsonObject();
+        message.addProperty("type", "refresh");
+        webSocketHandler.broadcastSteps(message);
+
         return ResponseEntity.ok(repo.save(preparationStep));
     }
 
@@ -82,6 +92,12 @@ public class PreparationStepController {
         PreparationStep existing=repo.findById(id).get();
         existing.setDescription(preparationStep.getDescription());
         // updating the recipe link is done by the RecipeController
+
+        //send websocket refresh method
+        JsonObject message = new JsonObject();
+        message.addProperty("type", "refresh");
+        webSocketHandler.broadcastSteps(message);
+
         return ResponseEntity.ok(repo.save(existing));
     }
 
@@ -96,6 +112,12 @@ public class PreparationStepController {
             return ResponseEntity.notFound().build();
         }
         repo.deleteById(id);
+
+        //send websocket refresh method
+        JsonObject message = new JsonObject();
+        message.addProperty("type", "refresh");
+        webSocketHandler.broadcastSteps(message);
+
         return ResponseEntity.ok("Successfully deleted");
     }
 }

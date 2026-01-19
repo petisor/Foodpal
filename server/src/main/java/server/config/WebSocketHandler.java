@@ -91,16 +91,14 @@ public class WebSocketHandler extends TextWebSocketHandler {
         broadcastToComponent("list", "recipe_list", recipeList);
     }
     // Simple broadcast for seeing what you broadcast
-    public void broadcastIngredients(String recipeId, JsonObject ingredients) {
+    public void broadcastIngredients(JsonObject ingredients) {
         JsonObject message = new JsonObject();
-        message.addProperty("recipeId", recipeId);
         message.add("data", ingredients);
         broadcastToComponent("ingredients", "ingredients_update", message);
     }
     // Simple broadcast for seeing what you broadcast
-    public void broadcastSteps(String recipeId, JsonObject steps) {
+    public void broadcastSteps(JsonObject steps) {
         JsonObject message = new JsonObject();
-        message.addProperty("recipeId", recipeId);
         message.add("data", steps);
         broadcastToComponent("steps", "steps_update", message);
     }
