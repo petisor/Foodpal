@@ -1,9 +1,13 @@
 package commons;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import java.util.Objects;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 
 @Embeddable
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class RecipeIngredient {
 
 
@@ -40,6 +44,7 @@ public class RecipeIngredient {
     public void setAmount(double amount) {
         this.amount = amount;
     }
+    @JsonIgnore
     public Ingredient getIngredient() {
         Ingredient ingredient=new Ingredient(this.getIngredientName(),this.getNutritionalValue());
         return ingredient;

@@ -9,7 +9,6 @@ import java.io.Serializable;
 import java.util.*;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
-
 @Entity
 public class Recipe implements Serializable {
 
@@ -196,10 +195,12 @@ public class Recipe implements Serializable {
         return Objects.hash(id);
     }
 
-    public void setIngredients(List<Ingredient> flour) {
-        for (Ingredient ingredient : flour) {
-            RecipeIngredient r=new RecipeIngredient(1,ingredient,Unit.Gram);
-        }//only for testing purpouses
+    // the amount of time I spent to find the bug HERE like THIS is crazy
+    public void setIngredients(List<RecipeIngredient> ingredients) {
+        this.ingredients.clear();
+        if (ingredients != null) {
+            this.ingredients.addAll(ingredients);
+        }
     }
 
     @Override

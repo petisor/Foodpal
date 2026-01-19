@@ -50,11 +50,11 @@ public class AddNewIngredientCtrl {
                     new NutritionalValue(fat, protein, carbs)
             );
 
-            server.addIngredient(ingredient);
-            addedIngredient = ingredient;
+            Ingredient saved = server.addIngredient(ingredient);
+            addedIngredient = saved;
 
             if (ingredientObservableList != null) {
-                ingredientObservableList.add(ingredient);
+                ingredientObservableList.add(saved);
             }
 
             ((Stage) nameField.getScene().getWindow()).close();

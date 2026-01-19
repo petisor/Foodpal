@@ -58,6 +58,9 @@ public class RecipeController {
 
     @PutMapping("/edit")
     public ResponseEntity<Recipe> updateRecipe(@RequestBody Recipe recipe) {
+        System.out.println("Incoming ingredients count = " +
+                (recipe.getIngredients() == null ? "null" : recipe.getIngredients().size()));
+
         Optional<Recipe> maybeExisting = db.findById(recipe.getId());
         if (maybeExisting.isEmpty()) {
             return ResponseEntity.status(404).body(null);
@@ -68,6 +71,11 @@ public class RecipeController {
         existing.setFavorite(recipe.isFavorite());
         existing.setLanguage(recipe.getLanguage());
         existing.setMealType(recipe.getMealType());
+
+        existing.getIngredients().clear();
+        if (recipe.getIngredients() != null) {
+            existing.getIngredients().addAll(recipe.getIngredients());
+        }
 
         if (recipe.getSteps() != null) {
             existing.getSteps().clear();
