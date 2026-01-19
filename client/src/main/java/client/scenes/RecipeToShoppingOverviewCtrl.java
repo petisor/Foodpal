@@ -38,12 +38,21 @@ public class RecipeToShoppingOverviewCtrl {
     public void setRecipe(Recipe recipe) {
         if (recipe.getIngredients() != null) {
             for (RecipeIngredient ing : recipe.getIngredients()) {
-               ShoppingItem si= new ShoppingItem(ing.getIngredient(), ing.getAmount(), ing.getUnit());
-               String str=si.toString()+" ("+recipe.getTitle()+") ";
-               String str2= recipe.getTitle();
-                ingredientItems.add(str);
-                si.setRName(str2);
-                savedList.add(si);
+               double amount = ing.getAmount();
+               Unit unit = ing.getUnit();
+
+               if (unit != null) {
+                   amount *= recipe.getScaleFactor();
+               }
+
+               ShoppingItem si = new ShoppingItem(ing.getIngredient(), amount, unit);
+
+               String str = si.toString() + " (" + recipe.getTitle() + ") ";
+               String str2 = recipe.getTitle();
+
+               ingredientItems.add(str);
+               si.setRName(str2);
+               savedList.add(si);
             }
         }
         ingredientsListView.setItems(ingredientItems);
@@ -126,14 +135,14 @@ public class RecipeToShoppingOverviewCtrl {
             if(!item.getRName().isEmpty())
             shoppingListCtrl.getShoppingItems().add(
                     item.getAmount() + " " +
-                            item.getUnit().getUnit() + " " +
+                            item.getUnit().getDisplayUnit(item.getAmount()) + " " +
                             item.getIngredient().getName()+" ("+
                             item.getRName()+") "
             );
             else
                 shoppingListCtrl.getShoppingItems().add(
                         item.getAmount() + " " +
-                                item.getUnit().getUnit() + " " +
+                                item.getUnit().getDisplayUnit(item.getAmount()) + " " +
                                 item.getIngredient().getName()+" "
                 );
         }

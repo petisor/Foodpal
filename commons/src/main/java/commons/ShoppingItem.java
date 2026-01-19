@@ -51,7 +51,10 @@ public class ShoppingItem {
 
     @Override
     public String toString() {
-        return ingredient.getName() + " " + amount + " " + unit;
+        if (unit == null) {
+            return ingredient.getName() + " " + amount;
+        }
+        return ingredient.getName() + " " + amount + " " + unit.getDisplayUnit(amount);
     }
 
     @Override

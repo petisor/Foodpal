@@ -918,7 +918,7 @@ public class RecipesCtrl implements Initializable {
 
         Recipe r = getSelectedRecipe();
         double scale = (r== null) ? 1.0 : r.getScaleFactor();
-        if (unit != null && !unit.isInformal()) {
+        if (unit != null) {
             value *= scale;
         }
         String name = ing.getIngredientName();
@@ -944,9 +944,31 @@ public class RecipesCtrl implements Initializable {
                 return String.format("%.2f l %s", value, name);
             }
             default -> {
-                return value + " " + unit + " " + name;
+                return formatAmount(value) + " " + unit.getDisplayUnit(value) + " " + name;
             }
         }
+    }
+
+    private String formatAmount(double value) {
+        double rounded = Math.round(value * 100.0) / 100.0;
+
+        // format with 2 decimals, then trim
+        String s = Double.toString(Math.round(rounded * 100.0) / 100.0);
+
+        // remove trailing zeros: 2.00 becomes 2, 2.50 becomes 2.5
+        while(s.contains(".") && s.endsWith("0")) {
+            s = s.substring(0, s.length() -1);
+        }
+        if (s.endsWith(".")) {
+            s = s.substring(0, s.length() -1);
+        }
+
+        // fix for -0
+        if (s.equals("-0")) {
+            s = "0";
+        }
+
+        return s;
     }
 
     @FXML

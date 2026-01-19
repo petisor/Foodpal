@@ -24,6 +24,19 @@ public enum Unit {
         return measurementUnit;
     }
 
+    public String getDisplayUnit(double amount) {
+        boolean isOne = Math.abs(amount - 1.0) < 0.000001;
+
+        if (this == Piece) {
+            return isOne ? "piece" : "pieces";
+        }
+
+        if (this == Pinch) {
+            return isOne ? "pinch" : "pinches";
+        }
+        return measurementUnit;
+    }
+
     public boolean isInformal() {
         return this == Piece || this == Pinch;
     }
