@@ -28,7 +28,7 @@ public class AddEditIngredientTest extends ApplicationTest {
     private static class FakeServerUtils extends ServerUtils {
         private final ArrayList<Ingredient> db = new ArrayList<>();
 
-        public FakeServerUtils() {
+         FakeServerUtils() {
             Ingredient sugar = new Ingredient("Sugar",
                     new NutritionalValue(0, 0, 100));
             sugar.setId(1L);

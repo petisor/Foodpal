@@ -5,9 +5,41 @@
 
 <module name="Checker">
     <module name="TreeWalker">
+        <!--1) Disallow unused imports -->
         <module name="UnusedImports"/>
+
+        <!--2) Public class name must match filename -->
+        <module name="OuterTypeFilename"/>
+
+        <!--3) Modifier order (e.g. public static final) -->
+        <module name="ModifierOrder"/>
+
+        <!--4) Redundant modifiers (e.g., interface methods public) -->
+        <module name="RedundantModifier"/>
+
+        <!--5) Forbid empty statements (e.g. just a lone ;) -->
+        <module name="EmptyStatement"/>
+
+        <!--6) Disallow finalize() -->
+        <module name="NoFinalizer"/>
+
+        <!--7) Disallow unicode escapes like \r9234 -->
+        <module name="AvoidEscapedUnicodeCharacters"/>
+
     </module>
 
-    <!-- TODO: decide in your team with other checkers to add! -->
+    <!--8) Disallow TAB characters -->
+    <module name="FileTabCharacter"/>
+
+    <!--9) Line length -->
+    <module name = "LineLength">
+        <property name = "max" value="200"/>
+    </module>
+
+    <!--10) File length -->
+    <module name = "LineLength">
+        <property name = "max" value="5000"/>
+    </module>
+
 
 </module>
