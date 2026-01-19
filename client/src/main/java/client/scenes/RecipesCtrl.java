@@ -138,10 +138,10 @@ public class RecipesCtrl implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resourceBundle) {
         this.resourceBundle=resourceBundle;
+
         String lang=configService.getConfig().getAppLanguage();
         this.currentLocale=new Locale(lang);
-        System.out.println();
-        System.out.println("DEBUUUUUUUG initialize current locale: "+this.currentLocale);
+
         recipeList.setCellFactory(param -> new ListCell<Recipe>() {
             @Override
             protected void updateItem(Recipe item, boolean empty) {
@@ -325,12 +325,35 @@ public class RecipesCtrl implements Initializable {
         //updating the language filter button based on the selection
         if(languageFilter!=null)
         {
+            String noneText="None";
+            String allText="All languages";
+
+            //it shouldnt be able to be null from initialize
+            if(resourceBundle!=null){
+                if(resourceBundle.containsKey("label.none")){
+                    noneText=resourceBundle.getString("label.none");
+                }
+                if(resourceBundle.containsKey("label.all_languages")){
+                    allText=resourceBundle.getString("label.all_languages");
+                }
+            }
             if(selectedLanguages.isEmpty()){
-                languageFilter.setText("None");
-            } else if (selectedLanguages.size()==3){
-                languageFilter.setText("All Languages");
-            }else {
-                languageFilter.setText(String.join(", ", selectedLanguages));
+                languageFilter.setText(noneText);
+            }else if(selectedLanguages.size()==3){
+                languageFilter.setText(allText);
+            } else{
+                List<String> displayLanguages =new ArrayList<>();
+                for(String lang: selectedLanguages){
+                    if(lang.equals("English") && resourceBundle!=null && resourceBundle.containsKey("language.english"))
+                        displayLanguages.add(resourceBundle.getString("language.english"));
+                    else if(lang.equals("Dutch") && resourceBundle!=null && resourceBundle.containsKey("language.dutch"))
+                        displayLanguages.add(resourceBundle.getString("language.dutch"));
+                    else if(lang.equals("Romanian") && resourceBundle!=null && resourceBundle.containsKey("language.romanian"))
+                        displayLanguages.add(resourceBundle.getString("language.romanian"));
+                    else
+                        displayLanguages.add(lang);
+                }
+                languageFilter.setText(String.join(", ", displayLanguages));
             }
         }
 

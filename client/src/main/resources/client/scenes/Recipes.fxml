@@ -29,18 +29,18 @@
 
                        <MenuButton fx:id="languageFilter" text="Filter Languages">
                            <items>
-                               <CheckMenuItem fx:id="filterEnglish" text="English" />
-                               <CheckMenuItem fx:id="filterDutch" text="Dutch" />
-                               <CheckMenuItem fx:id="filterRomanian" text="Romanian" />
+                               <CheckMenuItem fx:id="filterEnglish" text="%language.english" />
+                               <CheckMenuItem fx:id="filterDutch" text="%language.dutch" />
+                               <CheckMenuItem fx:id="filterRomanian" text="%language.romanian" />
                            </items>
                        </MenuButton>
 
-                       <MenuButton fx:id="mealTypeFilter" text="Filter meal type">
+                       <MenuButton fx:id="mealTypeFilter" text="%menu.filter_meal_type">
                            <items>
-                               <CheckMenuItem fx:id="filterBreakfast" text="Breakfast" />
-                               <CheckMenuItem fx:id="filterLunch" text="Lunch" />
-                               <CheckMenuItem fx:id="filterDinner" text="Dinner" />
-                               <CheckMenuItem fx:id="filterSnack" text="Snack" />
+                               <CheckMenuItem fx:id="filterBreakfast" text="%meal.breakfast" />
+                               <CheckMenuItem fx:id="filterLunch" text="%meal.lunch" />
+                               <CheckMenuItem fx:id="filterDinner" text="%meal.dinner" />
+                               <CheckMenuItem fx:id="filterSnack" text="%meal.snack" />
                            </items>
                        </MenuButton>
                    </HBox>
