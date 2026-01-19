@@ -35,7 +35,7 @@ public class RecipeController {
      */
     @PostMapping("/")
     public ResponseEntity<Recipe> addRecipe(@RequestBody Recipe recipe) {
-        if (recipe.getTitle() == null || recipe.getDescription() == null || recipe.getCreatedBy() == null)
+        if (recipe.getTitle() == null)
             return ResponseEntity.badRequest().build();
         Recipe savedRecipe = db.save(recipe);
 
@@ -58,29 +58,34 @@ public class RecipeController {
 
     @PutMapping("/edit")
     public ResponseEntity<Recipe> updateRecipe(@RequestBody Recipe recipe) {
-        Recipe existing = db.findById(recipe.getId())
-                .orElseThrow(() -> new RuntimeException("Recipe not found"));
+        Optional<Recipe> maybeExisting = db.findById(recipe.getId());
+        if (maybeExisting.isEmpty()) {
+            return ResponseEntity.status(404).body(null);
+        }
 
+        Recipe existing = maybeExisting.get();
         existing.setTitle(recipe.getTitle());
-        existing.setDescription(recipe.getDescription());
-        existing.setCreatedBy(recipe.getCreatedBy());
         existing.setFavorite(recipe.isFavorite());
+        existing.setLanguage(recipe.getLanguage());
+        existing.setMealType(recipe.getMealType());
 
-        if(recipe.getSteps()!=null){
+        if (recipe.getSteps() != null) {
             existing.getSteps().clear();
             existing.getSteps().addAll(recipe.getSteps());
+            for (PreparationStep s : existing.getSteps()) {
+                s.setRecipe(existing);
+            }
         }
 
-        for(PreparationStep s: existing.getSteps()){
-            s.setRecipe(existing);
-        }
         Recipe updated = db.save(existing);
-        // Send WebSocket notification to all clients
+
         webSocketHandler.broadcast("UPDATE:" + updated.getId() + ":" + updated.getTitle());
         System.out.println("WebSocket broadcast: Recipe updated");
 
         return ResponseEntity.ok(updated);
     }
+
+
 
     /**
      * Search endpoint that filters recipes by title, description, ingredients, and preparation steps.
@@ -98,9 +103,6 @@ public class RecipeController {
 
         for (Recipe recipe : allRecipes) {
             String title = recipe.getTitle() == null ? "" : recipe.getTitle().toLowerCase();
-            String description = recipe.getDescription() == null ? "" : recipe.getDescription().toLowerCase();
-
-            // Combine all ingredients
             StringBuilder ingredientsBuilder = new StringBuilder();
             if (recipe.getIngredients() != null) {
                 for (RecipeIngredient ing : recipe.getIngredients()) {
@@ -110,8 +112,6 @@ public class RecipeController {
                 }
             }
             String ingredientsText = ingredientsBuilder.toString();
-
-            // Combine all preparation steps
             StringBuilder stepsBuilder = new StringBuilder();
             if (recipe.getSteps() != null) {
                 for (PreparationStep step : recipe.getSteps()) {
@@ -125,21 +125,40 @@ public class RecipeController {
             boolean match = true;
             for (String word : words) {
                 if (!(title.contains(word) ||
-                        description.contains(word) ||
                         ingredientsText.contains(word) ||
                         stepsText.contains(word))) {
                     match = false;
                     break;
                 }
             }
-
             if (match) {
                 results.add(recipe);
             }
         }
-
         return results;
     }
+    @GetMapping("/filter")
+    public List<Recipe> filterRecipes(
+            @RequestParam(required = false) String language,
+            @RequestParam(required = false) Boolean favorite,
+            @RequestParam(required = false) String mealType) { // pass as String
+
+        Recipe.MealType type = null;
+        if (mealType != null) {
+            try {
+                type = Recipe.MealType.valueOf(mealType.toUpperCase());
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
+        Recipe.MealType finalType = type;
+        return db.findAll().stream()
+                .filter(r -> language == null || r.getLanguage().equals(language))
+                .filter(r -> favorite == null || r.isFavorite() == favorite)
+                .filter(r -> finalType == null || r.getMealType() == finalType)
+                .toList();
+    }
+
+
 
     @DeleteMapping("/{id}/delete")
     public ResponseEntity<Recipe> deleteRecipe(@PathVariable long id) {
@@ -157,4 +176,47 @@ public class RecipeController {
         }
         return ResponseEntity.ok().build();
     }
+
+    /**
+     * Clones an existing recipe and saves it to the database.
+     *
+     * @param id       the ID of the recipe to clone
+     * @param newTitle the title of the cloned recipe
+     * @return the cloned recipe saved in the database
+     */
+    @PostMapping("/clone/{id}")
+    public ResponseEntity<Recipe> cloneRecipe(@PathVariable long id, @RequestParam String newTitle) {
+        Recipe original = db.findById(id).orElseThrow(() -> new RuntimeException("Recipe not found"));
+
+        Recipe clone = new Recipe();
+        clone.setTitle(newTitle);
+        clone.setFavorite(original.isFavorite());
+        clone.setLanguage(original.getLanguage());
+
+        if (original.getIngredients() != null) {
+            for (RecipeIngredient ri : original.getIngredients()) {
+                if (ri != null && ri.getIngredient() != null) {
+                    clone.addIngredient(ri.getIngredient(), ri.getAmount(), ri.getUnit());
+                }
+            }
+        }
+
+        if (original.getSteps() != null) {
+            for (PreparationStep step : original.getSteps()) {
+                if (step != null) {
+                    PreparationStep newStep = new PreparationStep(step.getDescription());
+                    clone.addStep(newStep);
+                }
+            }
+        }
+
+        Recipe savedClone = db.save(clone);
+
+        webSocketHandler.broadcast("ADD:" + savedClone.getId() + ":" + savedClone.getTitle());
+        System.out.println("WebSocket broadcast: Recipe cloned and added");
+
+        return ResponseEntity.ok(savedClone);
+    }
+
+
 }

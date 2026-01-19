@@ -12,55 +12,57 @@ import javafx.scene.layout.VBox;
 
 public class Edit_Update_RecipeCtrl {
     public Recipe editRecipe(Recipe recipe) {
+        if (recipe == null) return null;
+
         Dialog<Recipe> dialog = new Dialog<>();
         dialog.setTitle("Edit Recipe");
 
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
 
-        TextField titleField = new TextField();
-        TextArea descField = new TextArea();
-        CheckBox favouriteField = new CheckBox("Favourite(Y/N)");
-        TextField createdByField = new TextField();
-        ComboBox<String> languageField=new ComboBox<>();
-        languageField.getItems().addAll("English", "Dutch", "Romanian");
-        languageField.setPromptText("Select language");
-        languageField.getSelectionModel().select(recipe.getLanguage());
-
-        titleField.setText(recipe.getTitle());
-        descField.setText(recipe.getDescription());
+        TextField titleField = new TextField(recipe.getTitle());
+        CheckBox favouriteField = new CheckBox("Favourite?");
         favouriteField.setSelected(recipe.isFavorite());
-        createdByField.setText(recipe.getCreatedBy());
 
+        ComboBox<String> languageField = new ComboBox<>();
+        languageField.getItems().addAll("English", "Dutch", "Romanian");
+        languageField.setValue(recipe.getLanguage());
+
+        ComboBox<Recipe.MealType> mealTypeField = new ComboBox<>();
+        mealTypeField.getItems().addAll(Recipe.MealType.values());
+        mealTypeField.setValue(recipe.getMealType());
 
         titleField.setPromptText("Title");
-        descField.setPromptText("Description");
-        createdByField.setPromptText("Your name");
+        languageField.setPromptText("Select language");
+        mealTypeField.setPromptText("Select meal type");
 
         VBox box = new VBox(10);
-        box.setPadding(new Insets(10, 10, 10, 10));
-        box.getChildren().addAll(titleField, descField, favouriteField, createdByField, new Label("Language: "), languageField);
-        dialog.getDialogPane().setContent(box);
+        box.setPadding(new Insets(10));
+        box.getChildren().addAll(
+                titleField,
+                favouriteField,
+                new Label("Language:"),
+                languageField,
+                new Label("Meal Type:"),
+                mealTypeField
+        );
 
+        dialog.getDialogPane().setContent(box);
 
         dialog.setResultConverter(button -> {
             if (button == ButtonType.OK) {
-                if (titleField.getText() != null && !titleField.getText().isEmpty())
-                    recipe.setTitle(titleField.getText());
-                if (createdByField.getText() != null && !createdByField.getText().isEmpty())
-                    recipe.setCreatedBy(createdByField.getText());
-                if (descField.getText() != null && !descField.getText().isEmpty())
-                    recipe.setDescription(descField.getText());
-
+                recipe.setTitle(titleField.getText());
                 recipe.setFavorite(favouriteField.isSelected());
                 recipe.setLanguage(languageField.getValue());
+                recipe.setMealType(mealTypeField.getValue());
                 return recipe;
             }
             return null;
         });
 
-        dialog.showAndWait().ifPresent(recipe1 -> UpdateRecipe(recipe1));
+        dialog.showAndWait().ifPresent(this::UpdateRecipe);
         return dialog.getResult();
     }
+
 
     public void UpdateRecipe(Recipe recipe) {
         try {

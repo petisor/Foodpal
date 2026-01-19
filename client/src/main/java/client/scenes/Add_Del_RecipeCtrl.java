@@ -24,34 +24,33 @@ public class Add_Del_RecipeCtrl {
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
 
         TextField titleField = new TextField();
-        TextArea descField = new TextArea();
         CheckBox favouriteField = new CheckBox("Favourite?");
-        TextField createdByField = new TextField();
         // selecting the language
         ComboBox<String> languageField=new ComboBox<>();
+
+        ComboBox<Recipe.MealType> mealTypeField = new ComboBox<>();
+        mealTypeField.getItems().addAll(Recipe.MealType.values());
+        mealTypeField.setPromptText("Select meal type");
+        mealTypeField.getSelectionModel().select(Recipe.MealType.ANY);
+
         languageField.getItems().addAll("English", "Dutch", "Romanian");
         languageField.setPromptText("Select language");
         languageField.getSelectionModel().select("English"); //this is the default
 
         titleField.setPromptText("Title");
-        descField.setPromptText("Description");
-        createdByField.setPromptText("Your name");
 
         VBox box = new VBox(10);
         box.setPadding(new Insets(10, 10, 10, 10));
-        box.getChildren().addAll(titleField, descField, favouriteField, createdByField, new Label("Language: "), languageField);
+        box.getChildren().addAll(titleField, favouriteField, new Label("Language: "), languageField, new Label("Meal Type: "), mealTypeField);
         dialog.getDialogPane().setContent(box);
 
 
         dialog.setResultConverter(button -> {
             if (button == ButtonType.OK) {
-                Recipe r=new Recipe(
-                        titleField.getText(),
-                        descField.getText(),
-                        createdByField.getText()
-                );
+                Recipe r=new Recipe(titleField.getText());
                 r.setLanguage(languageField.getValue());
                 r.setFavorite(favouriteField.isSelected());
+                r.setMealType(mealTypeField.getValue());
                 return r;
             }
             return null;
@@ -109,11 +108,7 @@ public class Add_Del_RecipeCtrl {
     public Recipe cloneRecipe(Recipe original, String newTitle) {
         if (original == null) return null;
 
-        Recipe cloned = new Recipe(
-                newTitle,
-                original.getDescription(),
-                original.getCreatedBy()
-        );
+        Recipe cloned = new Recipe(newTitle);
 
         cloned.setFavorite(original.isFavorite());
         cloned.setLanguage(original.getLanguage());

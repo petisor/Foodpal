@@ -55,8 +55,6 @@ public class RecipeSearchController {
 
     private boolean matchesRecipe(Recipe recipe, String[] words) {
         String title = safeLower(recipe.getTitle());
-        String description = safeLower(recipe.getDescription());
-        String createdBy = safeLower(recipe.getCreatedBy());
 
         String ingredientsText = buildIngredientsText(recipe);
         String stepsText = buildStepsText(recipe);
@@ -67,8 +65,6 @@ public class RecipeSearchController {
             }
 
             boolean found = title.contains(word)
-                    || description.contains(word)
-                    || createdBy.contains(word)
                     || ingredientsText.contains(word)
                     || stepsText.contains(word);
 

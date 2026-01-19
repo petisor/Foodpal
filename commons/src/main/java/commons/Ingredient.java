@@ -67,6 +67,7 @@ public class Ingredient {
         if (!(o instanceof Ingredient)) return false;
         Ingredient that = (Ingredient) o;
         return Objects.equals(name, that.name) &&
+                Objects.equals(id, that.id) &&
                 Objects.equals(nutritionalValue, that.nutritionalValue);
     }
 
