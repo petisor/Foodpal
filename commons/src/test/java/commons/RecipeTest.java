@@ -16,9 +16,7 @@ public class RecipeTest {
     @BeforeEach
     void setup() {
         recipe = new Recipe(
-                "Cake",
-                "A simple cake recipe",
-                "Alice"
+                "Cake"
         );
         recipe.setId(1);
     }
@@ -26,25 +24,19 @@ public class RecipeTest {
     @Test
     void constructorCheck() {
         Recipe r = new Recipe(
-                "Pudding",
-                "vanilla pudding",
-                "Bob"
+                "Pudding"
         );
         r.setId(10);
 
         assertEquals(10, r.getId());
         assertEquals("Pudding", r.getTitle());
-        assertEquals("vanilla pudding", r.getDescription());
-        assertEquals("Bob", r.getCreatedBy());
         assertFalse(r.isFavorite());
     }
 
     @Test
     void testEqualsDifferentId() {
         Recipe other = new Recipe(
-                "Cake",
-                "A simple cake recipe",
-                "Alice"
+                "Cake"
         );
         other.setId(2);
 
@@ -54,9 +46,7 @@ public class RecipeTest {
     @Test
     void testEqualsSameId() {
         Recipe other = new Recipe(
-                "NotCake",
-                "Different description",
-                "Bob"
+                "NotCake"
         );
         other.setId(1);
 
@@ -65,7 +55,6 @@ public class RecipeTest {
 
     @Test
     void testDownloadsWritesFile() throws IOException {
-        // Create temp directory to act as fake "home"
         File tempDir = Files.createTempDirectory("testHome").toFile();
         System.setProperty("user.home", tempDir.getAbsolutePath());
 
@@ -73,16 +62,19 @@ public class RecipeTest {
         assertTrue(downloadsDir.mkdirs() || downloadsDir.exists(),
                 "Downloads folder should exist");
 
-        recipe.saveToDownloads();
+        recipe.setTitle("Cake");
+
+        boolean saved = recipe.saveToDownloads();
+        assertTrue(saved, "saveToDownloads should return true");
 
         File expectedFile = new File(downloadsDir, "Cake.txt");
         assertTrue(expectedFile.exists(), "Recipe file should be created");
 
-        // Fix: content may now contain Recipe@hash unless toString() is overridden
         String content = Files.readString(expectedFile.toPath());
-        assertTrue(content.contains("Cake") || content.contains("Recipe"));
-        assertTrue(content.contains("A simple cake recipe") || content.contains("Recipe"));
+
+        assertTrue(content.contains("Title: Cake"));
     }
+
 
     @Test
     void testScalingAffectsNutritionalValues() {

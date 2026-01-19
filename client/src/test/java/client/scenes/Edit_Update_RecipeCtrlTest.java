@@ -31,8 +31,7 @@ public class Edit_Update_RecipeCtrlTest extends ApplicationTest {
         controller = new TestEditUpdateRecipeCtrl();
         recipe = new Recipe();
         recipe.setTitle("Old Title");
-        recipe.setDescription("Old Description");
-        recipe.setCreatedBy("Alice");
+
         recipe.setFavorite(false);
         recipe.setLanguage("English");
 
@@ -54,16 +53,12 @@ public class Edit_Update_RecipeCtrlTest extends ApplicationTest {
         ComboBox<?> languageField = robot.lookup(".combo-box").query();
 
         robot.clickOn(titleField).eraseText(titleField.getText().length()).write("New Title");
-        robot.clickOn(descField).eraseText(descField.getText().length()).write("New Description");
         robot.clickOn(favouriteField);
-        robot.clickOn(createdByField).eraseText(createdByField.getText().length()).write("Bob");
         robot.clickOn(languageField).clickOn("Dutch");
 
         robot.clickOn("OK");
 
         assertEquals("New Title", recipe.getTitle());
-        assertEquals("New Description", recipe.getDescription());
-        assertEquals("Bob", recipe.getCreatedBy());
         assertTrue(recipe.isFavorite());
         assertEquals("Dutch", recipe.getLanguage());
     }

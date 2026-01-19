@@ -68,8 +68,6 @@ public class AddRecipeTest extends ApplicationTest {
 
         assertNotNull(result);
         assertEquals("Test Recipe", result.getTitle());
-        assertEquals("Delicious test description", result.getDescription());
-        assertEquals("Someone", result.getCreatedBy());
         assertEquals("Dutch", result.getLanguage());
         assertTrue(result.isFavorite());
     }

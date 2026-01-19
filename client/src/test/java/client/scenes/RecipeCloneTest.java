@@ -19,11 +19,11 @@ public class RecipeCloneTest {
 
     @Test
     void testManualCloneSingleRecipe() {
-        Recipe original = new Recipe("Pancakes", "Fluffy pancakes", "Alice");
+        Recipe original = new Recipe("Pancakes");
         original.setFavorite(true);
 
         // Manual clone
-        Recipe clone = new Recipe(original.getTitle(), original.getDescription(), original.getCreatedBy());
+        Recipe clone = new Recipe(original.getTitle());
         clone.setFavorite(original.isFavorite());
 
         recipeMap.put(clone.getTitle(), clone);
@@ -32,8 +32,6 @@ public class RecipeCloneTest {
         assertTrue(recipeMap.containsKey("Pancakes"));
         Recipe retrieved = recipeMap.get("Pancakes");
         assertEquals(original.getTitle(), retrieved.getTitle());
-        assertEquals(original.getDescription(), retrieved.getDescription());
-        assertEquals(original.getCreatedBy(), retrieved.getCreatedBy());
         assertEquals(original.isFavorite(), retrieved.isFavorite());
         assertNotSame(original, retrieved);
 
@@ -43,7 +41,7 @@ public class RecipeCloneTest {
         RecipeIngredient ri=new RecipeIngredient(1,ingredient,Unit.Gram);
         original.addIngredient(ingredient,1,Unit.Gram);
 
-        Recipe cloneWithIngredient = new Recipe(original.getTitle(), original.getDescription(), original.getCreatedBy());
+        Recipe cloneWithIngredient = new Recipe(original.getTitle());
         cloneWithIngredient.setFavorite(original.isFavorite());
         for (RecipeIngredient i : original.getIngredients()) {
             Ingredient copy = new Ingredient(i.getIngredientName(), i.getNutritionalValue());
@@ -54,16 +52,9 @@ public class RecipeCloneTest {
         Recipe retrieved2 = recipeMap.get("Pancakes_2");
         assertEquals(original.getIngredients().size(), retrieved2.getIngredients().size());
 
-        // Add description variations
-        Recipe original2 = new Recipe("Omelette", null, "Bob");
-        Recipe clone2 = new Recipe(original2.getTitle(), original2.getDescription(), original2.getCreatedBy());
-        recipeMap.put(clone2.getTitle(), clone2);
-        Recipe retrievedClone2 = recipeMap.get("Omelette");
-        assertNull(retrievedClone2.getDescription());
-        assertEquals(original2.getCreatedBy(), retrievedClone2.getCreatedBy());
 
         // Test multiple clones with same title
-        Recipe clone3 = new Recipe(original.getTitle(), original.getDescription(), original.getCreatedBy());
+        Recipe clone3 = new Recipe(original.getTitle());
         clone3.setFavorite(false);
         recipeMap.put(clone3.getTitle() + "_3", clone3);
 
@@ -73,26 +64,23 @@ public class RecipeCloneTest {
         assertFalse(retrieved3.isFavorite());
 
         // Test map does not overwrite existing clones
-        Recipe clone4 = new Recipe(original.getTitle(), original.getDescription(), original.getCreatedBy());
+        Recipe clone4 = new Recipe(original.getTitle());
         recipeMap.putIfAbsent(clone4.getTitle(), clone4);
         assertEquals(retrieved.getTitle(), recipeMap.get("Pancakes").getTitle());
 
         // Test map size
-        assertEquals(4, recipeMap.size());
+        assertEquals(3, recipeMap.size());
 
         // Verify all recipes in map
         for (String key : recipeMap.keySet()) {
             Recipe r = recipeMap.get(key);
             assertNotNull(r.getTitle());
-            assertNotNull(r.getCreatedBy());
         }
 
         // Test manual cloning with empty fields
-        Recipe emptyRecipe = new Recipe("", "", "");
-        Recipe cloneEmpty = new Recipe(emptyRecipe.getTitle(), emptyRecipe.getDescription(), emptyRecipe.getCreatedBy());
+        Recipe emptyRecipe = new Recipe("");
+        Recipe cloneEmpty = new Recipe(emptyRecipe.getTitle());
         recipeMap.put("EmptyClone", cloneEmpty);
         assertEquals("", recipeMap.get("EmptyClone").getTitle());
-        assertEquals("", recipeMap.get("EmptyClone").getDescription());
-        assertEquals("", recipeMap.get("EmptyClone").getCreatedBy());
     }
 }

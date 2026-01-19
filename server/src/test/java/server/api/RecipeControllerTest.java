@@ -38,7 +38,7 @@ class RecipeControllerTest {
 
     @Test
     void addRecipe_success() throws Exception {
-        Recipe recipe = new Recipe("Pizza", "Nice pizza", "me");
+        Recipe recipe = new Recipe("Pizza");
 
         Mockito.when(db.save(Mockito.any(Recipe.class)))
                 .thenReturn(recipe);
@@ -52,7 +52,7 @@ class RecipeControllerTest {
 
     @Test
     void addRecipe_badRequest() throws Exception {
-        Recipe invalid = new Recipe(null, null, null);
+        Recipe invalid = new Recipe(null);
 
         mockMvc.perform(post("/api/recipe/")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -64,8 +64,8 @@ class RecipeControllerTest {
     @Test
     void getAllRecipes() throws Exception {
         Mockito.when(db.findAll()).thenReturn(List.of(
-                new Recipe("Pizza", "Desc", "me"),
-                new Recipe("Cake", "Desc", "me")
+                new Recipe("Pizza"),
+                new Recipe("Cake")
         ));
 
         mockMvc.perform(get("/api/recipe/view_all"))
@@ -75,10 +75,10 @@ class RecipeControllerTest {
 
     @Test
     void updateRecipe_success() throws Exception {
-        Recipe existing = new Recipe("Old", "Old desc", "me");
+        Recipe existing = new Recipe("Old");
         existing.setId(1);
 
-        Recipe updated = new Recipe("New", "New desc", "me");
+        Recipe updated = new Recipe("New");
         updated.setId(1);
 
         Mockito.when(db.findById(1L)).thenReturn(Optional.of(existing));

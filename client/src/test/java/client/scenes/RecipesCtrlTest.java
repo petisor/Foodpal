@@ -97,7 +97,7 @@ class RecipesCtrlTest {
 
     @Test
     void testFaving() throws Exception {
-        Recipe r = new Recipe("Pizza", "Yum", "Mario");
+        Recipe r = new Recipe("Pizza");
         r.setId(10L);
         r.setFavorite(false);
 
@@ -112,7 +112,7 @@ class RecipesCtrlTest {
 
     @Test
     void testUnfaving() throws Exception {
-        Recipe r = new Recipe("Soup", "Hot", "Luigi");
+        Recipe r = new Recipe("Soup");
         r.setId(20L);
         r.setFavorite(true);
 

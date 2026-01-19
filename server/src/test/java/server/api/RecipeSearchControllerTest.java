@@ -30,8 +30,8 @@ public class RecipeSearchControllerTest {
     @Test
     void SearchNoQueryReturnsAll() throws Exception {
         Mockito.when(db.findAll()).thenReturn(List.of(
-                new Recipe("Pizza", "Humus", "tester"),
-                new Recipe("Cake", "Cheese cake", "tester")
+                new Recipe("Pizza"),
+                new Recipe("Cake")
         ));
 
         mockMvc.perform(get("/api/search/recipes"))
@@ -42,8 +42,8 @@ public class RecipeSearchControllerTest {
     @Test
     void searchMatchesTitle() throws Exception {
         Mockito.when(db.findAll()).thenReturn(List.of(
-                new Recipe("Pizza", "Meat pizza", "tester"),
-                new Recipe("Cake", "Carrot cake", "tester")
+                new Recipe("Pizza"),
+                new Recipe("Cake")
         ));
 
         mockMvc.perform(get("/api/search/recipes")
@@ -57,11 +57,11 @@ public class RecipeSearchControllerTest {
 
     @Test
     void searchMultiTermAndMatchesAcrossIngredientAndStep() throws Exception {
-        Recipe hummus = new Recipe("Hummus", "Tasty Hummus", "lebanese tester");
+        Recipe hummus = new Recipe("Hummus");
         hummus.getIngredients().add(new RecipeIngredient( 1.00,new Ingredient("Chickpeas", new NutritionalValue(0,0,0)), Unit.Gram));
         hummus.getSteps().add(new PreparationStep("Grind chickpeas"));
 
-        Recipe salad = new Recipe("Chickpea Salad", "delicious salad", "lebanese tester");
+        Recipe salad = new Recipe("Chickpea Salad");
         salad.getIngredients().add(new RecipeIngredient( 1.00,new Ingredient("Chickpeas", new NutritionalValue(0,0,0)), Unit.Gram));
         salad.getSteps().add(new PreparationStep("mix it in the bowl"));
 

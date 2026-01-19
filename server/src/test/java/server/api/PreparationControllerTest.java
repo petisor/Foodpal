@@ -45,7 +45,7 @@ public class PreparationControllerTest {
     @Test
     void addStep_success() throws Exception{
         long recipeId=10L;
-        Recipe recipe=new Recipe("Baklava", "a", "me");
+        Recipe recipe=new Recipe("Baklava");
         recipe.setId(recipeId);
 
         PreparationStep addedStep=new PreparationStep("make it");

@@ -27,7 +27,6 @@ import org.springframework.web.client.RestTemplate;
 
 import java.net.ConnectException;
 import java.util.ArrayList;
-
 import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 
 

@@ -54,6 +54,9 @@ public class IngredientsCtrl {
     private TextField carbsField;
 
     @FXML
+    private Label kcalTextLabel;
+
+    @FXML
     private Label kcalLabel;
 
     @FXML
@@ -166,7 +169,11 @@ public class IngredientsCtrl {
         carbsField.setVisible(false);
 
         int recipeCount = getRecipeUsageCount(ingredient);
-        usedInRecipesLabel.setText("Used in " + recipeCount + " recipe(s)");
+        usedInRecipesLabel.setText(
+                ingredient.getId() == null
+                        ? "Not yet used in any recipe"
+                        : "Used in " + recipeCount + " recipe(s)"
+        );
     }
 
 
@@ -242,7 +249,7 @@ public class IngredientsCtrl {
     }
 
     private int getRecipeUsageCount(Ingredient ingredient) {
-        if (ingredient == null || ingredient.getId() == 0) {
+        if (ingredient == null || ingredient.getId() == null) {
             return 0;
         }
         return server.countRecipesUsingIngredient(ingredient.getId());
@@ -313,6 +320,7 @@ public class IngredientsCtrl {
         editing = true;
         applyButton.setVisible(true);
 
+        // Hide static labels, show editable fields
         nameLabel.setVisible(false);
         nameField.setVisible(true);
         nameField.setText(selectedIngredient.getName());
@@ -328,7 +336,17 @@ public class IngredientsCtrl {
         proteinField.setEditable(true);
         fatField.setEditable(true);
         carbsField.setEditable(true);
+
+        // **Hide extra labels and edit button**
+        kcalLabel.setVisible(false);
+        kcalTextLabel.setVisible(false);
+
+        editButton.setVisible(false);
+        kcalTextLabel.setVisible(false);
+        kcalLabel.setVisible(false);
+        usedInRecipesLabel.setVisible(false);
     }
+
 
     @FXML
     private void applyEdit() {
@@ -387,10 +405,17 @@ public class IngredientsCtrl {
             Alert alert = new Alert(Alert.AlertType.ERROR, "Failed to save ingredient: " + e.getMessage());
             alert.showAndWait();
         }
+
+        editButton.setVisible(true);
+        kcalTextLabel.setVisible(true);
+        kcalLabel.setVisible(true);
+        usedInRecipesLabel.setVisible(true);
+
     }
 
     @FXML
     private void openOptions() {
         System.out.println("Options button clicked");
     }
+
 }

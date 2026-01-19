@@ -12,8 +12,7 @@ import javafx.scene.layout.VBox;
 import java.util.Optional;
 
 public class Add_Del_IngredientCtrl {
-    public RecipeIngredient addIngredient()
-    {
+    public RecipeIngredient addIngredient() {
         Dialog<ButtonType> dialog = new Dialog<>();
         dialog.setTitle("Add Ingredient");
 

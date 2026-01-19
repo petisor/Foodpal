@@ -36,22 +36,21 @@ public class AddEditIngredientTest extends ApplicationTest {
         FxRobot robot = new FxRobot();
         AtomicReference<RecipeIngredient> result = new AtomicReference<>();
 
-        Platform.runLater(() -> {
-            result.set(controller.addIngredient());
-        });
+        // Open the dialog and capture result
+        Platform.runLater(() -> result.set(controller.addIngredient()));
         WaitForAsyncUtils.waitForFxEvents();
 
+        // Fill in the dialog fields
         robot.clickOn("#nameField").write("Sugar");
         robot.clickOn("#fatField").write("0");
         robot.clickOn("#proteinField").write("0");
         robot.clickOn("#carbsField").write("100");
         robot.clickOn("#amountField").write("50");
 
-
         robot.clickOn("OK");
-
         WaitForAsyncUtils.waitForFxEvents();
 
+        // Validate
         RecipeIngredient ingredient = result.get();
         assertNotNull(ingredient);
         assertEquals("Sugar", ingredient.getIngredientName());
@@ -66,32 +65,69 @@ public class AddEditIngredientTest extends ApplicationTest {
     void testEditIngredientDialog() {
         FxRobot robot = new FxRobot();
 
-        Ingredient ingredient = new Ingredient(
-                "Butter",
-                new NutritionalValue(80, 1, 0)
-        );
-        RecipeIngredient ri=new RecipeIngredient(20,ingredient,Unit.Gram);
+        Ingredient original = new Ingredient("Butter", new NutritionalValue(80, 1, 0));
+        RecipeIngredient ri = new RecipeIngredient(20, original, Unit.Gram);
 
+        // Open the edit dialog
         Platform.runLater(() -> controller.editIngredient(ri));
         WaitForAsyncUtils.waitForFxEvents();
 
+        // Find text fields
         TextField nameField = robot.lookup(".text-field").nth(0).query();
         TextField fatField = robot.lookup(".text-field").nth(1).query();
         TextField proteinField = robot.lookup(".text-field").nth(2).query();
         TextField carbsField = robot.lookup(".text-field").nth(3).query();
         TextField amountField = robot.lookup(".text-field").nth(4).query();
 
+        // Update fields
         robot.clickOn(nameField).eraseText(nameField.getText().length()).write("Olive Oil");
         robot.clickOn(fatField).eraseText(fatField.getText().length()).write("100");
         robot.clickOn(proteinField).eraseText(proteinField.getText().length()).write("0");
         robot.clickOn(carbsField).eraseText(carbsField.getText().length()).write("0");
         robot.clickOn(amountField).eraseText(amountField.getText().length()).write("10");
         robot.clickOn("OK");
+        WaitForAsyncUtils.waitForFxEvents();
 
+        // Assert that the RecipeIngredient object has been updated
         assertEquals("Olive Oil", ri.getIngredientName());
         assertEquals(10, ri.getAmount());
         assertEquals(100, ri.getNutritionalValue().getFat());
         assertEquals(0, ri.getNutritionalValue().getProtein());
+        assertEquals(0, ri.getNutritionalValue().getCarbohydrates());
+    }
+
+    @Test
+    void testAddIngredientCancel() {
+        FxRobot robot = new FxRobot();
+        AtomicReference<RecipeIngredient> result = new AtomicReference<>();
+
+        Platform.runLater(() -> result.set(controller.addIngredient()));
+        WaitForAsyncUtils.waitForFxEvents();
+
+        robot.clickOn("Cancel");
+        WaitForAsyncUtils.waitForFxEvents();
+
+        assertNull(result.get(), "Result should be null if dialog cancelled");
+    }
+
+    @Test
+    void testEditIngredientCancel() {
+        FxRobot robot = new FxRobot();
+
+        Ingredient original = new Ingredient("Butter", new NutritionalValue(80, 1, 0));
+        RecipeIngredient ri = new RecipeIngredient(20, original, Unit.Gram);
+
+        Platform.runLater(() -> controller.editIngredient(ri));
+        WaitForAsyncUtils.waitForFxEvents();
+
+        robot.clickOn("Cancel");
+        WaitForAsyncUtils.waitForFxEvents();
+
+        // Ingredient should remain unchanged
+        assertEquals("Butter", ri.getIngredientName());
+        assertEquals(20, ri.getAmount());
+        assertEquals(80, ri.getNutritionalValue().getFat());
+        assertEquals(1, ri.getNutritionalValue().getProtein());
         assertEquals(0, ri.getNutritionalValue().getCarbohydrates());
     }
 }

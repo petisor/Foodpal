@@ -5,19 +5,25 @@ import jakarta.persistence.*;
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.io.Serializable;
 import java.util.*;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 
 @Entity
-public class Recipe {
+public class Recipe implements Serializable {
+
+    public enum MealType {
+        BREAKFAST, LUNCH, DINNER, SNACK, ANY
+    }
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private long id;
 
+    private MealType mealType = MealType.ANY;
     private String title;
     private boolean favorite;
-    private String createdBy;
-    private String description;
     private String language;
 
     @Transient
@@ -38,13 +44,13 @@ public class Recipe {
     @OneToMany(mappedBy = "recipe", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PreparationStep> steps = new ArrayList<>();
 
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public Recipe() {}
 
-    public Recipe(String title, String description, String createdBy) {
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public Recipe(String title) {
         this.title = title;
         this.favorite = false;
-        this.createdBy = createdBy;
-        this.description = description;
         this.language = "English";
     }
 
@@ -59,13 +65,13 @@ public class Recipe {
 
     public void setFavorite(boolean favorite) { this.favorite = favorite; }
 
-    public String getCreatedBy() { return createdBy; }
+    public MealType getMealType() {
+        return mealType == null ? MealType.ANY : mealType;
+    }
 
-    public void setCreatedBy(String createdBy) { this.createdBy = createdBy; }
-
-    public String getDescription() { return description; }
-
-    public void setDescription(String description) { this.description = description; }
+    public void setMealType(MealType mealType) {
+        this.mealType = mealType;
+    }
 
     public String getLanguage() { return language; }
 
@@ -153,17 +159,28 @@ public class Recipe {
     }
 
 
-    public void saveToDownloads() {
+    public boolean saveToDownloads() {
         String userHome = System.getProperty("user.home");
-        String safeName = title.replaceAll("[^a-zA-Z0-9\\-_ ]", "_");
-        String filePath = userHome + "/Downloads/" + safeName + ".txt";
+        String safeName = (title == null ? "recipe" : title.replaceAll("[^a-zA-Z0-9\\-_ ]", "_"));
+        String downloadsDir = userHome + "/Downloads";
 
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
-            writer.write(this.toString());
+        try {
+            // Ensure folder exists
+            java.nio.file.Files.createDirectories(java.nio.file.Paths.get(downloadsDir));
+
+            String filePath = downloadsDir + "/" + safeName + ".txt";
+
+            try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
+                writer.write(this.toString());
+            }
+
+            return true;
         } catch (IOException e) {
             System.err.println("Error writing recipe to file: " + e.getMessage());
+            return false;
         }
     }
+
 
 
     @Override
@@ -190,9 +207,6 @@ public class Recipe {
         StringBuilder sb = new StringBuilder();
 
         sb.append("Title: ").append(title == null ? "" : title).append("\n");
-        sb.append("Created by: ").append(createdBy == null ? "" : createdBy).append("\n");
-        sb.append("Description: ").append(description == null ? "" : description).append("\n");
-
         if (language != null) {
             sb.append("Language: ").append(language).append("\n");
         }

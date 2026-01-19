@@ -53,6 +53,8 @@ public class RecipesCtrl implements Initializable {
     @FXML
     private Label recipeName;
     @FXML
+    private Button favButton;
+    @FXML
     private ListView<RecipeIngredient> ingredientList;
     @FXML
     private ListView<String> preparationList;
@@ -78,6 +80,18 @@ public class RecipesCtrl implements Initializable {
     private CheckMenuItem filterDutch;
     @FXML
     private CheckMenuItem filterRomanian;
+
+    @FXML
+    private MenuButton mealTypeFilter;
+    @FXML
+    private CheckMenuItem filterBreakfast;
+    @FXML
+    private CheckMenuItem filterLunch;
+    @FXML
+    private CheckMenuItem filterDinner;
+    @FXML
+    private CheckMenuItem filterSnack;
+
 
     private ResourceBundle resourceBundle;
     private Locale currentLocale = Locale.ENGLISH;
@@ -181,6 +195,21 @@ public class RecipesCtrl implements Initializable {
         String wsUrl = "ws://localhost:8080/ws";
         webSocketClient.connect(wsUrl, this::handleWebSocketMessage);
         System.out.println("WebSocket auto-update enabled");
+
+        servingsField.setOnAction(e -> clickApplyScale());
+        scaleField.setOnAction(e -> clickApplyScale());
+
+        filterBreakfast.setSelected(true);
+        filterLunch.setSelected(true);
+        filterDinner.setSelected(true);
+        filterSnack.setSelected(true);
+
+        filterBreakfast.selectedProperty().addListener((obs, oldV, newV) -> applyFilter());
+        filterLunch.selectedProperty().addListener((obs, oldV, newV) -> applyFilter());
+        filterDinner.selectedProperty().addListener((obs, oldV, newV) -> applyFilter());
+        filterSnack.selectedProperty().addListener((obs, oldV, newV) -> applyFilter());
+
+
     }
 
     private void setupLanguageSwitch(ResourceBundle resourceBundle) {
@@ -218,31 +247,45 @@ public class RecipesCtrl implements Initializable {
                     (obs, oldName, newName) -> applyFilter());
     }
 
-    public void applyFilter(){
-        recipeList.getItems().clear();
-        List<String> selectedLanguages= new ArrayList<>();
-        if(filterEnglish!=null && filterEnglish.isSelected())
-            selectedLanguages.add("English");
-        if(filterDutch!=null && filterDutch.isSelected())
-            selectedLanguages.add("Dutch");
-        if(filterRomanian!=null && filterRomanian.isSelected())
-            selectedLanguages.add("Romanian");
+    public void applyFilter() {
 
-        for(Recipe recipe: recipeMap.values()){
-            String lg=recipe.getLanguage();
-            if(lg==null)
-                lg="English";
-            if(selectedLanguages.contains(lg)){
-                if (showFavoritesOnly && !recipe.isFavorite()) {
-                    continue;
-                }
-                String displayName=recipe.getTitle();
-                // this is to show the recipe is favorited (at least for now)
-                if(recipe.isFavorite()){
-                    displayName += " ★";
-                }
-                recipeList.getItems().add(recipe);
+        if (filterBreakfast == null ||
+                filterLunch == null ||
+                filterDinner == null ||
+                filterSnack == null) {
+            return;
+        }
+
+        recipeList.getItems().clear();
+
+        // Languages
+        List<String> selectedLanguages = new ArrayList<>();
+        if (filterEnglish != null && filterEnglish.isSelected()) selectedLanguages.add("English");
+        if (filterDutch != null && filterDutch.isSelected()) selectedLanguages.add("Dutch");
+        if (filterRomanian != null && filterRomanian.isSelected()) selectedLanguages.add("Romanian");
+
+        // Meal types
+        List<Recipe.MealType> selectedTypes = new ArrayList<>();
+        if (filterBreakfast.isSelected()) selectedTypes.add(Recipe.MealType.BREAKFAST);
+        if (filterLunch.isSelected()) selectedTypes.add(Recipe.MealType.LUNCH);
+        if (filterDinner.isSelected()) selectedTypes.add(Recipe.MealType.DINNER);
+        if (filterSnack.isSelected()) selectedTypes.add(Recipe.MealType.SNACK);
+
+        for (Recipe recipe : recipeMap.values()) {
+
+            String lg = recipe.getLanguage();
+            if (lg == null) lg = "English";
+
+            Recipe.MealType type = recipe.getMealType();
+            if (type == null) type = Recipe.MealType.ANY;
+
+            if (!selectedLanguages.contains(lg)) continue;
+            if (type != Recipe.MealType.ANY && !selectedTypes.contains(type)) {
+                continue;
             }
+            if (showFavoritesOnly && !recipe.isFavorite()) continue;
+
+            recipeList.getItems().add(recipe);
         }
     }
 
@@ -472,18 +515,14 @@ public class RecipesCtrl implements Initializable {
     @FXML
     private void clickToggleFavorite() {
         Recipe selected = getSelectedRecipe();
-        if (selected == null) {
-            return;
-        }
+        if (selected == null) return;
+
         boolean isNowFav = configService.toggleFavorite(selected.getId());
         selected.setFavorite(isNowFav);
 
-        if (showFavoritesOnly && !isNowFav) {
-            applyFilter();
-        } else {
-            recipeList.refresh(); // Updating the star
-        }
+        favButton.setText(isNowFav ? "★" : "☆");
     }
+
 
 
     private Recipe getSelectedRecipe() {
@@ -530,12 +569,14 @@ public class RecipesCtrl implements Initializable {
         recipeName.setText("");
         ingredientList.getItems().clear();
         preparationList.getItems().clear();
+
         if (recipe == null) {
+            favButton.setText("☆");
             return;
         }
 
-
         recipeName.setText(recipe.getTitle());
+        favButton.setText(recipe.isFavorite() ? "★" : "☆");
 
         if (recipe.getIngredients() != null) {
             ingredientList.getItems().addAll(recipe.getIngredients());
@@ -550,30 +591,26 @@ public class RecipesCtrl implements Initializable {
         }
     }
 
+
     private void setupRecipeOptionsMenu(ResourceBundle resourceBundle) {
         //default english text in case the bundle doesn't work
         String cloneText= "Clone";
         String downloadText="Download";
-        String favoriteText="Toggle Favorite";
 
         if(resourceBundle!=null){
             cloneText=resourceBundle.getString("menu.clone");
             downloadText=resourceBundle.getString("menu.download");
-            favoriteText=resourceBundle.getString("menu.favorite");
         }
 
         MenuItem clone = new MenuItem(cloneText);
         MenuItem download = new MenuItem(downloadText);
-        // we can put favoruting to a different place but this works for now
-        MenuItem favorite = new MenuItem(favoriteText);
-
 
         clone.setOnAction(e -> clickClone());
-        favorite.setOnAction(e -> clickToggleFavorite());
         download.setOnAction(e -> clickDownLoad());
 
-        recipeOptionsMenu = new ContextMenu(clone, download, favorite);
+        recipeOptionsMenu = new ContextMenu(clone, download);
     }
+
     private void clickDownLoad(){
         Recipe currentRecipe = getSelectedRecipe();
         if (currentRecipe == null) {
@@ -599,9 +636,7 @@ public class RecipesCtrl implements Initializable {
         dialog.setContentText("Name:");
 
         Optional<String> result = dialog.showAndWait();
-        if (result.isEmpty()) {
-            return;
-        }
+        if (result.isEmpty()) return;
 
         String newTitle = result.get().trim();
         if (newTitle.isEmpty()) {
@@ -614,13 +649,23 @@ public class RecipesCtrl implements Initializable {
             return;
         }
 
-        Recipe clonedRecipe = addDelRecipeCtrl.cloneRecipe(currentRecipe, newTitle);
+        try {
+            var client = ClientBuilder.newClient();
+            Recipe clonedRecipe = client.target("http://localhost:8080/api/recipe/clone/" + currentRecipe.getId())
+                    .queryParam("newTitle", newTitle)
+                    .request(MediaType.APPLICATION_JSON)
+                    .post(null, Recipe.class);
 
-        if (clonedRecipe != null) {
-            recipeMap.put(clonedRecipe.getTitle(), clonedRecipe);
-            clickRefresh();
+            if (clonedRecipe != null) {
+                recipeMap.put(clonedRecipe.getTitle(), clonedRecipe);
+                clickRefresh();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            showAlert("Error", "Failed to clone recipe: " + e.getMessage());
         }
     }
+
 
     @FXML
     private void openRecipeOptions() {
@@ -771,34 +816,58 @@ public class RecipesCtrl implements Initializable {
             return;
         }
 
-        try {
-            double factor = Double.parseDouble(scaleField.getText());
-            int servings = Integer.parseInt(servingsField.getText());
+        boolean changed = false;
 
-            if (factor <= 0 || servings <= 0) {
-                showAlert("Invalid input", "Values must be positive.");
+        String factorText = scaleField.getText().trim();
+        if (!factorText.isEmpty()) {
+            try {
+                factorText = factorText.replace(",", "."); // support comma
+                double factor = Double.parseDouble(factorText);
+                if (factor <= 0) {
+                    showAlert("Invalid input", "Scale factor must be positive.");
+                    return;
+                }
+                selected.setScaleFactor(factor);
+                changed = true;
+            } catch (NumberFormatException e) {
+                showAlert("Error", "Scale factor must be a valid number (e.g., 1.5).");
                 return;
             }
-
-            selected.setScaleFactor(factor);
-            selected.setServings(servings);
-
-            NutritionalValue scaled = selected.getScaledNutritionalValue();
-            showAlert(
-                    "Scaled values",
-                    String.format(
-                            "Per serving (x%.1f scale, %d servings): %.1f kcal, %.1f g fat, %.1f g protein, %.1f g carbs",
-                            factor,
-                            servings,
-                            scaled.getKcal(),
-                            scaled.getFat(),
-                            scaled.getProtein(),
-                            scaled.getCarbohydrates()
-                    ));
-        } catch (NumberFormatException e) {
-            showAlert("Error", "Please enter valid numeric values.");
-
         }
+
+        String servingsText = servingsField.getText().trim();
+        if (!servingsText.isEmpty()) {
+            if (!servingsText.matches("\\d+")) {
+                showAlert("Invalid input", "Servings must be a positive whole number.");
+                return;
+            }
+            int servings = Integer.parseInt(servingsText);
+            if (servings <= 0) {
+                showAlert("Invalid input", "Servings must be positive.");
+                return;
+            }
+            selected.setServings(servings);
+            changed = true;
+        }
+
+        if (!changed) {
+            showAlert("No input", "Please enter a scale factor or number of servings.");
+            return;
+        }
+
+        NutritionalValue scaled = selected.getScaledNutritionalValue();
+        showAlert(
+                "Scaled values",
+                String.format(
+                        "Per serving (x%.2f scale, %d servings): %.1f kcal, %.1f g fat, %.1f g protein, %.1f g carbs",
+                        selected.getScaleFactor(),
+                        selected.getServings(),
+                        scaled.getKcal(),
+                        scaled.getFat(),
+                        scaled.getProtein(),
+                        scaled.getCarbohydrates()
+                )
+        );
     }
 
     @FXML
