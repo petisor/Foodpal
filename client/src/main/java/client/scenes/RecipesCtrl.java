@@ -1,5 +1,6 @@
 package client.scenes;
 
+import client.utils.ClientConfig;
 import client.utils.ConfigService;
 import client.utils.ServerUtils;
 import commons.*;
@@ -97,7 +98,7 @@ public class RecipesCtrl implements Initializable {
 
 
     private ResourceBundle resourceBundle;
-    private Locale currentLocale = Locale.ENGLISH;
+    private Locale currentLocale;
 
     private ContextMenu recipeOptionsMenu;
 
@@ -137,6 +138,10 @@ public class RecipesCtrl implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resourceBundle) {
         this.resourceBundle=resourceBundle;
+        String lang=configService.getConfig().getAppLanguage();
+        this.currentLocale=new Locale(lang);
+        System.out.println();
+        System.out.println("DEBUUUUUUUG initialize current locale: "+this.currentLocale);
         recipeList.setCellFactory(param -> new ListCell<Recipe>() {
             @Override
             protected void updateItem(Recipe item, boolean empty) {
@@ -216,20 +221,14 @@ public class RecipesCtrl implements Initializable {
     }
 
     private void setupLanguageSwitch(ResourceBundle resourceBundle) {
-        if(resourceBundle!=null){
-            language.setText(resourceBundle.getLocale().getDisplayLanguage());
-        }
+        System.out.println("Debug current language is: "+currentLocale.getLanguage());
 
-        ImageView ukFlag=getFlagIcon("/client/images/uk_flag.png");
-        ImageView nlFlag=getFlagIcon("/client/images/nl_flag.png");
-        ImageView roFlag=getFlagIcon("/client/images/ro_flag.png");
-
-        if(currentLocale.getLanguage().equals("nl")){
-            language.setGraphic(nlFlag);
+      if(currentLocale.getLanguage().equals("nl")){
+            language.setGraphic(getFlagIcon("/client/images/nl_flag.png"));
         } else if(currentLocale.getLanguage().equals("ro")){
-            language.setGraphic(roFlag);
+            language.setGraphic(getFlagIcon("/client/images/ro_flag.png"));
         }else {
-            language.setGraphic(ukFlag);
+            language.setGraphic(getFlagIcon("/client/images/uk_flag.png"));
         }
         language.setText("");
         MenuItem english=new MenuItem("", getFlagIcon("/client/images/uk_flag.png"));
@@ -237,22 +236,31 @@ public class RecipesCtrl implements Initializable {
         MenuItem romanian=new MenuItem("", getFlagIcon("/client/images/ro_flag.png"));
 
         english.setOnAction(e -> {
-            primaryCtrl.changeLanguage(new Locale("en"));
+            Locale locale=new Locale("en");
+            configService.setAppLanguage("en");
+            currentLocale=locale;
+            primaryCtrl.changeLanguage(locale);
             language.setGraphic(getFlagIcon("/client/images/uk_flag.png"));
         });
         dutch.setOnAction(e ->{
-            primaryCtrl.changeLanguage(new Locale("nl"));
+            Locale locale=new Locale("nl");
+           configService.setAppLanguage("nl");
+           currentLocale=locale;
+            primaryCtrl.changeLanguage(locale);
             language.setGraphic(getFlagIcon("/client/images/nl_flag.png"));
         });
         romanian.setOnAction(e -> {
-            primaryCtrl.changeLanguage(new Locale("ro"));
+            Locale locale=new Locale("ro");
+            configService.setAppLanguage("ro");
+            currentLocale=locale;
+            primaryCtrl.changeLanguage(locale);
             language.setGraphic(getFlagIcon("/client/images/ro_flag.png"));
         });
 
         language.getItems().setAll(english, dutch, romanian);
     }
 
-    //helper to load images clearly
+    //helper to load images
     private ImageView getFlagIcon(String path){
         try{
             ImageView imageView=new ImageView(new Image(getClass().getResourceAsStream(path)));
@@ -266,22 +274,35 @@ public class RecipesCtrl implements Initializable {
     }
 
     private void filterListener(){
-        if(filterEnglish!=null)
-            filterEnglish.setSelected(true);
-        if(filterDutch!=null)
-            filterDutch.setSelected(true);
-        if(filterRomanian!=null)
-            filterRomanian.setSelected(true);
+        ClientConfig cfg=configService.getConfig();
 
+        if(filterEnglish!=null){
+            filterEnglish.setSelected(cfg.isShowEnglish());
+        }
+        if(filterDutch!=null){
+            filterDutch.setSelected(cfg.isShowDutch());
+        }
+        if(filterRomanian!=null){
+            filterRomanian.setSelected(cfg.isShowRomanian());
+        }
         if(filterEnglish!=null)
             filterEnglish.selectedProperty().addListener(
-                    (obs, oldName, newName) -> applyFilter());
+                    (obs, oldName, newName) ->{
+                        configService.setShowEnglish(newName);
+                        applyFilter();
+                    });
         if(filterDutch!=null)
             filterDutch.selectedProperty().addListener(
-                    (obs, oldName, newName) -> applyFilter());
+                    (obs, oldName, newName) -> {
+                        configService.setShowDutch(newName);
+                        applyFilter();
+                    });
         if(filterRomanian!=null)
             filterRomanian.selectedProperty().addListener(
-                    (obs, oldName, newName) -> applyFilter());
+                    (obs, oldName, newName) -> {
+                        configService.setShowRomanian(newName);
+                        applyFilter();
+                    });
     }
 
     public void applyFilter() {
@@ -347,17 +368,7 @@ public class RecipesCtrl implements Initializable {
         ArrayList<Recipe> retrievedRecipeList = server.getAllRecipesFromDatabase();
         recipeMap.clear();
         recipeList.getItems().clear();
-
-        if (language != null && language.getText().equalsIgnoreCase("Dutch")) {
-            currentLocale = new Locale("nl");
-        }
-        else if (language != null && language.getText().equalsIgnoreCase("Romanian")) {
-            currentLocale = new Locale("ro");
-        }
-        else {
-            currentLocale = Locale.ENGLISH;
-        }
-
+        
         for (Recipe recipe : retrievedRecipeList) {
             // This now works with id instead of name
             if (configService.getConfig().isFavorite(recipe.getId())) {
@@ -1035,6 +1046,4 @@ public class RecipesCtrl implements Initializable {
             }
         }
     }
-
-
 }

@@ -1,8 +1,11 @@
 package client.utils;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.inject.Singleton;
+
 import java.io.File;
 import java.io.IOException;
+
 
 public class ConfigService {
     // client_config.json is a json file where we store the ids
@@ -64,4 +67,22 @@ public class ConfigService {
         saveConfig();
         return !isFav;
     }
+    //inside the following methods they call the methods in Client Config
+    public void setShowEnglish(boolean showEnglish){
+        config.setShowEnglish(showEnglish);
+        saveConfig();
+    }
+    public void setShowDutch(boolean showDutch){
+        config.setShowDutch(showDutch);
+        saveConfig();
+    }
+    public void setShowRomanian(boolean showRomanian){
+        config.setShowRomanian(showRomanian);
+        saveConfig();
+    }
+    public void setAppLanguage(String language){
+        config.setAppLanguage(language);
+        saveConfig();
+    }
+
 }

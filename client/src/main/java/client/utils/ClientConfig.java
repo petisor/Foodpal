@@ -9,6 +9,14 @@ public class ClientConfig {
     // also this is stored in client side, we store the ids
     private Set<Long> favoriteRecipeIds = new HashSet<>();
 
+    //the default is set to true, so the user can see all recipes in any languages at start
+    private boolean showEnglish=true;
+    private boolean showDutch=true;
+    private boolean showRomanian=true;
+
+    //default language is English
+    private String appLanguage ="en";
+
     public Set<Long> getFavoriteRecipeIds() {
         return favoriteRecipeIds;
     }
@@ -27,5 +35,32 @@ public class ClientConfig {
 
     public boolean isFavorite(long id) {
         return this.favoriteRecipeIds.contains(id);
+    }
+
+    //getter and setter for app language
+    public String getAppLanguage(){
+        return appLanguage;
+    }
+    public void setAppLanguage(String appLanguage){
+        this.appLanguage = appLanguage;
+    }
+    //getters and setters for language filters
+    public boolean isShowEnglish(){
+        return showEnglish;
+    }
+    public void setShowEnglish(boolean showEnglish){
+        this.showEnglish=showEnglish;
+    }
+    public boolean isShowDutch(){
+        return showDutch;
+    }
+    public void setShowDutch(boolean showDutch){
+        this.showDutch=showDutch;
+    }
+    public boolean isShowRomanian(){
+        return showRomanian;
+    }
+    public void setShowRomanian(boolean showRomanian){
+        this.showRomanian=showRomanian;
     }
 }
