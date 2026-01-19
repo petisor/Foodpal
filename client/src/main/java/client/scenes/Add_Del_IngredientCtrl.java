@@ -8,11 +8,24 @@ import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
+import javafx.collections.ObservableList;
+import javafx.scene.control.Button;
+import javafx.collections.transformation.FilteredList;
+import client.utils.ServerUtils;
+import com.google.inject.Inject;
+
 
 import java.util.Optional;
 
 public class Add_Del_IngredientCtrl {
-    public RecipeIngredient addIngredient() {
+    private final ServerUtils server;
+
+    @Inject
+    public Add_Del_IngredientCtrl(ServerUtils server) {
+        this.server = server;
+    }
+
+    public RecipeIngredient addNewIngredient() {
         Dialog<ButtonType> dialog = new Dialog<>();
         dialog.setTitle("Add Ingredient");
 
@@ -67,11 +80,136 @@ public class Add_Del_IngredientCtrl {
             carbohydrates=1;
         }
         NutritionalValue nt=new NutritionalValue(fats,proteins,carbohydrates);
-        Ingredient ingredient=new Ingredient(nameField.getText(),nt);
-        RecipeIngredient ri=new RecipeIngredient(amount,ingredient,unitChoice.getValue());
-        return ri;
+        Ingredient saved = server.addIngredient(new Ingredient(nameField.getText(), nt));
 
+        return new RecipeIngredient(amount, saved, unitChoice.getValue());
     }
+
+    public RecipeIngredient addIngredient() {
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.setTitle("Add Ingredient");
+        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+
+        ObservableList<Ingredient> ingredientsObs =
+                FXCollections.observableArrayList(server.getAllIngredientsFromDatabase());
+
+
+        TextField searchField = new TextField();
+        searchField.setPromptText("Search ingredient...");
+
+
+        ListView<Ingredient> ingredientListView = new ListView<>();
+        ingredientListView.setPrefHeight(200);
+
+        ingredientListView.setCellFactory(lv -> new ListCell<>() {
+            @Override
+            protected void updateItem(Ingredient item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? null : item.getName());
+            }
+        });
+
+
+        FilteredList<Ingredient> filtered = new FilteredList<>(ingredientsObs, x -> true);
+        searchField.textProperty().addListener((obs, old, text) -> {
+            String q = (text == null) ? "" : text.toLowerCase().trim();
+            filtered.setPredicate(ing ->
+                    ing != null && ing.getName() != null &&
+                            ing.getName().toLowerCase().contains(q)
+            );
+        });
+        ingredientListView.setItems(filtered);
+
+
+        Button addNewIngredientBtn = new Button("Add new ingredient");
+        addNewIngredientBtn.setOnAction(e -> {
+            Ingredient saved = createNewIngredientPopup();
+            if (saved != null) {
+                ingredientsObs.add(saved);
+                ingredientListView.getSelectionModel().select(saved);
+                ingredientListView.scrollTo(saved);
+            }
+        });
+
+        TextField amountField = new TextField();
+        amountField.setPromptText("Amount");
+        amountField.setId("amountField");
+
+        ChoiceBox<Unit> unitChoice = new ChoiceBox<>(FXCollections.observableArrayList(Unit.values()));
+        unitChoice.setValue(Unit.Gram);
+
+        VBox box = new VBox(10);
+        box.setStyle("-fx-padding: 10;");
+        box.getChildren().addAll(
+                new Label("Search:"), searchField,
+                new Label("Ingredient list:"), ingredientListView,
+                addNewIngredientBtn,
+                new Label("Amount:"), amountField,
+                new Label("Unit:"), unitChoice
+        );
+
+        dialog.getDialogPane().setContent(box);
+
+        Optional<ButtonType> result = dialog.showAndWait();
+        if (result.isEmpty() || result.get() != ButtonType.OK) return null;
+
+        Ingredient selected = ingredientListView.getSelectionModel().getSelectedItem();
+        if (selected == null) return null;
+
+        double amount;
+        try {
+            amount = Double.parseDouble(amountField.getText());
+        } catch (NumberFormatException ex) {
+            amount = 1;
+        }
+
+        return new RecipeIngredient(amount, selected, unitChoice.getValue());
+    }
+
+
+    private Ingredient createNewIngredientPopup() {
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.setTitle("Create New Ingredient");
+        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+
+        TextField nameField = new TextField();
+        TextField fatField = new TextField("0");
+        TextField proteinField = new TextField("0");
+        TextField carbsField = new TextField("0");
+
+        VBox box = new VBox(10);
+        box.setStyle("-fx-padding: 10;");
+        box.getChildren().addAll(
+                new Label("Name:"), nameField,
+                new Label("Fats:"), fatField,
+                new Label("Proteins:"), proteinField,
+                new Label("Carbohydrates:"), carbsField
+        );
+
+        dialog.getDialogPane().setContent(box);
+
+        Optional<ButtonType> result = dialog.showAndWait();
+        if (result.isEmpty() || result.get() != ButtonType.OK) return null;
+
+        String name = nameField.getText();
+        if (name == null || name.isBlank()) return null;
+
+        double fats, proteins, carbs;
+        try {
+            fats = Double.parseDouble(fatField.getText());
+            proteins = Double.parseDouble(proteinField.getText());
+            carbs = Double.parseDouble(carbsField.getText());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+
+        NutritionalValue nv = new NutritionalValue(fats, proteins, carbs);
+
+        return server.addIngredient(new Ingredient(name, nv));
+    }
+
+
+
     public boolean editIngredient(RecipeIngredient ingredient) {
 
         Dialog<ButtonType> dialog = new Dialog<>();

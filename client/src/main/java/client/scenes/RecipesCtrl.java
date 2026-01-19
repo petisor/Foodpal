@@ -291,6 +291,8 @@ public class RecipesCtrl implements Initializable {
 
     @FXML
     public void clickRefresh() {
+        Recipe previouslySelected = getSelectedRecipe();
+        long selectedId = (previouslySelected == null) ? -1 : previouslySelected.getId();
         //get the list of recipes from the server
         ArrayList<Recipe> retrievedRecipeList = server.getAllRecipesFromDatabase();
         recipeMap.clear();
@@ -318,6 +320,15 @@ public class RecipesCtrl implements Initializable {
         }
 
         applyFilter();
+
+        if (selectedId != -1) {
+            for (Recipe r : recipeList.getItems()) {
+                if (r.getId() == selectedId) {
+                    recipeList.getSelectionModel().select(r);
+                    return;
+                }
+            }
+        }
 
         if (!recipeList.getItems().isEmpty()) {
             recipeList.getSelectionModel().selectFirst();
@@ -387,17 +398,17 @@ public class RecipesCtrl implements Initializable {
     @FXML
     private void clickAddIngredient() {
         Recipe selectedRecipe = getSelectedRecipe();
-        if (selectedRecipe == null) {
-            return;
-        }
-        RecipeIngredient ingredient=addDelIngredientCtrl.addIngredient();
-        if (ingredient != null) {
-            selectedRecipe.addIngredient(ingredient.getIngredient(), ingredient.getAmount(), ingredient.getUnit());
-            refreshIngredientDisplay(selectedRecipe);
-           // editUpdateRecipeCtrl.UpdateRecipe(selectedRecipe);//this will need to be changed after the ingredients are linked properly
-        }
+        if (selectedRecipe == null) return;
 
+        RecipeIngredient ri = addDelIngredientCtrl.addIngredient();
+        if (ri == null) return;
+
+        selectedRecipe.getIngredients().add(ri);
+        refreshIngredientDisplay(selectedRecipe);
+        editUpdateRecipeCtrl.UpdateRecipe(selectedRecipe);
     }
+
+
     @FXML
     private void clickDeleteIngredient() {
         Recipe selectedRecipe = getSelectedRecipe();
@@ -408,6 +419,7 @@ public class RecipesCtrl implements Initializable {
         if (ingredient != null) {
             selectedRecipe.removeIngredient(ingredient);
             refreshIngredientDisplay(selectedRecipe);
+            editUpdateRecipeCtrl.UpdateRecipe(selectedRecipe);
         }
     }
     @FXML
@@ -419,6 +431,7 @@ public class RecipesCtrl implements Initializable {
 
         if (addDelIngredientCtrl.editIngredient(ingredient)) {
             refreshIngredientDisplay(selectedRecipe);
+            editUpdateRecipeCtrl.UpdateRecipe(selectedRecipe);
         }
     }
 
@@ -521,6 +534,8 @@ public class RecipesCtrl implements Initializable {
         selected.setFavorite(isNowFav);
 
         favButton.setText(isNowFav ? "★" : "☆");
+
+        recipeList.refresh();
     }
 
 
@@ -970,4 +985,6 @@ public class RecipesCtrl implements Initializable {
             }
         }
     }
+
+
 }
