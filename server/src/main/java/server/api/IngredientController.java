@@ -1,6 +1,9 @@
 package server.api;
 
 import commons.Ingredient;
+import commons.Recipe;
+import commons.RecipeIngredient;
+import server.database.RecipeRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import server.database.IngredientRepository;
@@ -14,8 +17,11 @@ public class IngredientController {
 
     private final IngredientRepository repo;
 
-    public IngredientController(IngredientRepository repo) {
+    private final RecipeRepository recipeDb;
+
+    public IngredientController(IngredientRepository repo, RecipeRepository recipeDb) {
         this.repo = repo;
+        this.recipeDb = recipeDb;
     }
 
     /**
@@ -72,13 +78,30 @@ public class IngredientController {
             @PathVariable long id,
             @RequestBody Ingredient ingredient) {
 
-        if (!repo.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
+        return repo.findById(id).map(existing -> {
+            existing.setName(ingredient.getName());
+            existing.setNutritionalValue(ingredient.getNutritionalValue());
 
-        ingredient.setId(id);
-        Ingredient saved = repo.save(ingredient);
-        return ResponseEntity.ok(saved);
+            Ingredient saved = repo.save(existing);
+
+            List<Recipe> affected = recipeDb.findAllByIngredientId(id);
+
+            for (Recipe r : affected) {
+                if (r.getIngredients() == null) continue;
+
+                for (RecipeIngredient ri : r.getIngredients()) {
+                    if (ri != null && ri.getIngredientId() != null && ri.getIngredientId() == id) {
+                        ri.setIngredientName(saved.getName());
+                        ri.setNutritionalValue(saved.getNutritionalValue());
+                    }
+                }
+            }
+
+            recipeDb.saveAll(affected);
+
+            return ResponseEntity.ok(saved);
+
+        }).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @GetMapping("/{id}/usage-count")

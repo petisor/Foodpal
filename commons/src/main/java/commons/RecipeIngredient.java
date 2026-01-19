@@ -47,6 +47,9 @@ public class RecipeIngredient {
     @JsonIgnore
     public Ingredient getIngredient() {
         Ingredient ingredient=new Ingredient(this.getIngredientName(),this.getNutritionalValue());
+        if (this.ingredientId != null) {
+            ingredient.setId(this.ingredientId);
+        }
         return ingredient;
     }
 
