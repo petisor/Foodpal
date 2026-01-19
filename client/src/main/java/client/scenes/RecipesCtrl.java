@@ -264,6 +264,19 @@ public class RecipesCtrl implements Initializable {
         if (filterDutch != null && filterDutch.isSelected()) selectedLanguages.add("Dutch");
         if (filterRomanian != null && filterRomanian.isSelected()) selectedLanguages.add("Romanian");
 
+        //updating the language filter button based on the selection
+        if(languageFilter!=null)
+        {
+            if(selectedLanguages.isEmpty()){
+                languageFilter.setText("None");
+            } else if (selectedLanguages.size()==3){
+                languageFilter.setText("All Languages");
+            }else {
+                languageFilter.setText(String.join(", ", selectedLanguages));
+            }
+        }
+
+
         // Meal types
         List<Recipe.MealType> selectedTypes = new ArrayList<>();
         if (filterBreakfast.isSelected()) selectedTypes.add(Recipe.MealType.BREAKFAST);
