@@ -8,13 +8,13 @@ import jakarta.inject.Inject;
 import jakarta.ws.rs.client.ClientBuilder;
 import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.MediaType;
-import javafx.animation.PauseTransition;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.scene.input.KeyCode;
@@ -29,7 +29,6 @@ import java.util.*;
 import com.deepl.api.Translator;
 import com.deepl.api.TextResult;
 import javafx.application.Platform;
-import javafx.util.Duration;
 
 
 public class RecipesCtrl implements Initializable {
@@ -78,6 +77,17 @@ public class RecipesCtrl implements Initializable {
     private CheckMenuItem filterDutch;
     @FXML
     private CheckMenuItem filterRomanian;
+
+    //buttons for subscribing to websocket service
+    @FXML
+    private MenuButton subscribeMenu;
+    @FXML
+    private CheckBox subscribeRecipe;
+    @FXML
+    private CheckBox subscribeIngredients;
+    @FXML
+    private CheckBox subscribePrepSteps;
+
 
     @FXML
     private MenuButton mealTypeFilter;
@@ -185,26 +195,13 @@ public class RecipesCtrl implements Initializable {
         if (!recipeList.getItems().isEmpty()) {
             recipeList.getSelectionModel().selectFirst();
         }
+        setupSubscriptionDropdown();
         filterListener();
         setupRecipeOptionsMenu(resourceBundle);
         setupLanguageSwitch(resourceBundle);
         //set up the websocket client
         String wsUrl = "ws://localhost:8080/ws";
         webSocketClient = new WebSocketClient(wsUrl);
-
-        //wait 2 seconds for the websocket to connect before subscribing to all
-        PauseTransition pause = new PauseTransition(Duration.seconds(2));
-        pause.setOnFinished(e -> {
-            if (webSocketClient.isConnected()) {
-                webSocketClient.subscribe("list", json -> triggerRefresh());
-                webSocketClient.subscribe("ingredients", json -> triggerRefresh());
-                webSocketClient.subscribe("steps", json -> triggerRefresh());
-            } else {
-                System.out.println("Still not connected after delay");
-            }
-        });
-        pause.play();
-
         System.out.println("WebSocket with all subscriptions enabled");
 
         servingsField.setOnAction(e -> clickApplyScale());
@@ -221,6 +218,40 @@ public class RecipesCtrl implements Initializable {
         filterSnack.selectedProperty().addListener((obs, oldV, newV) -> applyFilter());
 
 
+    }
+    private void setupSubscriptionDropdown() {
+        if (subscribeMenu == null) return;
+
+        // Create checkboxes if not injected from FXML
+        if (subscribeRecipe == null) {
+            subscribeRecipe = new CheckBox("Recipes");
+            subscribeIngredients = new CheckBox("Ingredients");
+            subscribePrepSteps = new CheckBox("Preparation Steps");
+        }
+        // Set up listeners for subscribe/unsubscribe
+        subscribeRecipe.selectedProperty().addListener((obs, oldVal, newVal) -> {
+            if(newVal) webSocketClient.subscribe("list", json -> triggerRefresh());
+            else webSocketClient.unsubscribe("list");
+        });
+
+        subscribeIngredients.selectedProperty().addListener((obs, oldVal, newVal) -> {
+            if(newVal) webSocketClient.subscribe("Ingredients", json -> triggerRefresh());
+            else webSocketClient.unsubscribe("Ingredients");
+        });
+
+        subscribePrepSteps.selectedProperty().addListener((obs, oldVal, newVal) -> {
+            if(newVal) webSocketClient.subscribe("Steps", json -> triggerRefresh());
+            else webSocketClient.unsubscribe("Steps");
+
+        });
+
+        // Create container for checkboxes
+        VBox container = new VBox(6, subscribeRecipe, subscribeIngredients, subscribePrepSteps);
+        container.setStyle("-fx-padding: 10;");
+
+        CustomMenuItem customItem = new CustomMenuItem(container);
+        customItem.setHideOnClick(false);
+        subscribeMenu.getItems().add(customItem);
     }
 
     private void setupLanguageSwitch(ResourceBundle resourceBundle) {
