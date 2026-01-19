@@ -235,13 +235,13 @@ public class RecipesCtrl implements Initializable {
         });
 
         subscribeIngredients.selectedProperty().addListener((obs, oldVal, newVal) -> {
-            if(newVal) webSocketClient.subscribe("Ingredients", json -> triggerRefresh());
-            else webSocketClient.unsubscribe("Ingredients");
+            if(newVal) webSocketClient.subscribe("ingredients", json -> triggerRefresh());
+            else webSocketClient.unsubscribe("ingredients");
         });
 
         subscribePrepSteps.selectedProperty().addListener((obs, oldVal, newVal) -> {
-            if(newVal) webSocketClient.subscribe("Steps", json -> triggerRefresh());
-            else webSocketClient.unsubscribe("Steps");
+            if(newVal) webSocketClient.subscribe("steps", json -> triggerRefresh());
+            else webSocketClient.unsubscribe("steps");
 
         });
 
