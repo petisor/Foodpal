@@ -71,6 +71,7 @@ public class RecipeController {
         existing.setFavorite(recipe.isFavorite());
         existing.setLanguage(recipe.getLanguage());
         existing.setMealType(recipe.getMealType());
+        existing.setServings(recipe.getServings());
 
         existing.getIngredients().clear();
         if (recipe.getIngredients() != null) {

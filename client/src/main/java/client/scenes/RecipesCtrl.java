@@ -166,7 +166,15 @@ public class RecipesCtrl implements Initializable {
 
         if(recipeList!=null){
             recipeList.getItems().clear();
-            clickRefresh();
+
+            Platform.runLater(() -> {
+                try {
+                    clickRefresh();
+                } catch (Exception ex) {
+                    ex.printStackTrace();
+                    showAlert("Server error", "could not load recipes");
+                }
+            });
         }
 
         // Star part is handled above
@@ -591,6 +599,9 @@ public class RecipesCtrl implements Initializable {
         }
 
         recipeName.setText(recipe.getTitle());
+        servingsField.setText(String.valueOf(recipe.getServings()));
+        scaleField.clear();
+        recipe.setScaleFactor(1.0);
         favButton.setText(recipe.isFavorite() ? "★" : "☆");
 
         if (recipe.getIngredients() != null) {
@@ -831,58 +842,53 @@ public class RecipesCtrl implements Initializable {
             return;
         }
 
-        boolean changed = false;
-
-        String factorText = scaleField.getText().trim();
-        if (!factorText.isEmpty()) {
-            try {
-                factorText = factorText.replace(",", "."); // support comma
-                double factor = Double.parseDouble(factorText);
-                if (factor <= 0) {
-                    showAlert("Invalid input", "Scale factor must be positive.");
-                    return;
-                }
-                selected.setScaleFactor(factor);
-                changed = true;
-            } catch (NumberFormatException e) {
-                showAlert("Error", "Scale factor must be a valid number (e.g., 1.5).");
-                return;
-            }
-        }
-
-        String servingsText = servingsField.getText().trim();
-        if (!servingsText.isEmpty()) {
-            if (!servingsText.matches("\\d+")) {
-                showAlert("Invalid input", "Servings must be a positive whole number.");
-                return;
-            }
-            int servings = Integer.parseInt(servingsText);
-            if (servings <= 0) {
-                showAlert("Invalid input", "Servings must be positive.");
-                return;
-            }
-            selected.setServings(servings);
-            changed = true;
-        }
-
-        if (!changed) {
-            showAlert("No input", "Please enter a scale factor or number of servings.");
+        double factor;
+        try {
+            String scaleText = scaleField.getText().trim();
+            factor = scaleText.isEmpty() ? 1.0 : Double.parseDouble(scaleText);
+        } catch (NumberFormatException e) {
+            showAlert("Error", " Scale factor must be a number.");
             return;
         }
 
-        NutritionalValue scaled = selected.getScaledNutritionalValue();
+        int servings;
+        try {
+            servings = Integer.parseInt(servingsField.getText().trim());
+            if (servings <= 0) throw new NumberFormatException();
+        } catch (Exception e) {
+            showAlert("Error", "Servings must be a positive whole number.");
+            return;
+        }
+
+        boolean servingsChanged = selected.getServings() != servings;
+        selected.setServings(servings);
+
+        selected.setScaleFactor(factor);
+
+        if(servingsChanged) {
+            editUpdateRecipeCtrl.UpdateRecipe(selected);
+        }
+
+        NutritionalValue perServing = selected.getScaledNutritionalValue();
+        double servingSize = selected.getScaledServingSizeGrams();
+        double kcal100 = selected.getKcalPer100gEstimate();
+
         showAlert(
-                "Scaled values",
+            "Scaling info",
                 String.format(
-                        "Per serving (x%.2f scale, %d servings): %.1f kcal, %.1f g fat, %.1f g protein, %.1f g carbs",
-                        selected.getScaleFactor(),
-                        selected.getServings(),
-                        scaled.getKcal(),
-                        scaled.getFat(),
-                        scaled.getProtein(),
-                        scaled.getCarbohydrates()
+                        "Scale factor: x%.2f\nServings: %d\nServing size (est): %.1fg\nKcal/100g (est): %.1f\n\nPer serving: " +
+                                "%.1f kcal, %.1f fat, %.1f protein, %.1f carbs",
+                        factor,
+                        servings,
+                        servingSize,
+                        kcal100,
+                        perServing.getKcal(),
+                        perServing.getFat(),
+                        perServing.getProtein(),
+                        perServing.getCarbohydrates()
                 )
         );
+        ingredientList.refresh();
     }
 
     @FXML
@@ -895,8 +901,8 @@ public class RecipesCtrl implements Initializable {
 
         selected.resetScaling();
         scaleField.clear();
-        servingsField.clear();
-        showAlert("Reset", "Scaling has been reset to default");
+        showAlert("Reset", "Scaling has been reset to 1.0");
+        ingredientList.refresh();
     }
 
     /**
@@ -909,6 +915,12 @@ public class RecipesCtrl implements Initializable {
 
         double value = ing.getAmount();
         Unit unit = ing.getUnit();
+
+        Recipe r = getSelectedRecipe();
+        double scale = (r== null) ? 1.0 : r.getScaleFactor();
+        if (unit != null && !unit.isInformal()) {
+            value *= scale;
+        }
         String name = ing.getIngredientName();
         switch (unit) {
             case Gram -> {
