@@ -368,7 +368,7 @@ public class RecipesCtrl implements Initializable {
         ArrayList<Recipe> retrievedRecipeList = server.getAllRecipesFromDatabase();
         recipeMap.clear();
         recipeList.getItems().clear();
-        
+
         for (Recipe recipe : retrievedRecipeList) {
             // This now works with id instead of name
             if (configService.getConfig().isFavorite(recipe.getId())) {
