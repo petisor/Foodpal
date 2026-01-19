@@ -2,11 +2,13 @@ package client.scenes;
 
 import client.utils.ConfigService;
 import client.utils.ServerUtils;
+import client.utils.WebSocketClient;
 import commons.*;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.client.ClientBuilder;
 import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.MediaType;
+import javafx.animation.PauseTransition;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -27,11 +29,7 @@ import java.util.*;
 import com.deepl.api.Translator;
 import com.deepl.api.TextResult;
 import javafx.application.Platform;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.WebSocket;
-import java.util.concurrent.CompletionStage;
-import java.util.function.Consumer;
+import javafx.util.Duration;
 
 
 public class RecipesCtrl implements Initializable {
@@ -190,11 +188,24 @@ public class RecipesCtrl implements Initializable {
         filterListener();
         setupRecipeOptionsMenu(resourceBundle);
         setupLanguageSwitch(resourceBundle);
-        //setup the websocket client
-        webSocketClient = new WebSocketClient();
+        //set up the websocket client
         String wsUrl = "ws://localhost:8080/ws";
-        webSocketClient.connect(wsUrl, this::handleWebSocketMessage);
-        System.out.println("WebSocket auto-update enabled");
+        webSocketClient = new WebSocketClient(wsUrl);
+
+        //wait 2 seconds for the websocket to connect before subscribing to all
+        PauseTransition pause = new PauseTransition(Duration.seconds(2));
+        pause.setOnFinished(e -> {
+            if (webSocketClient.isConnected()) {
+                webSocketClient.subscribe("list", json -> triggerRefresh());
+                webSocketClient.subscribe("ingredients", json -> triggerRefresh());
+                webSocketClient.subscribe("steps", json -> triggerRefresh());
+            } else {
+                System.out.println("Still not connected after delay");
+            }
+        });
+        pause.play();
+
+        System.out.println("WebSocket with all subscriptions enabled");
 
         servingsField.setOnAction(e -> clickApplyScale());
         scaleField.setOnAction(e -> clickApplyScale());
@@ -937,54 +948,8 @@ public class RecipesCtrl implements Initializable {
         }
     }
 
-    private void handleWebSocketMessage(String message) {
-        System.out.println("Processing WebSocket: " + message);
-
-        // If message is about recipes, refresh
-        if (message.contains("ADD:") || message.contains("UPDATE:") ||
-                message.contains("DELETE:") || message.contains("RECIPE")) {
-            Platform.runLater(this::clickRefresh);
-        }
+    private void triggerRefresh() {
+        System.out.println("WebSocket update received - refreshing everything");
+        Platform.runLater(this::clickRefresh);
     }
-    //class in a class usage for easier access to recipeCtrl fields.
-    private class WebSocketClient implements WebSocket.Listener {
-        private WebSocket webSocket;
-        private Consumer<String> messageHandler;
-
-        public void connect(String url, Consumer<String> handler) {
-            this.messageHandler = handler;
-            try {
-                HttpClient.newHttpClient()
-                        .newWebSocketBuilder()
-                        .buildAsync(URI.create(url), this);
-            } catch (Exception e) {
-                System.err.println("WebSocket error: " + e.getMessage());
-            }
-        }
-
-        @Override public void onOpen(WebSocket webSocket) {
-            this.webSocket = webSocket;
-            webSocket.request(1);
-            System.out.println("WebSocket connected");
-        }
-
-        @Override public CompletionStage<?> onText(WebSocket webSocket, CharSequence data, boolean last) {
-            String message = data.toString();
-            System.out.println("Received: " + message);
-            Platform.runLater(() -> {
-                if (messageHandler != null) {
-                    messageHandler.accept(message);
-                }
-            });
-            webSocket.request(1);
-            return WebSocket.Listener.super.onText(webSocket, data, last);
-        }
-        public void disconnect() {
-            if (webSocket != null) {
-                webSocket.sendClose(1000, "Done");
-            }
-        }
-    }
-
-
 }
