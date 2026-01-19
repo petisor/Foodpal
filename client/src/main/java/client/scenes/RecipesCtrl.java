@@ -521,6 +521,8 @@ public class RecipesCtrl implements Initializable {
         selected.setFavorite(isNowFav);
 
         favButton.setText(isNowFav ? "★" : "☆");
+
+        recipeList.refresh();
     }
 
 
