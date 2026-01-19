@@ -949,6 +949,58 @@ public class RecipesCtrl implements Initializable {
         }
     }
 
+    @FXML
+    public void clickShowNutritionInfo() {
+        Recipe selected = getSelectedRecipe();
+        if (selected == null) {
+            showAlert("No recipe selected", "Please select a recipe first.");
+            return;
+        }
+
+        double factor;
+        try {
+            String scaleText = scaleField.getText().trim();
+            factor = scaleText.isEmpty() ? 1.0 : Double.parseDouble(scaleText);
+            if (factor <= 0) throw new NumberFormatException();
+        } catch (NumberFormatException e) {
+            showAlert("Error", "Scale factor must be a positive number");
+            return;
+        }
+
+        int servings;
+        try {
+            String s = servingsField.getText().trim();
+            servings = s.isEmpty() ? selected.getServings() : Integer.parseInt(s);
+            if (servings <= 0) throw new NumberFormatException();
+        } catch (NumberFormatException e) {
+            showAlert("Error", "Servings must be a positive whole number");
+            return;
+        }
+
+        selected.setScaleFactor(factor);
+        selected.setServings(servings);
+
+        NutritionalValue perServing = selected.getScaledNutritionalValue();
+        double servingSize = selected.getScaledServingSizeGrams();
+        double kcal100 = selected.getKcalPer100gEstimate();
+
+        showAlert(
+            "Nutrition info",
+                String.format(
+                        "Scale factor: x%.2f\nServings: %d\nServing size (est): %.1fg\nKcal/100g (est):" +
+                                " %.2f\n\nPer serving: %.1f kcal, %.1f g fat, %.1f g protein, %.1f g carbs",
+                        factor,
+                        servings,
+                        servingSize,
+                        kcal100,
+                        perServing.getKcal(),
+                        perServing.getFat(),
+                        perServing.getProtein(),
+                        perServing.getCarbohydrates()
+                )
+        );
+    }
+
     private void handleWebSocketMessage(String message) {
         System.out.println("Processing WebSocket: " + message);
 

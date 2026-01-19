@@ -116,17 +116,26 @@
             </HBox>
 
             <HBox spacing="10" alignment="CENTER_LEFT">
+                <Button onAction="#clickApplyScale" text="%button.apply_scale"
+                        alignment="CENTER" style="-fx-min-height: 55px;"/>
+
                 <Button onAction="#clickResetScale" text="%button.reset_scale"
                         alignment="CENTER" style="-fx-min-height: 55px;"/>
+
+                <Button onAction="#clickShowNutritionInfo" text="%button.show_nutrition"
+                        alignment="CENTER" style="-fx-min-height: 55px;"/>
+
                 <VBox spacing="5">
                     <Label text="Servings:"/>
                     <TextField fx:id="servingsField" promptText="e.g. 4"/>
                 </VBox>
+
                 <VBox spacing="5">
                     <Label text="Scale Factor:"/>
                     <TextField fx:id="scaleField" promptText="e.g. 2.0"/>
                 </VBox>
             </HBox>
+
         </VBox>
     </center>
 </BorderPane>
