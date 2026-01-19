@@ -34,9 +34,6 @@ import java.util.concurrent.CompletionStage;
 import java.util.function.Consumer;
 
 
-import client.Main;
-
-
 public class RecipesCtrl implements Initializable {
 
     private final PrimaryCtrl primaryCtrl; // For navigation
