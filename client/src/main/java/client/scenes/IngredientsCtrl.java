@@ -225,6 +225,7 @@ public class IngredientsCtrl implements Initializable {
     private void clickAddIngredient() {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/client/scenes/AddNewIngredient.fxml"));
+            loader.setResources(this.resourceBundle);
             loader.setControllerFactory(Main.INJECTOR::getInstance);
 
             Stage stage = new Stage();

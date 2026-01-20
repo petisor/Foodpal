@@ -484,7 +484,7 @@ public class RecipesCtrl implements Initializable {
         Recipe selectedRecipe = getSelectedRecipe();
         if (selectedRecipe == null) return;
 
-        RecipeIngredient ri = addDelIngredientCtrl.addIngredient();
+        RecipeIngredient ri = addDelIngredientCtrl.addIngredient(this.resourceBundle);
         if (ri == null) return;
 
         selectedRecipe.getIngredients().add(ri);
@@ -513,7 +513,7 @@ public class RecipesCtrl implements Initializable {
 
         if (selectedRecipe == null || ingredient == null) return;
 
-        if (addDelIngredientCtrl.editIngredient(ingredient)) {
+        if (addDelIngredientCtrl.editIngredient(ingredient, this.resourceBundle)) {
             refreshIngredientDisplay(selectedRecipe);
             editUpdateRecipeCtrl.UpdateRecipe(selectedRecipe);
         }
@@ -524,7 +524,7 @@ public class RecipesCtrl implements Initializable {
         Recipe selected=getSelectedRecipe();
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/client/scenes/addPreparationStep.fxml"));
-
+            loader.setResources(this.resourceBundle);
             loader.setControllerFactory(type -> new AddPreparationStepCtrl(server));
             Parent root = loader.load();
 
@@ -593,6 +593,7 @@ public class RecipesCtrl implements Initializable {
         PreparationStep preparationStep=selectedRecipe.getSteps().get(selectedIndex);
         try{
             FXMLLoader loader=new FXMLLoader(getClass().getResource("/client/scenes/editPreparationStep.fxml"), this.resourceBundle);
+            loader.setResources(this.resourceBundle);
             loader.setControllerFactory(type -> new EditStepCtrl(server));
             Parent root=loader.load();
 
@@ -601,7 +602,10 @@ public class RecipesCtrl implements Initializable {
             ctrl.setRecipe(selectedRecipe);
             ctrl.setStepEdit(preparationStep);
             Stage stage=new Stage();
-            stage.setTitle("Edit Preparation Step");
+            String title="Edit Preparation Step";
+            if(this.resourceBundle!=null && this.resourceBundle.containsKey("button.edit_preparation"))
+                title=this.resourceBundle.getString("button.edit_preparation");
+            stage.setTitle(title);
             stage.setScene(new Scene(root));
             stage.show();
         }catch (Exception e){
@@ -846,6 +850,7 @@ public class RecipesCtrl implements Initializable {
             FXMLLoader loader = new FXMLLoader(
                     getClass().getResource("RecipeToShopping.fxml")
             );
+            loader.setResources(this.resourceBundle);
             Parent root = loader.load();
 
             RecipeToShoppingOverviewCtrl ctrl = loader.getController();
