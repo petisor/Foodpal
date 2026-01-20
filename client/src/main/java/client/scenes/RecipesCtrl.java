@@ -487,7 +487,7 @@ public class RecipesCtrl implements Initializable {
         if (selectedRecipe == null) {
             return;
         }
-        Recipe updated = editUpdateRecipeCtrl.editRecipe(selectedRecipe);
+        Recipe updated = editUpdateRecipeCtrl.editRecipe(selectedRecipe, resourceBundle);
         // Click refresh should do
         if (updated != null) {
             clickRefresh();
@@ -551,7 +551,7 @@ public class RecipesCtrl implements Initializable {
 
         selectedRecipe.getIngredients().add(ri);
         refreshIngredientDisplay(selectedRecipe);
-        editUpdateRecipeCtrl.UpdateRecipe(selectedRecipe);
+        editUpdateRecipeCtrl.UpdateRecipe(selectedRecipe, resourceBundle);
     }
 
 
@@ -565,7 +565,7 @@ public class RecipesCtrl implements Initializable {
         if (ingredient != null) {
             selectedRecipe.removeIngredient(ingredient);
             refreshIngredientDisplay(selectedRecipe);
-            editUpdateRecipeCtrl.UpdateRecipe(selectedRecipe);
+            editUpdateRecipeCtrl.UpdateRecipe(selectedRecipe, resourceBundle);
         }
     }
     @FXML
@@ -577,7 +577,7 @@ public class RecipesCtrl implements Initializable {
 
         if (addDelIngredientCtrl.editIngredient(ingredient, this.resourceBundle)) {
             refreshIngredientDisplay(selectedRecipe);
-            editUpdateRecipeCtrl.UpdateRecipe(selectedRecipe);
+            editUpdateRecipeCtrl.UpdateRecipe(selectedRecipe, resourceBundle);
         }
     }
 
@@ -993,7 +993,7 @@ public class RecipesCtrl implements Initializable {
         selected.setScaleFactor(factor);
 
         if(servingsChanged) {
-            editUpdateRecipeCtrl.UpdateRecipe(selected);
+            editUpdateRecipeCtrl.UpdateRecipe(selected, resourceBundle);
         }
 
         NutritionalValue perServing = selected.getScaledNutritionalValue();

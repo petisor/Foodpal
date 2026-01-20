@@ -42,7 +42,7 @@ public class Edit_Update_RecipeCtrlTest extends ApplicationTest {
     @Test
     void testEditRecipeDialog() {
         FxRobot robot=new FxRobot();
-        Platform.runLater(() -> controller.editRecipe(recipe));
+        Platform.runLater(() -> controller.editRecipe(recipe, null));
         WaitForAsyncUtils.waitForFxEvents();
 
 
