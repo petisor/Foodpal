@@ -60,11 +60,11 @@ public class AddEditIngredientTest extends ApplicationTest {
         stage.show();
     }
 
-  /*  @Test
+   @Test
     public void testAddIngredientSelectFromListView() {
         AtomicReference<RecipeIngredient> result = new AtomicReference<>();
 
-        Platform.runLater(() -> result.set(controller.addIngredient()));
+        Platform.runLater(() -> result.set(controller.addIngredient(null)));
         WaitForAsyncUtils.waitForFxEvents();
 
 
@@ -84,5 +84,5 @@ public class AddEditIngredientTest extends ApplicationTest {
         assertEquals("Sugar", ri.getIngredientName());
         assertEquals(50.0, ri.getAmount(), 0.0001);
         assertEquals(Unit.Gram, ri.getUnit());
-    } */
+    }
 }
