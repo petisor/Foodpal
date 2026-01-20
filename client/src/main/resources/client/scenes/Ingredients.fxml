@@ -133,7 +133,7 @@
                     <!-- Apply button -->
                     <HBox alignment="CENTER" spacing="10">
                         <Button fx:id="applyButton"
-                                text="Apply"
+                                text="%button.apply"
                                 visible="false"
                                 onAction="#applyEdit">
                             <font>

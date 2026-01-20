@@ -175,10 +175,19 @@ public class IngredientsCtrl implements Initializable {
         carbsField.setVisible(false);
 
         int recipeCount = getRecipeUsageCount(ingredient);
+        String notUsed = "Not yet used in any recipe";
+        String usedIn = "Used in %d recipe(s)";
+
+        if (resourceBundle != null) {
+            if (resourceBundle.containsKey("label.not_used_recipe"))
+                notUsed = resourceBundle.getString("label.not_used_recipe");
+            if (resourceBundle.containsKey("label.used_in_recipes"))
+                usedIn = resourceBundle.getString("label.used_in_recipes");
+        }
         usedInRecipesLabel.setText(
                 ingredient.getId() == null
-                        ? "Not yet used in any recipe"
-                        : "Used in " + recipeCount + " recipe(s)"
+                        ? notUsed
+                        : String.format(usedIn, recipeCount)
         );
     }
 
@@ -273,12 +282,25 @@ public class IngredientsCtrl implements Initializable {
         int recipeCount = getRecipeUsageCount(selected);
 
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-        alert.setTitle("Delete Ingredient");
-        alert.setHeaderText("Do you want to delete this ingredient?");
-        alert.setContentText("It is used in " + recipeCount + " recipe(s).");
+        String title = "Delete Ingredient";
+        String header = "Do you want to delete this ingredient?";
+        String content = "It is used in %d recipe(s).";
+        String btnOk = "Yes";
+        String btnCancel = "Cancel";
 
-        ButtonType okBtn = new ButtonType("OK");
-        ButtonType cancelBtn = new ButtonType("Cancel", ButtonBar.ButtonData.CANCEL_CLOSE);
+        if (resourceBundle != null) {
+            if (resourceBundle.containsKey("title.delete_ingredient")) title = resourceBundle.getString("title.delete_ingredient");
+            if (resourceBundle.containsKey("header.delete_ingredient")) header = resourceBundle.getString("header.delete_ingredient");
+            if (resourceBundle.containsKey("content.delete_ingredient_usage")) content = resourceBundle.getString("content.delete_ingredient_usage");
+            if (resourceBundle.containsKey("button.yes")) btnOk = resourceBundle.getString("button.yes"); // Reuse yes/no or ok/cancel
+            if (resourceBundle.containsKey("button.cancel")) btnCancel = resourceBundle.getString("button.cancel");
+        }
+        alert.setTitle(title);
+        alert.setHeaderText(header);
+        alert.setContentText(String.format(content, recipeCount));
+
+        ButtonType okBtn = new ButtonType(btnOk, ButtonBar.ButtonData.OK_DONE);
+        ButtonType cancelBtn = new ButtonType(btnCancel, ButtonBar.ButtonData.CANCEL_CLOSE);
         alert.getButtonTypes().setAll(okBtn, cancelBtn);
 
         alert.showAndWait().ifPresent(response -> {
@@ -407,7 +429,16 @@ public class IngredientsCtrl implements Initializable {
 
         } catch (Exception e) {
             e.printStackTrace();
-            Alert alert = new Alert(Alert.AlertType.ERROR, "Failed to save ingredient: " + e.getMessage());
+            String errorTitle="Error";
+            String errorMsg="Failed to save ingredient";
+            if(resourceBundle != null) {
+                if(resourceBundle.containsKey("title.error")) errorTitle = resourceBundle.getString("title.error");
+                if(resourceBundle.containsKey("alert.save_ingredient_fail")) errorMsg = resourceBundle.getString("alert.save_ingredient_fail");
+            }
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle(errorTitle);
+            alert.setHeaderText(null);
+            alert.setContentText(errorMsg+e.getMessage());
             alert.showAndWait();
         }
 
