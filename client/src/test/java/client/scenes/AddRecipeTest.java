@@ -22,7 +22,7 @@ public class AddRecipeTest extends ApplicationTest {
     private Add_Del_RecipeCtrl controller;
 
     class TestAddDelRecipeCtrl extends Add_Del_RecipeCtrl {
-        @Override
+
         public void sendPost(Recipe recipe) {
             //ignores database
         }
