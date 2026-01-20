@@ -100,7 +100,6 @@ public class RecipeTest {
         recipe.resetScaling();
 
         assertEquals(1.0, recipe.getScaleFactor());
-        assertEquals(1, recipe.getServings());
     }
 
     @Test

@@ -28,7 +28,7 @@ public class Recipe implements Serializable {
     @Transient
     private double scaleFactor = 1.0;
 
-    @Transient
+
     private int servings = 1;
 
 
@@ -133,14 +133,23 @@ public class Recipe implements Serializable {
         double carbs = 0;
 
         for (RecipeIngredient ri : ingredients) {
+            if (ri == null || ri.getUnit() == null) continue;
+
+            if(ri.getUnit().isInformal()) continue;
+
             NutritionalValue nv = ri.getNutritionalValue();
             if (nv == null) continue;
 
-            double factor = (ri.getAmount() / 100.0) * scaleFactor;
+            double grams = ri.getUnit().toGrams(ri.getAmount());
+            if(Double.isNaN(grams)) continue;
 
-            fat += nv.getFat() * factor;
-            protein += nv.getProtein() * factor;
-            carbs += nv.getCarbohydrates() * factor;
+
+            grams *= scaleFactor;
+            double portion = grams / 100.0;
+
+            fat += nv.getFat() * portion;
+            protein += nv.getProtein() * portion;
+            carbs += nv.getCarbohydrates() * portion;
         }
 
         if (servings > 0) {
@@ -154,7 +163,6 @@ public class Recipe implements Serializable {
 
     public void resetScaling() {
         this.scaleFactor = 1.0;
-        this.servings = 1;
     }
 
 
@@ -201,6 +209,51 @@ public class Recipe implements Serializable {
         if (ingredients != null) {
             this.ingredients.addAll(ingredients);
         }
+    }
+
+    @JsonIgnore
+    public double getTotalFormalGrams() {
+        double total = 0;
+
+        for (RecipeIngredient ri : ingredients) {
+            if (ri == null || ri.getUnit() == null) continue;
+            if (ri.getUnit().isInformal()) continue;
+
+            double grams = ri.getUnit().toGrams(ri.getAmount());
+            if(Double.isNaN(grams)) continue;
+
+            total += grams;
+        }
+        return total;
+    }
+
+    @JsonIgnore
+    public double getScaledServingSizeGrams() {
+        if (servings <= 0) return 0;
+        return (getTotalFormalGrams() * scaleFactor) / servings;
+    }
+
+    @JsonIgnore
+    public double getKcalPer100gEstimate() {
+        double totalGrams = getTotalFormalGrams();
+        if (totalGrams <= 0) return 0;
+
+        double totalKcal = 0;
+
+        for (RecipeIngredient ri : ingredients) {
+            if (ri == null || ri.getUnit() == null) continue;
+            if (ri.getUnit().isInformal()) continue;
+
+            NutritionalValue nv = ri.getNutritionalValue();
+            if (nv == null) continue;
+
+            double grams = ri.getUnit().toGrams(ri.getAmount());
+            if (Double.isNaN(grams)) continue;
+
+            totalKcal += (grams / 100) * nv.getKcal();
+        }
+
+        return (totalKcal / totalGrams) * 100;
     }
 
     @Override

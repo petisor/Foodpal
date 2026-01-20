@@ -258,10 +258,10 @@ public class Add_Del_IngredientCtrl {
         } catch (NumberFormatException e) {
             return null;
         }
-
         NutritionalValue nv = new NutritionalValue(fats, proteins, carbs);
 
-        return server.addIngredient(new Ingredient(name, nv));
+        Ingredient newIngredient = new Ingredient(name, nv);
+        return server.addIngredient(newIngredient);
     }
 
 

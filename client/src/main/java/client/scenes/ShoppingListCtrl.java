@@ -43,25 +43,6 @@ public class ShoppingListCtrl {
         if (primaryCtrl != null) primaryCtrl.showWelcome();
     }
 
-    /** Adds ingredients from a recipe. */
-    public void addRecipeIngredients(Recipe recipe) {
-        if (recipe == null || recipe.getIngredients() == null) {
-            System.out.println("No ingredients found in recipe.");
-            return;
-        }
-
-        for (RecipeIngredient ing : recipe.getIngredients()) {
-            // Default to 1 Piece if recipe has only names (our current situation where a recipe only has names, not amount/unit)
-            ShoppingItem item = new ShoppingItem(ing.getIngredient(), 1, Unit.Piece);
-            shoppingList.addItem(item);
-            shoppingItems.add("1 " + Unit.Piece.getUnit() + " " + ing.getIngredientName() +
-                    " (from " + recipe.getTitle() + ")");
-        }
-
-        refreshListView();
-        System.out.println("Added all ingredients from '" + recipe.getTitle() + "'.");
-    }
-
     /** pop up screen to manually add ingredient with name, amount, and unit. */
     @FXML
     private void clickAddIngredient() {
@@ -109,7 +90,7 @@ public class ShoppingListCtrl {
         Ingredient ingredient = new Ingredient(name, new NutritionalValue(0, 0, 0));
         ShoppingItem item = new ShoppingItem(ingredient, amount, unit);
         shoppingList.addItem(item);
-        shoppingItems.add(amount + " " + unit.getUnit() + " " + name);
+        shoppingItems.add(amount + " " + unit.getDisplayUnit(amount) + " " + name);
 
         refreshListView();
         System.out.println("Added manually: " + amount + " " + unit.getUnit() + " " + name);

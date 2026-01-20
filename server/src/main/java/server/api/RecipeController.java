@@ -1,6 +1,7 @@
 package server.api;
 
 import com.google.gson.JsonObject;
+import commons.Ingredient;
 import commons.PreparationStep;
 import commons.Recipe;
 import commons.RecipeIngredient;
@@ -72,6 +73,7 @@ public class RecipeController {
         existing.setFavorite(recipe.isFavorite());
         existing.setLanguage(recipe.getLanguage());
         existing.setMealType(recipe.getMealType());
+        existing.setServings(recipe.getServings());
 
         existing.getIngredients().clear();
         if (recipe.getIngredients() != null) {
@@ -206,9 +208,14 @@ public class RecipeController {
 
         if (original.getIngredients() != null) {
             for (RecipeIngredient ri : original.getIngredients()) {
-                if (ri != null && ri.getIngredient() != null) {
-                    clone.addIngredient(ri.getIngredient(), ri.getAmount(), ri.getUnit());
-                }
+                if (ri == null) continue;
+
+                Ingredient ing = new Ingredient();
+                ing.setId(ri.getIngredientId());
+                ing.setName(ri.getIngredientName());
+                ing.setNutritionalValue(ri.getNutritionalValue());
+
+                clone.addIngredient(ing, ri.getAmount(), ri.getUnit());
             }
         }
 
