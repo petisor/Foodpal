@@ -30,7 +30,6 @@ import java.util.Map;
 import java.net.URL;
 import java.util.*;
 import com.deepl.api.Translator;
-import com.deepl.api.TextResult;
 import javafx.application.Platform;
 
 
