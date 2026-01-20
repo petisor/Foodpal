@@ -52,7 +52,7 @@ public class Add_Del_RecipeCtrl {
         mealTypeField.setPromptText(mealPrompt);
         mealTypeField.getSelectionModel().select(Recipe.MealType.ANY);
 
-        languageField.getItems().addAll("English", "Dutch", "Romanian");
+        languageField.getItems().addAll("English", "Dutch", "Romanian", "German", "Spanish");
         languageField.setPromptText(langPrompt);
         languageField.getSelectionModel().select("English"); //this is the default
 

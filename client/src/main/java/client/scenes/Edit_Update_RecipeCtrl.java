@@ -42,7 +42,7 @@ public class Edit_Update_RecipeCtrl {
         favouriteField.setSelected(recipe.isFavorite());
 
         ComboBox<String> languageField = new ComboBox<>();
-        languageField.getItems().addAll("English", "Dutch", "Romanian");
+        languageField.getItems().addAll("English", "Dutch", "Romanian", "German", "Spanish");
         languageField.setValue(recipe.getLanguage());
 
         ComboBox<Recipe.MealType> mealTypeField = new ComboBox<>();

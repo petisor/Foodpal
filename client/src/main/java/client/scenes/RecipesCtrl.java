@@ -83,6 +83,10 @@ public class RecipesCtrl implements Initializable {
     private CheckMenuItem filterDutch;
     @FXML
     private CheckMenuItem filterRomanian;
+    @FXML
+    private CheckMenuItem filterGerman;
+    @FXML
+    private CheckMenuItem filterSpanish;
 
     //buttons for subscribing to websocket service
     @FXML
@@ -285,17 +289,19 @@ public class RecipesCtrl implements Initializable {
     private void setupLanguageSwitch(ResourceBundle resourceBundle) {
         System.out.println("Debug current language is: "+currentLocale.getLanguage());
         //getting the flag icons for the menu
-      if(currentLocale.getLanguage().equals("nl")){
-            language.setGraphic(getFlagIcon("/client/images/nl_flag.png"));
-        } else if(currentLocale.getLanguage().equals("ro")){
-            language.setGraphic(getFlagIcon("/client/images/ro_flag.png"));
-        }else {
-            language.setGraphic(getFlagIcon("/client/images/uk_flag.png"));
+        switch (currentLocale.getLanguage()) {
+            case "nl" -> language.setGraphic(getFlagIcon("/client/images/nl_flag.png"));
+            case "ro" -> language.setGraphic(getFlagIcon("/client/images/ro_flag.png"));
+            case "es" -> language.setGraphic(getFlagIcon("/client/images/es_flag.png"));
+            case "de" -> language.setGraphic(getFlagIcon("/client/images/de_flag.png"));
+            default -> language.setGraphic(getFlagIcon("/client/images/uk_flag.png"));
         }
         language.setText("");
         MenuItem english=new MenuItem("", getFlagIcon("/client/images/uk_flag.png"));
         MenuItem dutch=new MenuItem("", getFlagIcon("/client/images/nl_flag.png"));
         MenuItem romanian=new MenuItem("", getFlagIcon("/client/images/ro_flag.png"));
+        MenuItem spanish=new MenuItem("", getFlagIcon("/client/images/es_flag.png"));
+        MenuItem german=new MenuItem("", getFlagIcon("/client/images/de_flag.png"));
 
         english.setOnAction(e -> {
             Locale locale=new Locale("en");
@@ -318,8 +324,22 @@ public class RecipesCtrl implements Initializable {
             primaryCtrl.changeLanguage(locale);
             language.setGraphic(getFlagIcon("/client/images/ro_flag.png"));
         });
+        german.setOnAction(e -> {
+            Locale locale = new Locale("de");
+            configService.setAppLanguage("de");
+            currentLocale = locale;
+            primaryCtrl.changeLanguage(locale);
+            language.setGraphic(getFlagIcon("/client/images/de_flag.png"));
+        });
+        spanish.setOnAction(e -> {
+            Locale locale = new Locale("es");
+            configService.setAppLanguage("es");
+            currentLocale = locale;
+            primaryCtrl.changeLanguage(locale);
+            language.setGraphic(getFlagIcon("/client/images/es_flag.png"));
+        });
 
-        language.getItems().setAll(english, dutch, romanian);
+        language.getItems().setAll(english, dutch, romanian, german, spanish);
     }
 
     //helper to load images
@@ -347,6 +367,12 @@ public class RecipesCtrl implements Initializable {
         if(filterRomanian!=null){
             filterRomanian.setSelected(cfg.isShowRomanian());
         }
+        if(filterGerman!=null){
+            filterGerman.setSelected(cfg.isShowGerman());
+        }
+        if(filterSpanish!=null){
+            filterSpanish.setSelected(cfg.isShowSpanish());
+        }
         if(filterEnglish!=null)
             filterEnglish.selectedProperty().addListener(
                     (obs, oldName, newName) ->{
@@ -365,6 +391,20 @@ public class RecipesCtrl implements Initializable {
                         configService.setShowRomanian(newName);
                         applyFilter();
                     });
+        if(filterGerman!=null)
+            filterGerman.selectedProperty().addListener(
+                    (obs, oldName, newName)->{
+                        configService.setShowGerman(newName);
+                        applyFilter();
+                    }
+            );
+        if(filterSpanish!=null)
+            filterSpanish.selectedProperty().addListener(
+                    (obs, oldName, newName)->{
+                        configService.setShowSpanish(newName);
+                        applyFilter();
+                    }
+            );
     }
 
     public void applyFilter() {
@@ -383,6 +423,8 @@ public class RecipesCtrl implements Initializable {
         if (filterEnglish != null && filterEnglish.isSelected()) selectedLanguages.add("English");
         if (filterDutch != null && filterDutch.isSelected()) selectedLanguages.add("Dutch");
         if (filterRomanian != null && filterRomanian.isSelected()) selectedLanguages.add("Romanian");
+        if(filterGerman!=null && filterGerman.isSelected()) selectedLanguages.add("German");
+        if(filterSpanish!=null && filterSpanish.isSelected()) selectedLanguages.add("Spanish");
 
         //updating the language filter button based on the selection
         if(languageFilter!=null)
@@ -412,6 +454,10 @@ public class RecipesCtrl implements Initializable {
                         displayLanguages.add(resourceBundle.getString("language.dutch"));
                     else if(lang.equals("Romanian") && resourceBundle!=null && resourceBundle.containsKey("language.romanian"))
                         displayLanguages.add(resourceBundle.getString("language.romanian"));
+                    else if(lang.equals("German") && resourceBundle!=null && resourceBundle.containsKey("language.german"))
+                        displayLanguages.add(resourceBundle.getString("language.german"));
+                    else if(lang.equals("Spanish") && resourceBundle!=null && resourceBundle.containsKey("language.spanish"))
+                        displayLanguages.add(resourceBundle.getString("languague.spanish"));
                     else
                         displayLanguages.add(lang);
                 }

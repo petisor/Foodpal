@@ -13,6 +13,8 @@ public class ClientConfig {
     private boolean showEnglish=true;
     private boolean showDutch=true;
     private boolean showRomanian=true;
+    private boolean showGerman=true;
+    private boolean showSpanish=true;
 
     //default language is English
     private String appLanguage ="en";
@@ -62,5 +64,17 @@ public class ClientConfig {
     }
     public void setShowRomanian(boolean showRomanian){
         this.showRomanian=showRomanian;
+    }
+    public void setShowSpanish(boolean showSpanish) {
+        this.showSpanish = showSpanish;
+    }
+    public boolean isShowSpanish() {
+        return showSpanish;
+    }
+    public void setShowGerman(boolean showGerman) {
+        this.showGerman = showGerman;
+    }
+    public boolean isShowGerman() {
+        return showGerman;
     }
 }
