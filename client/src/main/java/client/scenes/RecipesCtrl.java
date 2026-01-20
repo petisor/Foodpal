@@ -995,7 +995,7 @@ public class RecipesCtrl implements Initializable {
         double rounded = Math.round(value * 100.0) / 100.0;
 
         // format with 2 decimals, then trim
-        String s = Double.toString(Math.round(rounded * 100.0) / 100.0);
+        String s = Double.toString(rounded);
 
         // remove trailing zeros: 2.00 becomes 2, 2.50 becomes 2.5
         while(s.contains(".") && s.endsWith("0")) {
