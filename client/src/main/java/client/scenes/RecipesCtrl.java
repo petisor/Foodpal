@@ -254,7 +254,7 @@ public class RecipesCtrl implements Initializable {
             if(this.resourceBundle!=null && this.resourceBundle.containsKey("checkbox.ingredients"))
                 ingredientsLabel=this.resourceBundle.getString("checkbox.ingredients");
             if(this.resourceBundle!=null && this.resourceBundle.containsKey("checkbox.prep_steps"))
-                prepLabel=this.resourceBundle.getString("checkbox.ingredients");
+                prepLabel=this.resourceBundle.getString("checkbox.prep_steps");
         }
         subscribeRecipe=new CheckBox(recipesLabel);
         subscribeIngredients=new CheckBox(ingredientsLabel);
