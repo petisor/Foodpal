@@ -75,40 +75,59 @@ public class Add_Del_RecipeCtrl {
             return null;
         });
 
-        dialog.showAndWait().ifPresent(recipe -> sendPost(recipe));
+        dialog.showAndWait().ifPresent(recipe -> sendPost(recipe, resourceBundle));
         Recipe recipe = dialog.getResult();
         return recipe;
     }
 
     @FXML
-    public void deleteRecipe(long recipe_id) {
+    public void deleteRecipe(Recipe recipe, ResourceBundle resourceBundle) {
+        //when the delete request was sent it returnd a 200 status with no body
+        // and it caused saved.getTitle to throw a NullPointer exception so i changed it
         var client = ClientBuilder.newClient();
         // I think this was the wrong url, so I changed it
-        var response = client.target("http://localhost:8080/api/recipe/" + recipe_id + "/delete")
+        var response = client.target("http://localhost:8080/api/recipe/" + recipe.getId() + "/delete")
                 .request()
                 .delete();
         Platform.runLater(() -> {
+                    String titleSuccess = "Success";
+                    String msgSuccess = "Recipe deleted: ";
+                    String titleFail = "Fail";
+                    String msgFail = "Recipe failed to delete: ";
+                    if (resourceBundle != null) {
+                        if (resourceBundle.containsKey("title.success")) titleSuccess = resourceBundle.getString("title.success");
+                        if (resourceBundle.containsKey("alert.recipe_deleted")) msgSuccess = resourceBundle.getString("alert.recipe_deleted");
+                        if (resourceBundle.containsKey("title.fail")) titleFail = resourceBundle.getString("title.fail");
+                        if (resourceBundle.containsKey("alert.recipe_delete_failed")) msgFail = resourceBundle.getString("alert.recipe_delete_failed");
+                    }
                     if (response.getStatus() == 200) {
-                        Recipe saved = response.readEntity(Recipe.class);
-                        showAlert("Success", "Recipe deleted: " + saved.getTitle());
+                        showAlert(titleSuccess, msgSuccess + recipe.getTitle());
                     } else {
-                        showAlert("Fail", "Recipe failed to delete: " + response.getStatus());
+                        showAlert(titleFail, msgFail + response.getStatus());
                     }
                 }
         );
 
     }
 
-    public boolean confirmDeleteRecipe(Recipe recipe) {
+    public boolean confirmDeleteRecipe(Recipe recipe, ResourceBundle resourceBundle) {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-        alert.setTitle("Delete Recipe");
-        alert.setHeaderText("Are you sure you want to delete this recipe?");
+        String title="Delete Recipe";
+        String header="Are you sure you want to delete this recipe?";
+        if(resourceBundle!=null){
+            if(resourceBundle.containsKey("title.delete_recipe"))
+                title= resourceBundle.getString("title.delete_recipe");
+            if(resourceBundle.containsKey("alert.sure_delete_recipe"))
+                header=resourceBundle.getString("alert.sure_delete_recipe");
+        }
+        alert.setTitle(title);
+        alert.setHeaderText(header);
         alert.setContentText(recipe.getTitle());
 
         Optional<ButtonType> result = alert.showAndWait();
 
         if (result.isPresent() && result.get() == ButtonType.OK) {
-            deleteRecipe(recipe.getId());
+            deleteRecipe(recipe, resourceBundle);
             return true;
         }
         return false;
@@ -119,12 +138,12 @@ public class Add_Del_RecipeCtrl {
      * @param original the recipe that is being cloned
      * @return Returns a new recipe with a name that has been selected by the user.
      */
-    public Recipe cloneRecipe(Recipe original) {
+    public Recipe cloneRecipe(Recipe original, ResourceBundle resourceBundle) {
         if (original == null) return null;
-        return cloneRecipe(original, original.getTitle() + " (copy)");
+        return cloneRecipe(original, original.getTitle() + " (copy)", resourceBundle);
     }
 
-    public Recipe cloneRecipe(Recipe original, String newTitle) {
+    public Recipe cloneRecipe(Recipe original, String newTitle, ResourceBundle resourceBundle) {
         if (original == null) return null;
 
         Recipe cloned = new Recipe(newTitle);
@@ -163,7 +182,7 @@ public class Add_Del_RecipeCtrl {
             }
         }
 
-        sendPost(cloned);
+        sendPost(cloned, resourceBundle);
         return cloned;
     }
     /**
@@ -171,18 +190,32 @@ public class Add_Del_RecipeCtrl {
      *
      * @param recipe the recipe that will be sent to the endpoint
      */
-    public void sendPost(Recipe recipe) {
+    public void sendPost(Recipe recipe, ResourceBundle resourceBundle) {
         System.out.println(recipe);
         var client = ClientBuilder.newClient();
         var response = client.target("http://localhost:8080/api/recipe/")
                 .request(MediaType.APPLICATION_JSON)
                 .post(Entity.entity(recipe, MediaType.APPLICATION_JSON));
         Platform.runLater(() -> {
+                    String titleSuccess = "Success";
+                    String msgSuccess = "Recipe saved: ";
+                    String titleFail = "Fail";
+                    String msgFail = "Recipe failed: ";
+                    if (resourceBundle != null) {
+                        if (resourceBundle.containsKey("title.success"))
+                            titleSuccess = resourceBundle.getString("title.success");
+                        if (resourceBundle.containsKey("alert.recipe_saved_add"))
+                            msgSuccess = resourceBundle.getString("alert.recipe_saved_add");
+                        if (resourceBundle.containsKey("title.fail"))
+                            titleFail = resourceBundle.getString("title.fail");
+                        if (resourceBundle.containsKey("alert.recipe_failed_add"))
+                            msgFail = resourceBundle.getString("alert.recipe_failed_add");
+                    }
                     if (response.getStatus() == 200) {
                         Recipe saved = response.readEntity(Recipe.class);
-                        showAlert("Success", "Recipe saved: " + saved.getTitle());
+                        showAlert(titleSuccess, msgSuccess + saved.getTitle());
                     } else {
-                        showAlert("Fail", "Recipe failed: " + response.getStatus());
+                        showAlert(titleFail, msgFail + response.getStatus());
                     }
                 }
         );

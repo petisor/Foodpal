@@ -520,7 +520,7 @@ public class RecipesCtrl implements Initializable {
         }
         else {
 
-            boolean ok = addDelRecipeCtrl.confirmDeleteRecipe(selectedRecipe);
+            boolean ok = addDelRecipeCtrl.confirmDeleteRecipe(selectedRecipe, resourceBundle);
 
             if (ok && selectedRecipe.isFavorite() == false) {
                 recipeMap.remove(selectedRecipe.getTitle());
