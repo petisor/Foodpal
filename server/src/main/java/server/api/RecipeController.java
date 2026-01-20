@@ -211,7 +211,7 @@ public class RecipeController {
                 if (ri == null) continue;
 
                 Ingredient ing = new Ingredient();
-                ing.setId(ri.getIngredientId() == null ? 0L : ri.getIngredientId());
+                ing.setId(ri.getIngredientId());
                 ing.setName(ri.getIngredientName());
                 ing.setNutritionalValue(ri.getNutritionalValue());
 

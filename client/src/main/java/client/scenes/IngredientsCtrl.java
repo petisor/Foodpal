@@ -356,28 +356,25 @@ public class IngredientsCtrl {
 
     @FXML
     private void applyEdit() {
+        if (selectedIngredient == null) return;
+
         try {
             // Parse nutritional values
             NutritionalValue nv = new NutritionalValue(
-                    Double.parseDouble(fatField.getText()),
-                    Double.parseDouble(proteinField.getText()),
-                    Double.parseDouble(carbsField.getText())
+                    Double.parseDouble(fatField.getText().trim()),
+                    Double.parseDouble(proteinField.getText().trim()),
+                    Double.parseDouble(carbsField.getText().trim())
             );
 
-            selectedIngredient.setName(nameField.getText());
+            selectedIngredient.setName(nameField.getText().trim());
             selectedIngredient.setNutritionalValue(nv);
 
             Ingredient updated;
 
-            if (selectedIngredient.getId() == null || selectedIngredient.getId() == 0L) {
+            if (selectedIngredient.getId() == null) {
                 updated = server.addIngredient(selectedIngredient);
-
+                ingredientObservableList.add(updated);
                 int index = ingredientObservableList.indexOf(selectedIngredient);
-                if (index >= 0) {
-                    ingredientObservableList.set(index, updated);
-                } else {
-                    ingredientObservableList.add(updated);
-                }
 
             } else {
                 updated = server.updateIngredient(selectedIngredient.getId(), selectedIngredient);

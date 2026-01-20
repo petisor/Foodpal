@@ -4,9 +4,7 @@ import com.google.gson.JsonObject;
 import commons.Ingredient;
 import commons.Recipe;
 import commons.RecipeIngredient;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import server.config.WebSocketHandler;
 import server.database.IngredientRepository;
@@ -18,109 +16,61 @@ import java.util.List;
 @RequestMapping("/api/ingredients")
 public class IngredientController {
 
-    private final RecipeRepository recipeDb;
     private final IngredientRepository repo;
-    
-    @Autowired
-    private WebSocketHandler webSocketHandler;
-    
-    public IngredientController(IngredientRepository repo, RecipeRepository recipeDb) {
+    private final RecipeRepository recipeDb;
+    private final WebSocketHandler webSocketHandler;
+
+    public IngredientController(IngredientRepository repo, RecipeRepository recipeDb, WebSocketHandler webSocketHandler) {
         this.repo = repo;
         this.recipeDb = recipeDb;
+        this.webSocketHandler = webSocketHandler;
     }
 
-    /**
-     * basic getAll
-     *
-     * @return the list of all ingredients
-     */
     @GetMapping(path = {"", "/"})
     public List<Ingredient> getAll() {
         return repo.findAll();
     }
 
-    /**
-     * basic find by id method
-     *
-     * @param id is the id of an instance
-     * @return a response whether it was able to find it or not, if found it also return the found instance
-     */
-    @GetMapping("/{id}")
-    public ResponseEntity<Ingredient> getById(@PathVariable("id") long id) {
-        if (id < 0 || !repo.existsById(id)) {
-            return ResponseEntity.badRequest().build();
-        }
-        return ResponseEntity.ok(repo.findById(id).get());
-    }
-
-    /**
-     * tries to add an ingredients to the database, only adds if it is a valid ingredient
-     *
-     * @param ingredient is the ingredient instance
-     * @return a response entity with either fail or success with the last saved ingredient
-     */
     @PostMapping(path = {"", "/"})
     public ResponseEntity<Ingredient> add(@RequestBody Ingredient ingredient) {
-        if (ingredient.getName() == null || ingredient.getName().isEmpty()) {
+        if (ingredient.getName() == null || ingredient.getName().isBlank()) {
             return ResponseEntity.badRequest().build();
         }
 
         Ingredient saved = repo.save(ingredient);
 
-        //send websocket refresh method
-        JsonObject message = new JsonObject();
-        message.addProperty("type", "refresh");
-        webSocketHandler.broadcastIngredients(message);
+        JsonObject payload = new JsonObject();
+        payload.addProperty("event", "added");
+        payload.addProperty("ingredientId", saved.getId());
+        payload.addProperty("name", saved.getName());
+
+        webSocketHandler.broadcastIngredients(payload);
 
         return ResponseEntity.ok(saved);
     }
 
-    @Transactional
-    @DeleteMapping("/{id}")
-    public ResponseEntity<String> delete(@PathVariable("id") long id) {
-        if (!repo.existsById(id)) {
-            return ResponseEntity.notFound().build(); // return 404 if it does not exist
-        }
-        List<Recipe> affected = recipeDb.findAllByIngredientId(id);
-        for (Recipe r : affected) {
-            if (r.getIngredients() == null) continue;
 
-            r.getIngredients().removeIf(ri ->
-                    ri != null && ri.getIngredientId() != null && ri.getIngredientId().equals(id)
-            );
-        }
-        recipeDb.saveAll(affected);
-
-        repo.deleteById(id);
-
-        //send websocket refresh method
-        JsonObject message = new JsonObject();
-        message.addProperty("type", "refresh");
-        webSocketHandler.broadcastIngredients(message);
-
-        return ResponseEntity.ok("Successfully deleted"); // found and deleted
-
-    }
-
-    @Transactional 
     @PutMapping("/{id}")
     public ResponseEntity<Ingredient> update(
             @PathVariable long id,
             @RequestBody Ingredient ingredient) {
 
         return repo.findById(id).map(existing -> {
+
             existing.setName(ingredient.getName());
             existing.setNutritionalValue(ingredient.getNutritionalValue());
 
             Ingredient saved = repo.save(existing);
 
+            // Propagate into all recipes that reference this ingredientId
             List<Recipe> affected = recipeDb.findAllByIngredientId(id);
-
             for (Recipe r : affected) {
                 if (r.getIngredients() == null) continue;
 
                 for (RecipeIngredient ri : r.getIngredients()) {
-                    if (ri != null && ri.getIngredientId() != null && ri.getIngredientId().equals(id)) {
+                    if (ri == null) continue;
+
+                    if (ri.getIngredientId() != null && ri.getIngredientId() == id) {
                         ri.setIngredientName(saved.getName());
                         ri.setNutritionalValue(saved.getNutritionalValue());
                     }
@@ -129,23 +79,56 @@ public class IngredientController {
 
             recipeDb.saveAll(affected);
 
-            // send websocket refresh method
-            JsonObject message = new JsonObject();
-            message.addProperty("type", "refresh");
-            webSocketHandler.broadcastIngredients(message);
+            JsonObject payload = new JsonObject();
+            payload.addProperty("event", "updated");
+            payload.addProperty("ingredientId", id);
+            payload.addProperty("name", saved.getName());
+
+            webSocketHandler.broadcastIngredients(payload);
+            webSocketHandler.broadcastRecipeList(new JsonObject()); // force recipe refresh too
 
             return ResponseEntity.ok(saved);
 
         }).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
+
+
     @GetMapping("/{id}/usage-count")
-    public ResponseEntity<Long> getUsageCount(@PathVariable long id) {
+    public ResponseEntity<Long> getUsageCount(@PathVariable("id") long id) {
         if (!repo.existsById(id)) {
             return ResponseEntity.notFound().build();
         }
-        long count = repo.countRecipesUsingIngredient(id);
+        long count = recipeDb.countRecipesUsingIngredient(id);
         return ResponseEntity.ok(count);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> delete(@PathVariable("id") long id) {
+        if (!repo.existsById(id)) {
+            return ResponseEntity.notFound().build();
+        }
+
+        // Remove ingredient from all recipes
+        List<Recipe> affected = recipeDb.findAllByIngredientId(id);
+        for (Recipe r : affected) {
+            if (r.getIngredients() != null) {
+                r.getIngredients().removeIf(ri -> ri != null && ri.getIngredientId() == id);
+            }
+        }
+        recipeDb.saveAll(affected);
+
+        // Delete ingredient
+        repo.deleteById(id);
+
+        // Broadcast both ingredient + recipe change
+        JsonObject payload = new JsonObject();
+        payload.addProperty("ingredientId", id);
+
+        webSocketHandler.broadcastIngredients(payload);
+        webSocketHandler.broadcastRecipeList(new JsonObject());
+
+        return ResponseEntity.ok("Successfully deleted");
     }
 
 }

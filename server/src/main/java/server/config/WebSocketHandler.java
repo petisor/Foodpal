@@ -92,9 +92,7 @@ public class WebSocketHandler extends TextWebSocketHandler {
     }
     // Simple broadcast for seeing what you broadcast
     public void broadcastIngredients(JsonObject ingredients) {
-        JsonObject message = new JsonObject();
-        message.add("data", ingredients);
-        broadcastToComponent("ingredients", "ingredients_update", message);
+        broadcastToComponent("ingredients", "ingredients_update", ingredients);
     }
     // Simple broadcast for seeing what you broadcast
     public void broadcastSteps(JsonObject steps) {

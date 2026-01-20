@@ -210,6 +210,8 @@ public class RecipesCtrl implements Initializable {
         //set up the websocket client
         String wsUrl = "ws://localhost:8080/ws";
         webSocketClient = new WebSocketClient(wsUrl);
+
+        webSocketClient.subscribe("ingredients", json -> triggerRefresh());
         System.out.println("WebSocket with all subscriptions enabled");
 
         servingsField.setOnAction(e -> clickApplyScale());
