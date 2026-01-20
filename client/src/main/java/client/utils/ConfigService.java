@@ -1,7 +1,7 @@
 package client.utils;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.inject.Singleton;
+
 
 import java.io.File;
 import java.io.IOException;
