@@ -1,15 +1,16 @@
 package server.api;
 
+import com.google.gson.JsonObject;
 import commons.Ingredient;
 import commons.Recipe;
 import commons.RecipeIngredient;
-import server.database.RecipeRepository;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
 import server.config.WebSocketHandler;
 import server.database.IngredientRepository;
+import server.database.RecipeRepository;
 
 import java.util.List;
 
@@ -17,13 +18,14 @@ import java.util.List;
 @RequestMapping("/api/ingredients")
 public class IngredientController {
 
-
-    private final IngredientRepository repo;
-
     private final RecipeRepository recipeDb;
-
+    private final IngredientRepository repo;
+    
     @Autowired
     private WebSocketHandler webSocketHandler;
+
+
+
 
     public IngredientController(IngredientRepository repo, RecipeRepository recipeDb) {
         this.repo = repo;
@@ -67,6 +69,12 @@ public class IngredientController {
         }
 
         Ingredient saved = repo.save(ingredient);
+
+        //send websocket refresh method
+        JsonObject message = new JsonObject();
+        message.addProperty("type", "refresh");
+        webSocketHandler.broadcastIngredients(message);
+
         return ResponseEntity.ok(saved);
     }
 
@@ -81,19 +89,26 @@ public class IngredientController {
             if (r.getIngredients() == null) continue;
 
             r.getIngredients().removeIf(ri ->
-                    ri != null && ri.getIngredientId() != null && ri.getIngredientId() == id
+                    ri != null && ri.getIngredientId() != null && ri.getIngredientId().equals(id)
             );
         }
         recipeDb.saveAll(affected);
 
         if (webSocketHandler != null) {
             for (Recipe r : affected) {
-                webSocketHandler.broadcast("UPDATE;" + r.getId() + ":" + r.getTitle());
+                webSocketHandler.broadcast("UPDATE:" + r.getId() + ":" + r.getTitle());
             }
         }
 
         repo.deleteById(id);
-        return ResponseEntity.ok("Successfully deleted");
+
+        //send websocket refresh method
+        JsonObject message = new JsonObject();
+        message.addProperty("type", "refresh");
+        webSocketHandler.broadcastIngredients(message);
+
+        return ResponseEntity.ok("Successfully deleted"); // found and deleted
+
     }
 
     @PutMapping("/{id}")
@@ -113,7 +128,7 @@ public class IngredientController {
                 if (r.getIngredients() == null) continue;
 
                 for (RecipeIngredient ri : r.getIngredients()) {
-                    if (ri != null && ri.getIngredientId() != null && ri.getIngredientId() == id) {
+                    if (ri != null && ri.getIngredientId() != null && ri.getIngredientId().equals(id)) {
                         ri.setIngredientName(saved.getName());
                         ri.setNutritionalValue(saved.getNutritionalValue());
                     }
@@ -121,6 +136,12 @@ public class IngredientController {
             }
 
             recipeDb.saveAll(affected);
+
+            // send websocket refresh method
+            JsonObject message = new JsonObject();
+            message.addProperty("type", "refresh");
+            webSocketHandler.broadcastIngredients(message);
+
 
             if (webSocketHandler != null) {
                 for (Recipe r : affected) {

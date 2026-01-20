@@ -10,6 +10,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import server.config.WebSocketHandler;
 import server.database.PreparationStepRepository;
 import server.database.RecipeRepository;
 
@@ -32,6 +33,8 @@ public class PreparationControllerTest {
     @MockitoBean
     private RecipeRepository recipeRepository;
 
+    @MockitoBean
+    private WebSocketHandler webSocketHandler;
     @Autowired
     private ObjectMapper objectMapper;
 
