@@ -108,6 +108,11 @@ public class IngredientsCtrl {
 
         ingredientListView.getSelectionModel().selectedItemProperty().addListener(
                 (obs, old, selected) -> {
+                    if (editing) {
+                        ingredientListView.getSelectionModel().select(old);
+                        return;
+                    }
+
                     if (selected == null) {
                         clearDetails();
                     } else {
@@ -180,6 +185,8 @@ public class IngredientsCtrl {
 
     @FXML
     private void clickBack() {
+        exitEditMode();
+        clearDetails();
         primaryCtrl.showWelcome();
     }
 
@@ -300,16 +307,15 @@ public class IngredientsCtrl {
 
         nameLabel.setText("Choose an ingredient or add a new one");
 
+        nameField.clear();
         proteinField.clear();
         fatField.clear();
         carbsField.clear();
-        proteinField.setEditable(false);
-        fatField.setEditable(false);
-        carbsField.setEditable(false);
 
         kcalLabel.setText("");
         usedInRecipesLabel.setText("");
-        applyButton.setVisible(false);
+
+        exitEditMode();
     }
 
 
@@ -363,7 +369,7 @@ public class IngredientsCtrl {
 
             Ingredient updated;
 
-            if (selectedIngredient.getId() == 0) {
+            if (selectedIngredient.getId() == null || selectedIngredient.getId() == 0L) {
                 updated = server.addIngredient(selectedIngredient);
 
                 int index = ingredientObservableList.indexOf(selectedIngredient);
@@ -411,6 +417,33 @@ public class IngredientsCtrl {
         kcalLabel.setVisible(true);
         usedInRecipesLabel.setVisible(true);
 
+    }
+
+    private void exitEditMode() {
+        editing = false;
+        applyButton.setVisible(false);
+
+        // show labels again
+        nameLabel.setVisible(true);
+        proteinLabel.setVisible(true);
+        fatLabel.setVisible(true);
+        carbsLabel.setVisible(true);
+
+        // Hide edit fields
+        nameField.setVisible(false);
+        proteinField.setVisible(false);
+        fatField.setVisible(false);
+        carbsField.setVisible(false);
+
+        // Make sure edit button and labels come back
+        editButton.setVisible(true);
+        kcalTextLabel.setVisible(true);
+        kcalLabel.setVisible(true);
+        usedInRecipesLabel.setVisible(true);
+
+        proteinField.setEditable(true);
+        fatField.setEditable(true);
+        carbsField.setEditable(true);
     }
 
     @FXML

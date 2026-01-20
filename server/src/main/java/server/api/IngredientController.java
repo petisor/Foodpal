@@ -102,6 +102,7 @@ public class IngredientController {
 
     }
 
+    @Transactional 
     @PutMapping("/{id}")
     public ResponseEntity<Ingredient> update(
             @PathVariable long id,
