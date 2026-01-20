@@ -17,7 +17,6 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.scene.input.KeyCode;
@@ -91,11 +90,11 @@ public class RecipesCtrl implements Initializable {
     @FXML
     private MenuButton subscribeMenu;
     @FXML
-    private CheckBox subscribeRecipe;
+    private CheckMenuItem subscribeRecipe;
     @FXML
-    private CheckBox subscribeIngredients;
+    private CheckMenuItem subscribeIngredients;
     @FXML
-    private CheckBox subscribePrepSteps;
+    private CheckMenuItem subscribePrepSteps;
 
 
     @FXML
@@ -243,22 +242,21 @@ public class RecipesCtrl implements Initializable {
 
     }
     private void setupSubscriptionDropdown() {
-        if (subscribeMenu == null) return;
+        if (subscribeMenu == null || subscribeIngredients==null || subscribeRecipe==null || subscribePrepSteps==null) return;
         String recipesLabel="Recipes";
         String ingredientsLabel="Ingredients";
         String prepLabel="Preparation Steps";
-        // Create checkboxes if not injected from FXML
-        if (subscribeRecipe == null) {
-            if(this.resourceBundle!=null && resourceBundle.containsKey("checkbox.recipes"))
+        if (this.resourceBundle!=null) {
+            if(this.resourceBundle.containsKey("checkbox.recipes"))
                 recipesLabel=this.resourceBundle.getString("checkbox.recipes");
-            if(this.resourceBundle!=null && this.resourceBundle.containsKey("checkbox.ingredients"))
+            if( this.resourceBundle.containsKey("checkbox.ingredients"))
                 ingredientsLabel=this.resourceBundle.getString("checkbox.ingredients");
-            if(this.resourceBundle!=null && this.resourceBundle.containsKey("checkbox.prep_steps"))
+            if( this.resourceBundle.containsKey("checkbox.prep_steps"))
                 prepLabel=this.resourceBundle.getString("checkbox.prep_steps");
         }
-        subscribeRecipe=new CheckBox(recipesLabel);
-        subscribeIngredients=new CheckBox(ingredientsLabel);
-        subscribePrepSteps=new CheckBox(prepLabel);
+        subscribeRecipe.setText(recipesLabel);
+        subscribeIngredients.setText(ingredientsLabel);
+        subscribePrepSteps.setText(prepLabel);
         // Set up listeners for subscribe/unsubscribe
         subscribeRecipe.selectedProperty().addListener((obs, oldVal, newVal) -> {
             if(newVal) webSocketClient.subscribe("list", json -> triggerRefresh());
@@ -276,13 +274,6 @@ public class RecipesCtrl implements Initializable {
 
         });
 
-        // Create container for checkboxes
-        VBox container = new VBox(6, subscribeRecipe, subscribeIngredients, subscribePrepSteps);
-        container.setStyle("-fx-padding: 10;");
-
-        CustomMenuItem customItem = new CustomMenuItem(container);
-        customItem.setHideOnClick(false);
-        subscribeMenu.getItems().add(customItem);
     }
 
     private void setupLanguageSwitch(ResourceBundle resourceBundle) {

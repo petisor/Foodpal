@@ -51,9 +51,11 @@
                 </Pane>
 
                 <MenuButton fx:id="subscribeMenu" prefHeight="30.0" prefWidth="120.0" style="-fx-background-color: lightblue; -fx-font-weight: bold;" text="%menu.subscriptions">
-                    <items>
-                        <!-- Will be populated programmatically -->
-                    </items>
+               <items>
+                  <CheckMenuItem fx:id="subscribeRecipe" mnemonicParsing="false" text="%checkbox.recipes" />
+                  <CheckMenuItem fx:id="subscribeIngredients" mnemonicParsing="false" text="%checkbox.ingredients" />
+                  <CheckMenuItem fx:id="subscribePrepSteps" mnemonicParsing="false" text="%checkbox.prep_steps" />
+               </items>
                 </MenuButton>
 
                 <Button graphicTextGap="2.0" mnemonicParsing="false" onAction="#clickRefresh" prefHeight="34.0" prefWidth="44.0" style="-fx-font-size: 16; -fx-padding: 1 1 1 1; -fx-font-weight: bold; -fx-background-color: lightblue;" text="⟳" />
