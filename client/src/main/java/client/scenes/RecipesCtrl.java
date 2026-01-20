@@ -496,7 +496,7 @@ public class RecipesCtrl implements Initializable {
 
     @FXML
     private void clickAddRecipe() {
-        Recipe r = addDelRecipeCtrl.addRecipeDetails();
+        Recipe r = addDelRecipeCtrl.addRecipeDetails(resourceBundle);
         if(r!=null) {
             recipeMap.put(r.getTitle(), r);
         }

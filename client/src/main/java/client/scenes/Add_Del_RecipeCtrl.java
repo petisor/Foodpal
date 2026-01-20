@@ -11,37 +11,56 @@ import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 
 import java.util.Optional;
+import java.util.ResourceBundle;
 
 public class Add_Del_RecipeCtrl {
     @FXML
     /**
      * adds a recipe, creates a dialog where user fills in data,then calls a post function
      */
-    public Recipe addRecipeDetails() {
+    public Recipe addRecipeDetails(ResourceBundle resourceBundle) {
         Dialog<Recipe> dialog = new Dialog<>();
-        dialog.setTitle("Create New Recipe");
+        // default strings in case bundle is null
+        String titleText = "Create New Recipe";
+        String favText = "Favourite?";
+        String mealPrompt = "Select meal type";
+        String langPrompt = "Select language";
+        String titlePrompt = "Title";
+        String labelLang = "Language: ";
+        String labelMeal = "Meal Type: ";
+        if (resourceBundle != null) {
+            if(resourceBundle.containsKey("title.create_recipe")) titleText = resourceBundle.getString("title.create_recipe");
+            if(resourceBundle.containsKey("checkbox.favourite")) favText = resourceBundle.getString("checkbox.favourite");
+            if(resourceBundle.containsKey("prompt.select_meal_type")) mealPrompt = resourceBundle.getString("prompt.select_meal_type");
+            if(resourceBundle.containsKey("prompt.select_language")) langPrompt = resourceBundle.getString("prompt.select_language");
+            if(resourceBundle.containsKey("prompt.title")) titlePrompt = resourceBundle.getString("prompt.title");
+            if(resourceBundle.containsKey("label.language_colon")) labelLang = resourceBundle.getString("label.language_colon");
+            if(resourceBundle.containsKey("label.meal_type_colon")) labelMeal = resourceBundle.getString("label.meal_type_colon");
+        }
+
+        dialog.setTitle(titleText);
 
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
 
         TextField titleField = new TextField();
-        CheckBox favouriteField = new CheckBox("Favourite?");
+        CheckBox favouriteField = new CheckBox(favText);
         // selecting the language
         ComboBox<String> languageField=new ComboBox<>();
 
         ComboBox<Recipe.MealType> mealTypeField = new ComboBox<>();
         mealTypeField.getItems().addAll(Recipe.MealType.values());
-        mealTypeField.setPromptText("Select meal type");
+        mealTypeField.setPromptText(mealPrompt);
         mealTypeField.getSelectionModel().select(Recipe.MealType.ANY);
 
         languageField.getItems().addAll("English", "Dutch", "Romanian");
-        languageField.setPromptText("Select language");
+        languageField.setPromptText(langPrompt);
         languageField.getSelectionModel().select("English"); //this is the default
 
-        titleField.setPromptText("Title");
+        titleField.setPromptText(titlePrompt);
 
         VBox box = new VBox(10);
         box.setPadding(new Insets(10, 10, 10, 10));
-        box.getChildren().addAll(titleField, favouriteField, new Label("Language: "), languageField, new Label("Meal Type: "), mealTypeField);
+        box.getChildren().addAll(titleField, favouriteField, new Label(labelLang), languageField, new Label(labelMeal), mealTypeField);
         dialog.getDialogPane().setContent(box);
 
 
@@ -71,7 +90,7 @@ public class Add_Del_RecipeCtrl {
         Platform.runLater(() -> {
                     if (response.getStatus() == 200) {
                         Recipe saved = response.readEntity(Recipe.class);
-                        showAlert("Succes", "Recipe deleted: " + saved.getTitle());
+                        showAlert("Success", "Recipe deleted: " + saved.getTitle());
                     } else {
                         showAlert("Fail", "Recipe failed to delete: " + response.getStatus());
                     }
@@ -161,7 +180,7 @@ public class Add_Del_RecipeCtrl {
         Platform.runLater(() -> {
                     if (response.getStatus() == 200) {
                         Recipe saved = response.readEntity(Recipe.class);
-                        showAlert("Succes", "Recipe saved: " + saved.getTitle());
+                        showAlert("Success", "Recipe saved: " + saved.getTitle());
                     } else {
                         showAlert("Fail", "Recipe failed: " + response.getStatus());
                     }

@@ -46,7 +46,7 @@ public class AddRecipeTest extends ApplicationTest {
 
 
         Recipe[] dialogResult = new Recipe[1];
-        Platform.runLater(() -> dialogResult[0] = controller.addRecipeDetails());
+        Platform.runLater(() -> dialogResult[0] = controller.addRecipeDetails(null));
         WaitForAsyncUtils.waitForFxEvents();
 
         TextField titleField = robot.lookup((TextField t) -> "Title".equals(t.getPromptText())).query();
