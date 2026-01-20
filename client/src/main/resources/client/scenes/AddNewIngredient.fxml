@@ -17,9 +17,9 @@
                 <Insets bottom="5.0" left="5.0" right="5.0" top="8.0" />
             </padding>
             <children>
-                <Button mnemonicParsing="false" onAction="#clickBack" prefHeight="25.0" prefWidth="97.0" style="-fx-background-color: lightblue; -fx-font-weight: bold;" text="Back" />
+                <Button mnemonicParsing="false" onAction="#clickBack" prefHeight="25.0" prefWidth="97.0" style="-fx-background-color: lightblue; -fx-font-weight: bold;" text="%button.back" />
                 <Pane prefHeight="30.0" prefWidth="100.0" HBox.hgrow="ALWAYS" />
-                <Label alignment="CENTER" minHeight="-Infinity" prefHeight="27.0" prefWidth="183.0" style="-fx-font-size: 18; -fx-font-weight: bold;" text="Add new ingredient" />
+                <Label alignment="CENTER" minHeight="-Infinity" prefHeight="27.0" prefWidth="183.0" style="-fx-font-size: 18; -fx-font-weight: bold;" text="%label.add_new_ingredient" />
                 <Pane prefHeight="30.0" prefWidth="150.0" HBox.hgrow="ALWAYS" />
             </children>
         </HBox>
@@ -29,7 +29,7 @@
             <children>
                 <HBox alignment="CENTER" prefHeight="27.0" prefWidth="406.0">
                     <children>
-                        <TextField fx:id="nameField" promptText="Ingredient name">
+                        <TextField fx:id="nameField" promptText="%prompt.ingredient_name">
                             <font>
                                 <Font size="20.0" />
                             </font>
@@ -43,17 +43,17 @@
                     <children>
                         <VBox alignment="CENTER_RIGHT" prefHeight="228.0" prefWidth="323.0" spacing="15.0">
                             <children>
-                                <Label alignment="CENTER_RIGHT" text="Protein:">
+                                <Label alignment="CENTER_RIGHT" text="%label.protein">
                                     <font>
                                         <Font size="18.0" />
                                     </font>
                                 </Label>
-                                <Label text="Fat:">
+                                <Label text="%label.fat">
                                     <font>
                                         <Font size="18.0" />
                                     </font>
                                 </Label>
-                                <Label text="Carbohydrates: ">
+                                <Label text="%label.carbs">
                                     <font>
                                         <Font size="18.0" />
                                     </font>
@@ -65,12 +65,12 @@
                         </VBox>
                         <VBox alignment="CENTER_LEFT" prefHeight="182.0" prefWidth="369.0" spacing="15.0">
                             <children>
-                                <TextField fx:id="proteinField" promptText="Protein (g)">
+                                <TextField fx:id="proteinField" promptText="%prompt.protein_g">
                            <opaqueInsets>
                               <Insets />
                            </opaqueInsets></TextField>
-                                <TextField fx:id="fatField" promptText="Fat (g)" />
-                                <TextField fx:id="carbsField" promptText="Carbohydrates (g)" />
+                                <TextField fx:id="fatField" promptText="%prompt.fat_g" />
+                                <TextField fx:id="carbsField" promptText="%prompt.carbs_g" />
                             </children>
                             <padding>
                                 <Insets left="10.0" right="10.0" />
@@ -78,7 +78,7 @@
                         </VBox>
                     </children>
                 </HBox>
-                <Button alignment="CENTER" mnemonicParsing="false" onAction="#clickApply" text="Apply">
+                <Button alignment="CENTER" mnemonicParsing="false" onAction="#clickApply" text="%button.apply">
                <font>
                   <Font size="16.0" />
                </font></Button>
