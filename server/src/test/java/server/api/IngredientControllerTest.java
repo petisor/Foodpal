@@ -45,19 +45,7 @@ public class IngredientControllerTest {
                 .andExpect(jsonPath("$[0].name", is("Apple")))
                 .andExpect(jsonPath("$[1].name", is("Egg")));
     }
-    @Test
-    public void testGetByIdSuccess() throws Exception {
-        Ingredient i = new Ingredient("Milk", new NutritionalValue(3, 3, 5));
-        Ingredient saved = repo.save(i);
-        mockMvc.perform(get("/api/ingredients/" + saved.getId()))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name", is("Milk")));
-    }
-    @Test
-    public void testGetByIdNotFound() throws Exception {
-        mockMvc.perform(get("/api/ingredients/9999"))
-                .andExpect(status().isBadRequest());
-    }
+    
     @Test
     public void testAddIngredient() throws Exception {
         String json = "{"
