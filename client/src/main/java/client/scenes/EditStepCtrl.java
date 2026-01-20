@@ -9,6 +9,7 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 
+import java.util.ResourceBundle;
 
 
 public class EditStepCtrl {
@@ -20,6 +21,7 @@ public class EditStepCtrl {
     private RecipesCtrl recipesCtrl;
     private Recipe selectedRecipe;
     private PreparationStep stepEdit;
+    private ResourceBundle resourceBundle;
 
     @Inject
     public EditStepCtrl(ServerUtils server){
@@ -53,8 +55,15 @@ public class EditStepCtrl {
             recipesCtrl.showRecipe(selectedRecipe);
             close();
         } else {
-            showAlert("Warning",
-                    "Edited step description cannot be empty.");
+            String warningText="Warning";
+            String msgText="Edited step description cannot be empty.";
+            if(this.resourceBundle!=null){
+                if(this.resourceBundle.containsKey("title.warning"))
+                    warningText=this.resourceBundle.getString("title.warning");
+                if(this.resourceBundle.containsKey("alert.edit_step_no_empty"))
+                    msgText=this.resourceBundle.getString("alert.edit_step_no_empty");
+            }
+            showAlert(warningText, msgText);
         }
     }
 
@@ -77,6 +86,9 @@ public class EditStepCtrl {
         alert.setHeaderText(null);
         alert.setContentText(message);
         alert.showAndWait();
+    }
+    public void setResourceBundle(ResourceBundle resourceBundle) {
+        this.resourceBundle = resourceBundle;
     }
 
 }

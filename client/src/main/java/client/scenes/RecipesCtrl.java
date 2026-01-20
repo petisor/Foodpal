@@ -665,6 +665,7 @@ public class RecipesCtrl implements Initializable {
             ctrl.setRecipesCtrl(this);
             ctrl.setRecipe(selectedRecipe);
             ctrl.setStepEdit(preparationStep);
+            ctrl.setResourceBundle(this.resourceBundle);
             Stage stage=new Stage();
             String title="Edit Preparation Step";
             if(this.resourceBundle!=null && this.resourceBundle.containsKey("button.edit_preparation"))

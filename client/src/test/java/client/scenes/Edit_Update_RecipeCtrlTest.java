@@ -20,8 +20,8 @@ public class Edit_Update_RecipeCtrlTest extends ApplicationTest {
     private Recipe recipe;
 
     class TestEditUpdateRecipeCtrl extends Edit_Update_RecipeCtrl {
-        @Override
-        public void UpdateRecipe(Recipe recipe) {
+
+        public void UpdateRecipe(Recipe recipe, null) {
             // prevent DB call
         }
     }
