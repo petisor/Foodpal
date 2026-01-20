@@ -6,8 +6,6 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ListView?>
 <?import javafx.scene.control.MenuButton?>
-<?import javafx.scene.control.MenuItem?>
-<?import javafx.scene.control.ScrollBar?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.control.ToolBar?>
 <?import javafx.scene.layout.BorderPane?>
@@ -26,23 +24,23 @@
                 <Button mnemonicParsing="false" onAction="#clickBack" prefHeight="25.0" prefWidth="97.0" style="-fx-background-color: lightblue; -fx-font-weight: bold;" text="%button.back" />
                 <Pane prefHeight="30.0" prefWidth="170.0" HBox.hgrow="ALWAYS">
                <children>
-                   <HBox spacing="10" alignment="CENTER_LEFT" HBox.hgrow="ALWAYS">
-                       <MenuButton fx:id="language"/>
+                   <HBox alignment="CENTER_LEFT" spacing="10" HBox.hgrow="ALWAYS">
+                       <MenuButton fx:id="language" />
 
                        <MenuButton fx:id="languageFilter" text="Filter Languages">
                            <items>
-                               <CheckMenuItem fx:id="filterEnglish" text="English"/>
-                               <CheckMenuItem fx:id="filterDutch" text="Dutch"/>
-                               <CheckMenuItem fx:id="filterRomanian" text="Romanian"/>
+                               <CheckMenuItem fx:id="filterEnglish" text="%language.english" />
+                               <CheckMenuItem fx:id="filterDutch" text="%language.dutch" />
+                               <CheckMenuItem fx:id="filterRomanian" text="%language.romanian" />
                            </items>
                        </MenuButton>
 
-                       <MenuButton fx:id="mealTypeFilter" text="Filter meal type">
+                       <MenuButton fx:id="mealTypeFilter" text="%menu.filter_meal_type">
                            <items>
-                               <CheckMenuItem fx:id="filterBreakfast" text="Breakfast"/>
-                               <CheckMenuItem fx:id="filterLunch" text="Lunch"/>
-                               <CheckMenuItem fx:id="filterDinner" text="Dinner"/>
-                               <CheckMenuItem fx:id="filterSnack" text="Snack"/>
+                               <CheckMenuItem fx:id="filterBreakfast" text="%meal.breakfast" />
+                               <CheckMenuItem fx:id="filterLunch" text="%meal.lunch" />
+                               <CheckMenuItem fx:id="filterDinner" text="%meal.dinner" />
+                               <CheckMenuItem fx:id="filterSnack" text="%meal.snack" />
                            </items>
                        </MenuButton>
                    </HBox>
@@ -62,18 +60,18 @@
     </top>
 
     <left>
-        <VBox prefHeight="354.0" prefWidth="194.0" style="-fx-border-color: gray; -fx-border-width: 0 1 0 0;" BorderPane.alignment="CENTER">
+        <VBox prefHeight="510.0" prefWidth="212.0" style="-fx-border-color: gray; -fx-border-width: 0 1 0 0;" BorderPane.alignment="CENTER">
             <children>
                 <HBox alignment="CENTER_LEFT" spacing="10" style="-fx-padding: 10;">
                     <TextField fx:id="searchField" promptText="%prompt.search" />
-                    <Button onAction="#searchRecipes" text="🔍" style="-fx-font-size: 16px; -fx-padding: 5;" minWidth="40" prefWidth="40" maxWidth="40" />
+                    <Button maxWidth="40" minWidth="40" onAction="#searchRecipes" prefWidth="40" style="-fx-font-size: 16px; -fx-padding: 5;" text="🔍" />
                 </HBox>
 
-                <ListView fx:id="recipeList" prefHeight="313.0" prefWidth="241.0" VBox.vgrow="ALWAYS" />
+                <ListView fx:id="recipeList" prefHeight="410.0" prefWidth="194.0" VBox.vgrow="ALWAYS" />
 
                 <ToolBar prefHeight="40.0" prefWidth="200.0">
                     <items>
-                        <Button alignment="CENTER" mnemonicParsing="false" onAction="#clickAddRecipe" prefHeight="35.0" prefWidth="76.0" style="-fx-font-size: 14; -fx-font-weight: bold; -fx-padding: 0 6; -fx-background-color: lightgreen;" text="%button.add" />
+                        <Button alignment="CENTER" mnemonicParsing="false" onAction="#clickAddRecipe" prefHeight="35.0" prefWidth="95.0" style="-fx-font-size: 14; -fx-font-weight: bold; -fx-padding: 0 6; -fx-background-color: lightgreen;" text="%button.add" />
                         <Button alignment="CENTER" mnemonicParsing="false" onAction="#clickDeleteRecipe" prefHeight="35.0" prefWidth="100.0" style="-fx-font-size: 14; -fx-font-weight: bold; -fx-padding: 0 6; -fx-background-color: ED6666;" text="%button.delete" />
                     </items>
                 </ToolBar>
@@ -82,56 +80,51 @@
     </left>
 
     <center>
-        <VBox prefHeight="200.0" prefWidth="100.0" BorderPane.alignment="CENTER" spacing="10" style="-fx-padding: 10 20 10 20;">
+        <VBox prefHeight="200.0" prefWidth="559.0" spacing="10" style="-fx-padding: 10 20 10 20;" BorderPane.alignment="CENTER">
 
             <!-- Recipe name, favorite star, and edit pencil -->
-            <HBox spacing="10" alignment="CENTER_LEFT">
-                <Label fx:id="recipeName" style="-fx-font-size: 22; -fx-font-weight: bold;"/>
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <Label fx:id="recipeName" style="-fx-font-size: 22; -fx-font-weight: bold;" />
 
-                <Button fx:id="favButton" mnemonicParsing="false" onAction="#clickToggleFavorite"
-                        style="-fx-font-size: 16; -fx-padding: 5 10 5 10; -fx-border-color: gray; -fx-border-radius: 4; -fx-background-radius: 4;"
-                        text="☆" minWidth="40" prefWidth="40"/>
+                <Button fx:id="favButton" minWidth="40" mnemonicParsing="false" onAction="#clickToggleFavorite" prefWidth="40" style="-fx-font-size: 16; -fx-padding: 5 10 5 10; -fx-border-color: gray; -fx-border-radius: 4; -fx-background-radius: 4;" text="☆" />
 
-                <Button mnemonicParsing="false" onAction="#clickEditRecipe"
-                        style="-fx-font-size: 16; -fx-padding: 5 10 5 10; -fx-border-color: gray; -fx-border-radius: 4; -fx-background-radius: 4;"
-                        text="✎" minWidth="40" prefWidth="40"/>
+                <Button minWidth="40" mnemonicParsing="false" onAction="#clickEditRecipe" prefWidth="40" style="-fx-font-size: 16; -fx-padding: 5 10 5 10; -fx-border-color: gray; -fx-border-radius: 4; -fx-background-radius: 4;" text="✎" />
             </HBox>
 
 
 
             <!-- Ingredients section -->
-            <Label text="%label.ingredients"/>
-            <ListView fx:id="ingredientList" prefHeight="200.0" prefWidth="200.0" VBox.vgrow="ALWAYS"/>
+            <Label text="%label.ingredients" />
+            <ListView fx:id="ingredientList" prefHeight="200.0" prefWidth="200.0" VBox.vgrow="ALWAYS" />
             <HBox alignment="CENTER_RIGHT" prefHeight="47.0" spacing="10">
                 <children>
-                    <Button mnemonicParsing="false" onAction="#clickAddIngredient" text="%button.add_ingredient"/>
-                    <Button mnemonicParsing="false" onAction="#clickDeleteIngredient" text="%button.delete_ingredient"/>
-                    <Button mnemonicParsing="false" onAction="#clickEditIngredient" text="%button.edit_ingredient"/>
-                    <Button mnemonicParsing="false" onAction="#clickAddToShoppingList" text="%button.addToShopList"/>
+                    <Button mnemonicParsing="false" onAction="#clickAddIngredient" text="%button.add_ingredient" />
+                    <Button mnemonicParsing="false" onAction="#clickDeleteIngredient" text="%button.delete_ingredient" />
+                    <Button mnemonicParsing="false" onAction="#clickEditIngredient" text="%button.edit_ingredient" />
+                    <Button mnemonicParsing="false" onAction="#clickAddToShoppingList" text="%button.addToShopList" />
                 </children>
             </HBox>
 
             <!-- Preparation steps -->
-            <Label text="%label.preparation"/>
-            <ListView fx:id="preparationList" prefHeight="200.0" prefWidth="200.0" VBox.vgrow="ALWAYS"/>
+            <Label text="%label.preparation" />
+            <ListView fx:id="preparationList" prefHeight="200.0" prefWidth="200.0" VBox.vgrow="ALWAYS" />
             <HBox alignment="CENTER_RIGHT" prefHeight="49.0" spacing="10">
                 <children>
-                    <Button mnemonicParsing="false" onAction="#clickAddPreparation" text="%button.add_preparation"/>
-                    <Button mnemonicParsing="false" onAction="#clickDeletePreparation" text="%button.delete_preparation"/>
-                    <Button mnemonicParsing="false" onAction="#clickEditPreparation" text="%button.edit_preparation"/>
+                    <Button mnemonicParsing="false" onAction="#clickAddPreparation" text="%button.add_preparation" />
+                    <Button mnemonicParsing="false" onAction="#clickDeletePreparation" text="%button.delete_preparation" />
+                    <Button mnemonicParsing="false" onAction="#clickEditPreparation" text="%button.edit_preparation" />
                 </children>
             </HBox>
 
-            <HBox spacing="10" alignment="CENTER_LEFT">
-                <Button onAction="#clickResetScale" text="%button.reset_scale"
-                        alignment="CENTER" style="-fx-min-height: 55px;"/>
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <Button alignment="CENTER" onAction="#clickResetScale" style="-fx-min-height: 55px;" text="%button.reset_scale" />
                 <VBox spacing="5">
-                    <Label text="Servings:"/>
-                    <TextField fx:id="servingsField" promptText="e.g. 4"/>
+                    <Label text="%label.servings_scale" />
+                    <TextField fx:id="servingsField" promptText="e.g. 4" />
                 </VBox>
                 <VBox spacing="5">
-                    <Label text="Scale Factor:"/>
-                    <TextField fx:id="scaleField" promptText="e.g. 2.0"/>
+                    <Label text="%label.scale_factor" />
+                    <TextField fx:id="scaleField" promptText="e.g. 2.0" />
                 </VBox>
             </HBox>
         </VBox>

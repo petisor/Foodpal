@@ -50,8 +50,10 @@ public class Main extends Application {
             System.err.println(msg);
             return;
         }
-
-        var locale=new Locale("en");
+        //the configService for languages
+        var configService=INJECTOR.getInstance(client.utils.ConfigService.class);
+        String appLanguage=configService.getConfig().getAppLanguage();
+        var locale=new Locale(appLanguage);
         var bundle= ResourceBundle.getBundle("client.messages", locale);
 
         System.out.println("test bundle:" + bundle.getString("label.title"));

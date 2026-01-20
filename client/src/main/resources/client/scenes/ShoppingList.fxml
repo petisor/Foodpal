@@ -6,8 +6,8 @@
             fx:controller="client.scenes.ShoppingListCtrl">
     <top>
         <ToolBar>
-            <Button text="← Back" onAction="#clickBack"/>
-            <Label text="Shopping List" style="-fx-font-size:18; -fx-font-weight:bold;" />
+            <Button text="%button.back" onAction="#clickBack"/>
+            <Label text="%label.shopping_list" style="-fx-font-size:18; -fx-font-weight:bold;" />
         </ToolBar>
     </top>
     <center>
@@ -15,10 +15,10 @@
     </center>
     <bottom>
         <ToolBar>
-            <Button text="Add Item" onAction="#clickAddIngredient"/>
-            <Button text="Remove" onAction="#clickRemove"/>
-            <Button text="Reset" onAction="#clickReset"/>
-            <Button text="Download" onAction="#clickDownload"/>
+            <Button text="%button.add_item" onAction="#clickAddIngredient"/>
+            <Button text="%button.remove" onAction="#clickRemove"/>
+            <Button text="%button.reset" onAction="#clickReset"/>
+            <Button text="%button.download" onAction="#clickDownload"/>
         </ToolBar>
     </bottom>
 </BorderPane>

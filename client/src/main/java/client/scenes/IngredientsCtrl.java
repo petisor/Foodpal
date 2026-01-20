@@ -8,6 +8,7 @@ import commons.NutritionalValue;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.fxml.Initializable;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
@@ -20,13 +21,14 @@ import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.MediaType;
 
 
-
+import java.net.URL;
 import java.util.*;
 
-public class IngredientsCtrl {
+public class IngredientsCtrl implements Initializable {
 
-    private final PrimaryCtrl primaryCtrl;
+    private PrimaryCtrl primaryCtrl;
     private final ServerUtils server;
+    private ResourceBundle resourceBundle;
 
     @FXML
     ListView<Ingredient> ingredientListView;
@@ -88,8 +90,9 @@ public class IngredientsCtrl {
         this.server = server;
     }
 
-    @FXML
-    private void initialize() {
+    @Override
+    public void initialize(URL location, ResourceBundle resourceBundle) {
+        this.resourceBundle=resourceBundle;
         ingredientObservableList = ingredientListView.getItems();
         ingredientObservableList.clear();
         clickRefresh();
@@ -129,8 +132,6 @@ public class IngredientsCtrl {
             }
         });
     }
-
-
     private void showIngredientDetails(Ingredient ingredient) {
         placeholderLabel.setVisible(false);
         detailsVBox.setVisible(true);
@@ -224,6 +225,7 @@ public class IngredientsCtrl {
     private void clickAddIngredient() {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/client/scenes/AddNewIngredient.fxml"));
+            loader.setResources(this.resourceBundle);
             loader.setControllerFactory(Main.INJECTOR::getInstance);
 
             Stage stage = new Stage();
@@ -416,6 +418,10 @@ public class IngredientsCtrl {
     @FXML
     private void openOptions() {
         System.out.println("Options button clicked");
+    }
+
+    public void setPrimaryCtrl(PrimaryCtrl primaryCtrl){
+        this.primaryCtrl=primaryCtrl;
     }
 
 }
