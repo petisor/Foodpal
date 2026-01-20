@@ -104,22 +104,33 @@ public class PrimaryCtrl {
         try{
             ResourceBundle resourceBundle=ResourceBundle.getBundle("client.messages", locale);
 
-            boolean onRecipes= (primaryStage.getScene()==recipesScene);
+            Scene currentScene=primaryStage.getScene();
+            boolean onRecipes= (currentScene==recipesScene);
+            boolean onShopping= (currentScene==shoppingListScene);
+            boolean onIngredients= (currentScene==ingredientsScene);
 
+            var ingredients=myFXML.load(IngredientsCtrl.class, resourceBundle, "client", "scenes", "Ingredients.fxml");
+            var shoppingList=myFXML.load(ShoppingListCtrl.class, resourceBundle, "client", "scenes", "ShoppingList.fxml");
             var welcome=myFXML.load(WelcomeCtrl.class, resourceBundle, "client", "scenes", "Welcome.fxml");
             var recipes=myFXML.load(RecipesCtrl.class, resourceBundle, "client", "scenes", "Recipes.fxml");
 
+            this.ingredientsScene=new Scene(ingredients.getValue());
             this.welcomeScene=new Scene(welcome.getValue());
             this.recipesScene=new Scene(recipes.getValue());
+            this.shoppingListScene=new Scene(shoppingList.getValue());
 
             recipes.getKey().setPrimaryCtrl(this);
+            shoppingList.getKey().setPrimaryCtrl(this);
+            ingredients.getKey().setPrimaryCtrl(this);
 
-            if(onRecipes){
+            if(onRecipes)
                 showRecipes();
-            } else
-            {
+            else if(onShopping)
+                showShoppingList();
+            else if(onIngredients)
+                showIngredients();
+            else
                 showWelcome();
-            }
         } catch (Exception e)
         {
             e.printStackTrace();

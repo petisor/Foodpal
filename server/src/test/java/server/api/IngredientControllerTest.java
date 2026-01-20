@@ -45,7 +45,7 @@ public class IngredientControllerTest {
                 .andExpect(jsonPath("$[0].name", is("Apple")))
                 .andExpect(jsonPath("$[1].name", is("Egg")));
     }
-    
+
     @Test
     public void testAddIngredient() throws Exception {
         String json = "{"

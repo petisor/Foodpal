@@ -11,7 +11,7 @@
       style="-fx-padding: 15;">
 
     <!-- Title -->
-    <Label text="Recipe Ingredients"
+    <Label text="%label.recipe_ingredients"
            style="-fx-font-size: 18px; -fx-font-weight: bold;" />
 
     <!-- Ingredients list -->
@@ -22,13 +22,13 @@
     <!-- Action buttons -->
     <HBox spacing="10" alignment="CENTER">
         <Button fx:id="addIngredientBtn"
-                text="Add" />
+                text="%button.add" />
 
         <Button fx:id="editAmount"
-                text="Edit Amount" />
+                text="%button.edit_amount" />
 
         <Button fx:id="removeIngredientBtn"
-                text="Remove" />
+                text="%button.remove" />
     </HBox>
 
     <Separator />
@@ -36,11 +36,11 @@
     <!-- Confirm / Cancel -->
     <HBox spacing="10" alignment="CENTER_RIGHT">
         <Button fx:id="confirmBtn"
-                text="Confirm"
+                text="%button.confirm"
                 defaultButton="true" />
 
         <Button fx:id="cancelBtn"
-                text="Cancel"
+                text="%button.cancel"
                 cancelButton="true" />
     </HBox>
 

@@ -34,11 +34,11 @@
                 <Button mnemonicParsing="false" onAction="#clickBack"
                         prefHeight="25.0" prefWidth="97.0"
                         style="-fx-background-color: lightblue; -fx-font-weight: bold;"
-                        text="Back"/>
+                        text="%button.back"/>
                 <Pane prefHeight="30.0" prefWidth="100.0" HBox.hgrow="ALWAYS"/>
                 <Label alignment="CENTER" minHeight="-Infinity" prefHeight="27.0" prefWidth="125.0"
                        style="-fx-font-size: 18; -fx-font-weight: bold;"
-                       text="Ingredients"/>
+                       text="%label.ingredients_header"/>
                 <Pane prefHeight="30.0" prefWidth="150.0" HBox.hgrow="ALWAYS"/>
                 <Button graphicTextGap="2.0" mnemonicParsing="false" onAction="#clickRefresh"
                         prefHeight="34.0" prefWidth="44.0"
@@ -57,7 +57,7 @@
               BorderPane.alignment="CENTER">
             <children>
                 <HBox alignment="CENTER_LEFT" spacing="10" style="-fx-padding: 10;">
-                    <TextField fx:id="searchField" promptText="Search ingredients..."/>
+                    <TextField fx:id="searchField" promptText="%prompt.search_ingredients"/>
                     <Button onAction="#searchIngredient" text="🔍" style="-fx-font-size: 16px; -fx-padding: 5;" minWidth="40" prefWidth="40" maxWidth="40"/>
                 </HBox>
                 <ListView fx:id="ingredientListView" prefHeight="313.0" prefWidth="193.0" VBox.vgrow="ALWAYS"/>
@@ -66,11 +66,11 @@
                         <Button alignment="CENTER" mnemonicParsing="false" onAction="#clickAddIngredient"
                                 prefHeight="35.0" prefWidth="60.0"
                                 style="-fx-font-size: 24; -fx-font-weight: bold; -fx-padding: 0 6; -fx-background-color: lightgreen;"
-                                text="Add"/>
+                                text="%button.add"/>
                         <Button alignment="CENTER" mnemonicParsing="false" onAction="#clickDeleteIngredient"
                                 prefHeight="35.0" prefWidth="100.0"
                                 style="-fx-font-size: 24; -fx-font-weight: bold; -fx-padding: 0 6; -fx-background-color: ED6666;"
-                                text="Delete"/>
+                                text="%button.delete"/>
                     </items>
                 </ToolBar>
             </children>
@@ -80,7 +80,7 @@
     <!-- Center: ingredient details -->
     <center>
         <StackPane BorderPane.alignment="CENTER">
-                <Label fx:id="placeholderLabel" text="Choose an ingredient or add a new one"
+                <Label fx:id="placeholderLabel" text="%label.choose"
                        style="-fx-font-size: 18; -fx-font-weight: bold;"
                        wrapText="true" textAlignment="CENTER"/>
 
@@ -90,7 +90,7 @@
                     </padding>
 
                     <!-- Ingredient name -->
-                    <Label fx:id="nameLabel" text="Choose an ingredient..."
+                    <Label fx:id="nameLabel" text="%label.choose_ingredient"
                            style="-fx-font-size: 32px; -fx-font-weight: bold;"
                            alignment="CENTER"
                            maxWidth="1.7976931348623157E308"
@@ -106,27 +106,27 @@
                         </columnConstraints>
 
                         <!-- Protein -->
-                        <Label text="Protein:" GridPane.rowIndex="0" GridPane.columnIndex="0"
+                        <Label text="%label.protein" GridPane.rowIndex="0" GridPane.columnIndex="0"
                                style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
                         <HBox spacing="5" GridPane.rowIndex="0" GridPane.columnIndex="1" alignment="CENTER_LEFT">
                             <Label fx:id="proteinLabel" text="0" style="-fx-font-size: 18px;" HBox.hgrow="ALWAYS"  minWidth="50" maxWidth="Infinity" wrapText="false" ellipsisString=""/>
-                            <TextField fx:id="proteinField" promptText="Protein (g)" visible="false" style="-fx-font-size: 16px;" HBox.hgrow="ALWAYS"/>
+                            <TextField fx:id="proteinField" promptText="%prompt.protein_g" visible="false" style="-fx-font-size: 16px;" HBox.hgrow="ALWAYS"/>
                         </HBox>
 
                         <!-- Fat -->
-                        <Label text="Fat:" GridPane.rowIndex="1" GridPane.columnIndex="0"
+                        <Label text="%label.fat" GridPane.rowIndex="1" GridPane.columnIndex="0"
                                style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
                         <HBox spacing="5" GridPane.rowIndex="1" GridPane.columnIndex="1" alignment="CENTER_LEFT">
                             <Label fx:id="fatLabel" text="0" style="-fx-font-size: 18px;" HBox.hgrow="ALWAYS"  minWidth="50" maxWidth="Infinity" wrapText="false" ellipsisString=""/>
-                            <TextField fx:id="fatField" promptText="Fat (g)" visible="false" style="-fx-font-size: 16px;" HBox.hgrow="ALWAYS"/>
+                            <TextField fx:id="fatField" promptText="%prompt.fat_g" visible="false" style="-fx-font-size: 16px;" HBox.hgrow="ALWAYS"/>
                         </HBox>
 
                         <!-- Carbs -->
-                        <Label text="Carbohydrates:" GridPane.rowIndex="2" GridPane.columnIndex="0"
+                        <Label text="%label.carbs" GridPane.rowIndex="2" GridPane.columnIndex="0"
                                style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
                         <HBox spacing="5" GridPane.rowIndex="2" GridPane.columnIndex="1" alignment="CENTER_LEFT">
                             <Label fx:id="carbsLabel" text="0" style="-fx-font-size: 18px;" HBox.hgrow="ALWAYS"  minWidth="50" maxWidth="Infinity" wrapText="false" ellipsisString=""/>
-                            <TextField fx:id="carbsField" promptText="Carbs (g)" visible="false" style="-fx-font-size: 16px;" HBox.hgrow="ALWAYS"/>
+                            <TextField fx:id="carbsField" promptText="%prompt.carbs_g" visible="false" style="-fx-font-size: 16px;" HBox.hgrow="ALWAYS"/>
                         </HBox>
                     </GridPane>
 
@@ -147,7 +147,7 @@
 
                     <!-- Inferred kcal -->
                     <HBox alignment="CENTER" spacing="5">
-                        <Label fx:id="kcalTextLabel" text="Inferred kcal:"/>
+                        <Label fx:id="kcalTextLabel" text="%label.inferred_kcal"/>
                         <Label fx:id="kcalLabel" text="0"/>
                     </HBox>
 

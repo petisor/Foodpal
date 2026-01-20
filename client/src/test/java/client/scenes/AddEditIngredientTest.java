@@ -60,11 +60,11 @@ public class AddEditIngredientTest extends ApplicationTest {
         stage.show();
     }
 
-    @Test
+   @Test
     public void testAddIngredientSelectFromListView() {
         AtomicReference<RecipeIngredient> result = new AtomicReference<>();
 
-        Platform.runLater(() -> result.set(controller.addIngredient()));
+        Platform.runLater(() -> result.set(controller.addIngredient(null)));
         WaitForAsyncUtils.waitForFxEvents();
 
 

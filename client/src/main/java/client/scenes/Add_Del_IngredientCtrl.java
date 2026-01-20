@@ -16,6 +16,7 @@ import com.google.inject.Inject;
 
 
 import java.util.Optional;
+import java.util.ResourceBundle;
 
 public class Add_Del_IngredientCtrl {
     private final ServerUtils server;
@@ -25,10 +26,17 @@ public class Add_Del_IngredientCtrl {
         this.server = server;
     }
 
-    public RecipeIngredient addNewIngredient() {
+    public RecipeIngredient addNewIngredient(ResourceBundle bundle) {
         Dialog<ButtonType> dialog = new Dialog<>();
-        dialog.setTitle("Add Ingredient");
-
+        //default strings just in case bundle is null
+        String title="Add ingredient";
+        String nameLabel ="Ingredient name";
+        String fatLabel="Fats:";
+        String proteinLabel="Proteins:";
+        String carbLabel="Carbohydrates:";
+        String amountLabel ="Amount:";
+        String unitLabel="Unit:";
+        dialog.setTitle(title);
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
 
         TextField nameField = new TextField();
@@ -48,12 +56,12 @@ public class Add_Del_IngredientCtrl {
         VBox box = new VBox(10);
         box.setStyle("-fx-padding: 10;");
         box.getChildren().addAll(
-                new Label("Name:"), nameField,
-                new Label("Fats:"), fatField,
-                new Label("Proteins:"),proteinField,
-                new Label("Carbohydrates:"),carbohydratesField,
-                new Label("Amount:"),amountField,
-                new Label("Unit:"),unitChoice
+                new Label(nameLabel), nameField,
+                new Label(fatLabel), fatField,
+                new Label(proteinLabel),proteinField,
+                new Label(carbLabel),carbohydratesField,
+                new Label(amountLabel),amountField,
+                new Label(unitLabel),unitChoice
         );
         dialog.getDialogPane().setContent(box);
 
@@ -85,9 +93,38 @@ public class Add_Del_IngredientCtrl {
         return new RecipeIngredient(amount, saved, unitChoice.getValue());
     }
 
-    public RecipeIngredient addIngredient() {
+    public RecipeIngredient addIngredient(ResourceBundle bundle) {
         Dialog<ButtonType> dialog = new Dialog<>();
-        dialog.setTitle("Add Ingredient");
+        //default strings just in case bundle is null
+        String title="Add ingredient";
+        String amountLabel ="Amount:";
+        String unitLabel="Unit:";
+        String searchPrompt="Search ingredient...";
+        String searchLabel="Search";
+        String ingredientListLabel="Ingredient List";
+        String addNewButton="Add new ingredient";
+        String amountPrompt="Amount";
+        //translate
+        if(bundle!=null){
+            if(bundle.containsKey("title.add_ingredient"))
+                title=bundle.getString("title.add_ingredient");
+            if(bundle.containsKey("label.amount"))
+                amountLabel =bundle.getString("label.amount");
+            if(bundle.containsKey("label.unit"))
+                unitLabel= bundle.getString("label.unit");
+            if(bundle.containsKey("prompt.search_ingredient"))
+                searchPrompt= bundle.getString("prompt.search_ingredient");
+            if(bundle.containsKey("label.search"))
+                searchLabel= bundle.getString("label.search");
+            if(bundle.containsKey("label.ingredient_list"))
+                ingredientListLabel= bundle.getString("label.ingredient_list");
+            if(bundle.containsKey("button.add_new_ingredient"))
+                addNewButton=bundle.getString("button.add_new_ingredient");
+            if(bundle.containsKey("prompt.amount")){
+                amountPrompt= bundle.getString("prompt.amount");
+            }
+        }
+        dialog.setTitle(title);
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
 
         ObservableList<Ingredient> ingredientsObs =
@@ -95,7 +132,7 @@ public class Add_Del_IngredientCtrl {
 
 
         TextField searchField = new TextField();
-        searchField.setPromptText("Search ingredient...");
+        searchField.setPromptText(searchPrompt);
 
 
         ListView<Ingredient> ingredientListView = new ListView<>();
@@ -121,9 +158,9 @@ public class Add_Del_IngredientCtrl {
         ingredientListView.setItems(filtered);
 
 
-        Button addNewIngredientBtn = new Button("Add new ingredient");
+        Button addNewIngredientBtn = new Button(addNewButton);
         addNewIngredientBtn.setOnAction(e -> {
-            Ingredient saved = createNewIngredientPopup();
+            Ingredient saved = createNewIngredientPopup(bundle);
             if (saved != null) {
                 ingredientsObs.add(saved);
                 ingredientListView.getSelectionModel().select(saved);
@@ -132,7 +169,7 @@ public class Add_Del_IngredientCtrl {
         });
 
         TextField amountField = new TextField();
-        amountField.setPromptText("Amount");
+        amountField.setPromptText(amountPrompt);
         amountField.setId("amountField");
 
         ChoiceBox<Unit> unitChoice = new ChoiceBox<>(FXCollections.observableArrayList(Unit.values()));
@@ -141,11 +178,11 @@ public class Add_Del_IngredientCtrl {
         VBox box = new VBox(10);
         box.setStyle("-fx-padding: 10;");
         box.getChildren().addAll(
-                new Label("Search:"), searchField,
-                new Label("Ingredient list:"), ingredientListView,
+                new Label(searchLabel), searchField,
+                new Label(ingredientListLabel), ingredientListView,
                 addNewIngredientBtn,
-                new Label("Amount:"), amountField,
-                new Label("Unit:"), unitChoice
+                new Label(amountLabel), amountField,
+                new Label(unitLabel), unitChoice
         );
 
         dialog.getDialogPane().setContent(box);
@@ -167,9 +204,28 @@ public class Add_Del_IngredientCtrl {
     }
 
 
-    private Ingredient createNewIngredientPopup() {
+    private Ingredient createNewIngredientPopup(ResourceBundle bundle) {
         Dialog<ButtonType> dialog = new Dialog<>();
-        dialog.setTitle("Create New Ingredient");
+        //default strings just in case bundle is null
+        String nameLabel ="Ingredient name";
+        String fatLabel="Fats:";
+        String proteinLabel="Proteins:";
+        String carbLabel="Carbohydrates:";
+        String newIngredientTitle="Create new Ingredient";
+        //translate
+        if(bundle!=null){
+            if(bundle.containsKey("label.ingredients_name"))
+                nameLabel= bundle.getString("label.ingredients_name");
+            if(bundle.containsKey("label.fat"))
+                fatLabel=bundle.getString("label.fat");
+            if(bundle.containsKey("label.protein"))
+                proteinLabel=bundle.getString("label.protein");
+            if(bundle.containsKey("label.carbs"))
+                carbLabel=bundle.getString("label.carbs");
+            if(bundle.containsKey("title.new_ingredient"))
+                newIngredientTitle= bundle.getString("title.new_ingredient");
+        }
+        dialog.setTitle(newIngredientTitle);
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
 
         TextField nameField = new TextField();
@@ -180,10 +236,10 @@ public class Add_Del_IngredientCtrl {
         VBox box = new VBox(10);
         box.setStyle("-fx-padding: 10;");
         box.getChildren().addAll(
-                new Label("Name:"), nameField,
-                new Label("Fats:"), fatField,
-                new Label("Proteins:"), proteinField,
-                new Label("Carbohydrates:"), carbsField
+                new Label(nameLabel), nameField,
+                new Label(fatLabel), fatField,
+                new Label(proteinLabel), proteinField,
+                new Label(carbLabel), carbsField
         );
 
         dialog.getDialogPane().setContent(box);
@@ -210,10 +266,34 @@ public class Add_Del_IngredientCtrl {
 
 
 
-    public boolean editIngredient(RecipeIngredient ingredient) {
+    public boolean editIngredient(RecipeIngredient ingredient, ResourceBundle bundle) {
 
         Dialog<ButtonType> dialog = new Dialog<>();
-        dialog.setTitle("Edit Ingredient");
+        String title="Edit Ingredient";
+        String nameLabel ="Name";
+        String fatLabel="Fats:";
+        String proteinLabel="Proteins:";
+        String carbLabel="Carbohydrates:";
+        String amountLabel ="Amount:";
+        String unitLabel="Unit:";
+        //translate
+        if(bundle!=null){
+            if(bundle.containsKey("title.edit_ingredient"))
+                title=bundle.getString("title.edit_ingredient");
+            if(bundle.containsKey("label.ingredients_name"))
+                nameLabel= bundle.getString("label.ingredients_name");
+            if(bundle.containsKey("label.fat"))
+                fatLabel=bundle.getString("label.fat");
+            if(bundle.containsKey("label.protein"))
+                proteinLabel=bundle.getString("label.protein");
+            if(bundle.containsKey("label.carbs"))
+                carbLabel=bundle.getString("label.carbs");
+            if(bundle.containsKey("label.amount"))
+                amountLabel =bundle.getString("label.amount");
+            if(bundle.containsKey("label.unit"))
+                unitLabel= bundle.getString("label.unit");
+        }
+        dialog.setTitle(title);
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
 
         TextField nameField = new TextField(ingredient.getIngredientName());
@@ -227,12 +307,12 @@ public class Add_Del_IngredientCtrl {
         unitChoice.setValue(ingredient.getUnit());
 
         VBox box = new VBox(10,
-                new Label("Name"), nameField,
-                new Label("Fat"), fatField,
-                new Label("Protein"), proteinField,
-                new Label("Carbohydrates"), carbohydratesField,
-                new Label("Amount"), amountField,
-                new Label("Unit"), unitChoice
+                new Label(nameLabel), nameField,
+                new Label(fatLabel), fatField,
+                new Label(proteinLabel), proteinField,
+                new Label(carbLabel), carbohydratesField,
+                new Label(amountLabel), amountField,
+                new Label(unitLabel), unitChoice
         );
         box.setPadding(new Insets(10));
         dialog.getDialogPane().setContent(box);

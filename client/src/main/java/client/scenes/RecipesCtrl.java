@@ -1,5 +1,6 @@
 package client.scenes;
 
+import client.utils.ClientConfig;
 import client.utils.ConfigService;
 import client.utils.ServerUtils;
 import client.utils.WebSocketClient;
@@ -14,6 +15,8 @@ import javafx.fxml.Initializable;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -29,6 +32,9 @@ import java.util.*;
 import com.deepl.api.Translator;
 import com.deepl.api.TextResult;
 import javafx.application.Platform;
+
+
+
 
 
 public class RecipesCtrl implements Initializable {
@@ -102,7 +108,7 @@ public class RecipesCtrl implements Initializable {
 
 
     private ResourceBundle resourceBundle;
-    private Locale currentLocale = Locale.ENGLISH;
+    private Locale currentLocale;
 
     private ContextMenu recipeOptionsMenu;
 
@@ -142,6 +148,10 @@ public class RecipesCtrl implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resourceBundle) {
         this.resourceBundle=resourceBundle;
+
+        String lang=configService.getConfig().getAppLanguage();
+        this.currentLocale=new Locale(lang);
+
         recipeList.setCellFactory(param -> new ListCell<Recipe>() {
             @Override
             protected void updateItem(Recipe item, boolean empty) {
@@ -265,38 +275,88 @@ public class RecipesCtrl implements Initializable {
     }
 
     private void setupLanguageSwitch(ResourceBundle resourceBundle) {
-        if(resourceBundle!=null){
-            language.setText(resourceBundle.getLocale().getDisplayLanguage());
+        System.out.println("Debug current language is: "+currentLocale.getLanguage());
+        //getting the flag icons for the menu
+      if(currentLocale.getLanguage().equals("nl")){
+            language.setGraphic(getFlagIcon("/client/images/nl_flag.png"));
+        } else if(currentLocale.getLanguage().equals("ro")){
+            language.setGraphic(getFlagIcon("/client/images/ro_flag.png"));
+        }else {
+            language.setGraphic(getFlagIcon("/client/images/uk_flag.png"));
         }
+        language.setText("");
+        MenuItem english=new MenuItem("", getFlagIcon("/client/images/uk_flag.png"));
+        MenuItem dutch=new MenuItem("", getFlagIcon("/client/images/nl_flag.png"));
+        MenuItem romanian=new MenuItem("", getFlagIcon("/client/images/ro_flag.png"));
 
-        MenuItem english=new MenuItem("English");
-        MenuItem dutch=new MenuItem("Dutch");
-        MenuItem romanian=new MenuItem("Romanian");
-
-        english.setOnAction(e -> primaryCtrl.changeLanguage(new Locale("en")));
-        dutch.setOnAction(e -> primaryCtrl.changeLanguage(new Locale("nl")));
-        romanian.setOnAction(e -> primaryCtrl.changeLanguage((new Locale("ro"))));
+        english.setOnAction(e -> {
+            Locale locale=new Locale("en");
+            configService.setAppLanguage("en");
+            currentLocale=locale;
+            primaryCtrl.changeLanguage(locale);
+            language.setGraphic(getFlagIcon("/client/images/uk_flag.png"));
+        });
+        dutch.setOnAction(e ->{
+            Locale locale=new Locale("nl");
+           configService.setAppLanguage("nl");
+           currentLocale=locale;
+            primaryCtrl.changeLanguage(locale);
+            language.setGraphic(getFlagIcon("/client/images/nl_flag.png"));
+        });
+        romanian.setOnAction(e -> {
+            Locale locale=new Locale("ro");
+            configService.setAppLanguage("ro");
+            currentLocale=locale;
+            primaryCtrl.changeLanguage(locale);
+            language.setGraphic(getFlagIcon("/client/images/ro_flag.png"));
+        });
 
         language.getItems().setAll(english, dutch, romanian);
     }
 
-    private void filterListener(){
-        if(filterEnglish!=null)
-            filterEnglish.setSelected(true);
-        if(filterDutch!=null)
-            filterDutch.setSelected(true);
-        if(filterRomanian!=null)
-            filterRomanian.setSelected(true);
+    //helper to load images
+    private ImageView getFlagIcon(String path){
+        try{
+            ImageView imageView=new ImageView(new Image(getClass().getResourceAsStream(path)));
+            imageView.setFitHeight(20);
+            imageView.setFitWidth(20);
+            return imageView;
+        } catch (Exception e) {
+            System.out.println("Could not load flag icon: "+ path);
+            return null;
+        }
+    }
 
+    private void filterListener(){
+        ClientConfig cfg=configService.getConfig();
+
+        if(filterEnglish!=null){
+            filterEnglish.setSelected(cfg.isShowEnglish());
+        }
+        if(filterDutch!=null){
+            filterDutch.setSelected(cfg.isShowDutch());
+        }
+        if(filterRomanian!=null){
+            filterRomanian.setSelected(cfg.isShowRomanian());
+        }
         if(filterEnglish!=null)
             filterEnglish.selectedProperty().addListener(
-                    (obs, oldName, newName) -> applyFilter());
+                    (obs, oldName, newName) ->{
+                        configService.setShowEnglish(newName);
+                        applyFilter();
+                    });
         if(filterDutch!=null)
             filterDutch.selectedProperty().addListener(
-                    (obs, oldName, newName) -> applyFilter());
+                    (obs, oldName, newName) -> {
+                        configService.setShowDutch(newName);
+                        applyFilter();
+                    });
         if(filterRomanian!=null)
             filterRomanian.selectedProperty().addListener(
-                    (obs, oldName, newName) -> applyFilter());
+                    (obs, oldName, newName) -> {
+                        configService.setShowRomanian(newName);
+                        applyFilter();
+                    });
     }
 
     public void applyFilter() {
@@ -315,6 +375,42 @@ public class RecipesCtrl implements Initializable {
         if (filterEnglish != null && filterEnglish.isSelected()) selectedLanguages.add("English");
         if (filterDutch != null && filterDutch.isSelected()) selectedLanguages.add("Dutch");
         if (filterRomanian != null && filterRomanian.isSelected()) selectedLanguages.add("Romanian");
+
+        //updating the language filter button based on the selection
+        if(languageFilter!=null)
+        {
+            String noneText="None";
+            String allText="All languages";
+
+            //it shouldnt be able to be null from initialize
+            if(resourceBundle!=null){
+                if(resourceBundle.containsKey("label.none")){
+                    noneText=resourceBundle.getString("label.none");
+                }
+                if(resourceBundle.containsKey("label.all_languages")){
+                    allText=resourceBundle.getString("label.all_languages");
+                }
+            }
+            if(selectedLanguages.isEmpty()){
+                languageFilter.setText(noneText);
+            }else if(selectedLanguages.size()==3){
+                languageFilter.setText(allText);
+            } else{
+                List<String> displayLanguages =new ArrayList<>();
+                for(String lang: selectedLanguages){
+                    if(lang.equals("English") && resourceBundle!=null && resourceBundle.containsKey("language.english"))
+                        displayLanguages.add(resourceBundle.getString("language.english"));
+                    else if(lang.equals("Dutch") && resourceBundle!=null && resourceBundle.containsKey("language.dutch"))
+                        displayLanguages.add(resourceBundle.getString("language.dutch"));
+                    else if(lang.equals("Romanian") && resourceBundle!=null && resourceBundle.containsKey("language.romanian"))
+                        displayLanguages.add(resourceBundle.getString("language.romanian"));
+                    else
+                        displayLanguages.add(lang);
+                }
+                languageFilter.setText(String.join(", ", displayLanguages));
+            }
+        }
+
 
         // Meal types
         List<Recipe.MealType> selectedTypes = new ArrayList<>();
@@ -349,16 +445,6 @@ public class RecipesCtrl implements Initializable {
         ArrayList<Recipe> retrievedRecipeList = server.getAllRecipesFromDatabase();
         recipeMap.clear();
         recipeList.getItems().clear();
-
-        if (language != null && language.getText().equalsIgnoreCase("Dutch")) {
-            currentLocale = new Locale("nl");
-        }
-        else if (language != null && language.getText().equalsIgnoreCase("Romanian")) {
-            currentLocale = new Locale("ro");
-        }
-        else {
-            currentLocale = Locale.ENGLISH;
-        }
 
         for (Recipe recipe : retrievedRecipeList) {
             // This now works with id instead of name
@@ -452,7 +538,7 @@ public class RecipesCtrl implements Initializable {
         Recipe selectedRecipe = getSelectedRecipe();
         if (selectedRecipe == null) return;
 
-        RecipeIngredient ri = addDelIngredientCtrl.addIngredient();
+        RecipeIngredient ri = addDelIngredientCtrl.addIngredient(this.resourceBundle);
         if (ri == null) return;
 
         selectedRecipe.getIngredients().add(ri);
@@ -481,7 +567,7 @@ public class RecipesCtrl implements Initializable {
 
         if (selectedRecipe == null || ingredient == null) return;
 
-        if (addDelIngredientCtrl.editIngredient(ingredient)) {
+        if (addDelIngredientCtrl.editIngredient(ingredient, this.resourceBundle)) {
             refreshIngredientDisplay(selectedRecipe);
             editUpdateRecipeCtrl.UpdateRecipe(selectedRecipe);
         }
@@ -492,7 +578,7 @@ public class RecipesCtrl implements Initializable {
         Recipe selected=getSelectedRecipe();
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/client/scenes/addPreparationStep.fxml"));
-
+            loader.setResources(this.resourceBundle);
             loader.setControllerFactory(type -> new AddPreparationStepCtrl(server));
             Parent root = loader.load();
 
@@ -561,6 +647,7 @@ public class RecipesCtrl implements Initializable {
         PreparationStep preparationStep=selectedRecipe.getSteps().get(selectedIndex);
         try{
             FXMLLoader loader=new FXMLLoader(getClass().getResource("/client/scenes/editPreparationStep.fxml"), this.resourceBundle);
+            loader.setResources(this.resourceBundle);
             loader.setControllerFactory(type -> new EditStepCtrl(server));
             Parent root=loader.load();
 
@@ -569,7 +656,10 @@ public class RecipesCtrl implements Initializable {
             ctrl.setRecipe(selectedRecipe);
             ctrl.setStepEdit(preparationStep);
             Stage stage=new Stage();
-            stage.setTitle("Edit Preparation Step");
+            String title="Edit Preparation Step";
+            if(this.resourceBundle!=null && this.resourceBundle.containsKey("button.edit_preparation"))
+                title=this.resourceBundle.getString("button.edit_preparation");
+            stage.setTitle(title);
             stage.setScene(new Scene(root));
             stage.show();
         }catch (Exception e){
@@ -817,6 +907,7 @@ public class RecipesCtrl implements Initializable {
             FXMLLoader loader = new FXMLLoader(
                     getClass().getResource("RecipeToShopping.fxml")
             );
+            loader.setResources(this.resourceBundle);
             Parent root = loader.load();
 
             RecipeToShoppingOverviewCtrl ctrl = loader.getController();
@@ -1081,4 +1172,7 @@ public class RecipesCtrl implements Initializable {
         System.out.println("WebSocket update received - refreshing everything");
         Platform.runLater(this::clickRefresh);
     }
+
+
+
 }

@@ -10,16 +10,16 @@
             fx:controller="client.scenes.AddPreparationStepCtrl">
     <children>
         <TextField fx:id="fieldStepString" layoutX="14.0" layoutY="15.0" prefHeight="27.0" prefWidth="359.0"
-                   promptText="Please provide your preparation step (a single line at a time)"
+                   promptText="%prompt.one_line"
                    AnchorPane.topAnchor="15.0"/>
 
         <Button cancelButton="true" layoutX="383.0" layoutY="16.0" mnemonicParsing="false" onAction="#onCancel"
-                text="Cancel">
+                text="%button.cancel">
             <opaqueInsets>
                 <Insets/>
             </opaqueInsets>
         </Button>
 
-        <Button layoutX="443.0" layoutY="16.0" mnemonicParsing="false" onAction="#onAddStep" text="Add Step"/>
+        <Button layoutX="443.0" layoutY="16.0" mnemonicParsing="false" onAction="#onAddStep" text="%button.add_preparation"/>
     </children>
 </AnchorPane>
