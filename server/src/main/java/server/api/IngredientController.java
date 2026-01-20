@@ -23,10 +23,7 @@ public class IngredientController {
     
     @Autowired
     private WebSocketHandler webSocketHandler;
-
-
-
-
+    
     public IngredientController(IngredientRepository repo, RecipeRepository recipeDb) {
         this.repo = repo;
         this.recipeDb = recipeDb;
@@ -94,12 +91,6 @@ public class IngredientController {
         }
         recipeDb.saveAll(affected);
 
-        if (webSocketHandler != null) {
-            for (Recipe r : affected) {
-                webSocketHandler.broadcast("UPDATE:" + r.getId() + ":" + r.getTitle());
-            }
-        }
-
         repo.deleteById(id);
 
         //send websocket refresh method
@@ -141,13 +132,6 @@ public class IngredientController {
             JsonObject message = new JsonObject();
             message.addProperty("type", "refresh");
             webSocketHandler.broadcastIngredients(message);
-
-
-            if (webSocketHandler != null) {
-                for (Recipe r : affected) {
-                    webSocketHandler.broadcast("UPDATE:" + r.getId() + ":" + r.getTitle());
-                }
-            }
 
             return ResponseEntity.ok(saved);
 
