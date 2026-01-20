@@ -222,7 +222,7 @@ public class RecipesCtrl implements Initializable {
 
     private void setupLanguageSwitch(ResourceBundle resourceBundle) {
         System.out.println("Debug current language is: "+currentLocale.getLanguage());
-
+        //getting the flag icons for the menu
       if(currentLocale.getLanguage().equals("nl")){
             language.setGraphic(getFlagIcon("/client/images/nl_flag.png"));
         } else if(currentLocale.getLanguage().equals("ro")){
