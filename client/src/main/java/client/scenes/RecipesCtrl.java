@@ -1080,44 +1080,6 @@ public class RecipesCtrl implements Initializable {
         Platform.runLater(this::clickRefresh);
     }
 
-    //class in a class usage for easier access to recipeCtrl fields.
-    private class WebSocketClient implements WebSocket.Listener {
-        private WebSocket webSocket;
-        private Consumer<String> messageHandler;
 
-        public void connect(String url, Consumer<String> handler) {
-            this.messageHandler = handler;
-            try {
-                HttpClient.newHttpClient()
-                        .newWebSocketBuilder()
-                        .buildAsync(URI.create(url), this);
-            } catch (Exception e) {
-                System.err.println("WebSocket error: " + e.getMessage());
-            }
-        }
-
-        @Override public void onOpen(WebSocket webSocket) {
-            this.webSocket = webSocket;
-            webSocket.request(1);
-            System.out.println("WebSocket connected");
-        }
-
-        @Override public CompletionStage<?> onText(WebSocket webSocket, CharSequence data, boolean last) {
-            String message = data.toString();
-            System.out.println("Received: " + message);
-            Platform.runLater(() -> {
-                if (messageHandler != null) {
-                    messageHandler.accept(message);
-                }
-            });
-            webSocket.request(1);
-            return WebSocket.Listener.super.onText(webSocket, data, last);
-        }
-        public void disconnect() {
-            if (webSocket != null) {
-                webSocket.sendClose(1000, "Done");
-            }
-        }
-    }
 
 }
