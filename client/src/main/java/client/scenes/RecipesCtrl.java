@@ -443,7 +443,7 @@ public class RecipesCtrl implements Initializable {
             }
             if(selectedLanguages.isEmpty()){
                 languageFilter.setText(noneText);
-            }else if(selectedLanguages.size()==3){
+            }else if(selectedLanguages.size()==5){
                 languageFilter.setText(allText);
             } else{
                 List<String> displayLanguages =new ArrayList<>();
@@ -457,7 +457,7 @@ public class RecipesCtrl implements Initializable {
                     else if(lang.equals("German") && resourceBundle!=null && resourceBundle.containsKey("language.german"))
                         displayLanguages.add(resourceBundle.getString("language.german"));
                     else if(lang.equals("Spanish") && resourceBundle!=null && resourceBundle.containsKey("language.spanish"))
-                        displayLanguages.add(resourceBundle.getString("languague.spanish"));
+                        displayLanguages.add(resourceBundle.getString("language.spanish"));
                     else
                         displayLanguages.add(lang);
                 }

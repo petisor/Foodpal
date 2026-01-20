@@ -33,9 +33,11 @@
                                     <CheckMenuItem fx:id="filterEnglish" text="%language.english" />
                                     <CheckMenuItem fx:id="filterDutch" text="%language.dutch" />
                                     <CheckMenuItem fx:id="filterRomanian" text="%language.romanian" />
+                           <CheckMenuItem fx:id="filterGerman" text="%language.german" />
+                           <CheckMenuItem fx:id="filterSpanish" text="%language.spanish" />
                                 </items>
                             </MenuButton>
-
+   
                             <MenuButton fx:id="mealTypeFilter" text="%menu.filter_meal_type">
                                 <items>
                                     <CheckMenuItem fx:id="filterBreakfast" text="%meal.breakfast" />
@@ -48,9 +50,7 @@
                     </children>
                 </Pane>
 
-                <Pane prefHeight="30.0" prefWidth="150.0" HBox.hgrow="ALWAYS" />
-
-                <MenuButton fx:id="subscribeMenu" prefHeight="30.0" prefWidth="136.0" style="-fx-background-color: lightblue; -fx-font-weight: bold;" text="%menu.subscriptions">
+                <MenuButton fx:id="subscribeMenu" prefHeight="30.0" prefWidth="120.0" style="-fx-background-color: lightblue; -fx-font-weight: bold;" text="%menu.subscriptions">
                     <items>
                         <!-- Will be populated programmatically -->
                     </items>
