@@ -3,6 +3,7 @@ package client.scenes;
 import client.utils.ClientConfig;
 import client.utils.ConfigService;
 import client.utils.ServerUtils;
+import client.utils.WebSocketClient;
 import commons.*;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.client.ClientBuilder;
@@ -16,6 +17,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.scene.input.KeyCode;
@@ -31,11 +33,13 @@ import com.deepl.api.Translator;
 import com.deepl.api.TextResult;
 import javafx.application.Platform;
 
+
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.WebSocket;
 import java.util.concurrent.CompletionStage;
 import java.util.function.Consumer;
+
 
 
 public class RecipesCtrl implements Initializable {
@@ -84,6 +88,17 @@ public class RecipesCtrl implements Initializable {
     private CheckMenuItem filterDutch;
     @FXML
     private CheckMenuItem filterRomanian;
+
+    //buttons for subscribing to websocket service
+    @FXML
+    private MenuButton subscribeMenu;
+    @FXML
+    private CheckBox subscribeRecipe;
+    @FXML
+    private CheckBox subscribeIngredients;
+    @FXML
+    private CheckBox subscribePrepSteps;
+
 
     @FXML
     private MenuButton mealTypeFilter;
@@ -195,14 +210,14 @@ public class RecipesCtrl implements Initializable {
         if (!recipeList.getItems().isEmpty()) {
             recipeList.getSelectionModel().selectFirst();
         }
+        setupSubscriptionDropdown();
         filterListener();
         setupRecipeOptionsMenu(resourceBundle);
         setupLanguageSwitch(resourceBundle);
-        //setup the websocket client
-        webSocketClient = new WebSocketClient();
+        //set up the websocket client
         String wsUrl = "ws://localhost:8080/ws";
-        webSocketClient.connect(wsUrl, this::handleWebSocketMessage);
-        System.out.println("WebSocket auto-update enabled");
+        webSocketClient = new WebSocketClient(wsUrl);
+        System.out.println("WebSocket with all subscriptions enabled");
 
         servingsField.setOnAction(e -> clickApplyScale());
         scaleField.setOnAction(e -> clickApplyScale());
@@ -218,6 +233,40 @@ public class RecipesCtrl implements Initializable {
         filterSnack.selectedProperty().addListener((obs, oldV, newV) -> applyFilter());
 
 
+    }
+    private void setupSubscriptionDropdown() {
+        if (subscribeMenu == null) return;
+
+        // Create checkboxes if not injected from FXML
+        if (subscribeRecipe == null) {
+            subscribeRecipe = new CheckBox("Recipes");
+            subscribeIngredients = new CheckBox("Ingredients");
+            subscribePrepSteps = new CheckBox("Preparation Steps");
+        }
+        // Set up listeners for subscribe/unsubscribe
+        subscribeRecipe.selectedProperty().addListener((obs, oldVal, newVal) -> {
+            if(newVal) webSocketClient.subscribe("list", json -> triggerRefresh());
+            else webSocketClient.unsubscribe("list");
+        });
+
+        subscribeIngredients.selectedProperty().addListener((obs, oldVal, newVal) -> {
+            if(newVal) webSocketClient.subscribe("ingredients", json -> triggerRefresh());
+            else webSocketClient.unsubscribe("ingredients");
+        });
+
+        subscribePrepSteps.selectedProperty().addListener((obs, oldVal, newVal) -> {
+            if(newVal) webSocketClient.subscribe("steps", json -> triggerRefresh());
+            else webSocketClient.unsubscribe("steps");
+
+        });
+
+        // Create container for checkboxes
+        VBox container = new VBox(6, subscribeRecipe, subscribeIngredients, subscribePrepSteps);
+        container.setStyle("-fx-padding: 10;");
+
+        CustomMenuItem customItem = new CustomMenuItem(container);
+        customItem.setHideOnClick(false);
+        subscribeMenu.getItems().add(customItem);
     }
 
     private void setupLanguageSwitch(ResourceBundle resourceBundle) {
@@ -1026,15 +1075,11 @@ public class RecipesCtrl implements Initializable {
         }
     }
 
-    private void handleWebSocketMessage(String message) {
-        System.out.println("Processing WebSocket: " + message);
-
-        // If message is about recipes, refresh
-        if (message.contains("ADD:") || message.contains("UPDATE:") ||
-                message.contains("DELETE:") || message.contains("RECIPE")) {
-            Platform.runLater(this::clickRefresh);
-        }
+    private void triggerRefresh() {
+        System.out.println("WebSocket update received - refreshing everything");
+        Platform.runLater(this::clickRefresh);
     }
+
     //class in a class usage for easier access to recipeCtrl fields.
     private class WebSocketClient implements WebSocket.Listener {
         private WebSocket webSocket;
@@ -1074,4 +1119,5 @@ public class RecipesCtrl implements Initializable {
             }
         }
     }
+
 }

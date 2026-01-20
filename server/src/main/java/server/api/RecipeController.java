@@ -1,5 +1,6 @@
 package server.api;
 
+import com.google.gson.JsonObject;
 import commons.PreparationStep;
 import commons.Recipe;
 import commons.RecipeIngredient;
@@ -39,9 +40,9 @@ public class RecipeController {
             return ResponseEntity.badRequest().build();
         Recipe savedRecipe = db.save(recipe);
 
-        // Send WebSocket notification to all clients
-        webSocketHandler.broadcast("ADD:" + savedRecipe.getId() + ":" + savedRecipe.getTitle());
-        System.out.println("WebSocket broadcast: Recipe added");
+        JsonObject message = new JsonObject();
+        message.addProperty("type", "refresh");
+        webSocketHandler.broadcastRecipeList(message);
 
         return ResponseEntity.ok(savedRecipe);
     }
@@ -87,8 +88,9 @@ public class RecipeController {
 
         Recipe updated = db.save(existing);
 
-        webSocketHandler.broadcast("UPDATE:" + updated.getId() + ":" + updated.getTitle());
-        System.out.println("WebSocket broadcast: Recipe updated");
+        JsonObject message = new JsonObject();
+        message.addProperty("type", "refresh");
+        webSocketHandler.broadcastRecipeList(message);
 
         return ResponseEntity.ok(updated);
     }
@@ -179,8 +181,9 @@ public class RecipeController {
         db.deleteById(id);
         // Send WebSocket notification to all clients
         if (recipe != null) {
-            webSocketHandler.broadcast("DELETE:" + id + ":" + recipe.getTitle());
-            System.out.println("WebSocket broadcast: Recipe deleted");
+            JsonObject message = new JsonObject();
+            message.addProperty("type", "refresh");
+            webSocketHandler.broadcastRecipeList(message);
         }
         return ResponseEntity.ok().build();
     }
@@ -220,8 +223,9 @@ public class RecipeController {
 
         Recipe savedClone = db.save(clone);
 
-        webSocketHandler.broadcast("ADD:" + savedClone.getId() + ":" + savedClone.getTitle());
-        System.out.println("WebSocket broadcast: Recipe cloned and added");
+        JsonObject message = new JsonObject();
+        message.addProperty("type", "refresh");
+        webSocketHandler.broadcastRecipeList(message);
 
         return ResponseEntity.ok(savedClone);
     }

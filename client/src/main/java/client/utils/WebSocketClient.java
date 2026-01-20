@@ -1,35 +1,160 @@
 package client.utils;
+
+import com.google.gson.*;
 import javafx.application.Platform;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.WebSocket;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.CompletionStage;
 import java.util.function.Consumer;
 
 public class WebSocketClient implements WebSocket.Listener {
     private WebSocket webSocket;
-    private Consumer<String> onMessage;
+    private final Gson gson = new Gson();
+    private final String serverUrl;
 
-    public void connect(String url, Consumer<String> onMessage) {
-        this.onMessage = onMessage;
-        HttpClient.newHttpClient()
-                .newWebSocketBuilder()
-                .buildAsync(URI.create(url), this);
+    private final Map<String, Consumer<JsonObject>> componentCallbacks = new HashMap<>();
+
+    public WebSocketClient(String serverUrl) {
+        this.serverUrl = serverUrl;
+        connect();
     }
 
-    @Override public void onOpen(WebSocket webSocket) {
+    public void connect() {
+        try {
+            HttpClient.newHttpClient()
+                    .newWebSocketBuilder()
+                    .buildAsync(URI.create(serverUrl), this);
+        } catch (Exception e) {
+            System.err.println("Failed to connect to WebSocket: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public void onOpen(WebSocket webSocket) {
         this.webSocket = webSocket;
         webSocket.request(1);
-        System.out.println("WebSocket connected");
+        System.out.println("Connected to: " + serverUrl);
     }
 
-    @Override public java.util.concurrent.CompletionStage<?> onText(
-            WebSocket webSocket, CharSequence data, boolean last) {
-        Platform.runLater(() -> onMessage.accept(data.toString()));
+    @Override
+    public CompletionStage<?> onText(WebSocket webSocket, CharSequence data, boolean last) {
+        String message = data.toString();
+
+        Platform.runLater(() -> {
+            try {
+                JsonObject json = JsonParser.parseString(message).getAsJsonObject();
+                String type = json.get("type").getAsString();
+
+                switch (type) {
+                    case "recipe_list":
+                        handleRecipeListUpdate(json);
+                        break;
+                    case "ingredients_update":
+                        handleIngredientsUpdate(json);
+                        break;
+                    case "steps_update":
+                        handleStepsUpdate(json);
+                        break;
+                    case "subscription_confirmed":
+                        System.out.println("Subscribed to: " + json.get("component").getAsString());
+                        break;
+                    case "unsubscription_confirmed":
+                        System.out.println("Unsubscribed from: " + json.get("component").getAsString());
+                        break;
+                }
+            } catch (Exception e) {
+                System.err.println("Error processing message: " + e.getMessage());
+            }
+        });
+
         webSocket.request(1);
         return WebSocket.Listener.super.onText(webSocket, data, last);
     }
 
-    public void disconnect() {
-        if (webSocket != null) webSocket.sendClose(1000, "Done");
+    @Override
+    public CompletionStage<?> onClose(WebSocket webSocket, int statusCode, String reason) {
+        System.out.println("Connection closed");
+        return WebSocket.Listener.super.onClose(webSocket, statusCode, reason);
+    }
+
+    @Override
+    public void onError(WebSocket webSocket, Throwable error) {
+        System.err.println("WebSocket error: " + error.getMessage());
+    }
+
+    // Subscribe to a component
+    public void subscribe(String component, Consumer<JsonObject> callback) {
+        if (!isConnected()) {
+            System.err.println("Cannot subscribe: Not connected");
+            return;
+        }
+
+        componentCallbacks.put(component, callback);
+
+        JsonObject subscription = new JsonObject();
+        subscription.addProperty("type", "subscribe");
+        subscription.addProperty("component", component);
+
+        sendMessage(subscription);
+        System.out.println("Subscribed to: " + component);
+    }
+
+    // Unsubscribe from a component
+    public void unsubscribe(String component) {
+        if (!isConnected()) {
+            System.err.println("Cannot unsubscribe: Not connected");
+            return;
+        }
+
+        if (componentCallbacks.containsKey(component)) {
+            componentCallbacks.remove(component);
+
+            JsonObject unsubscribe = new JsonObject();
+            unsubscribe.addProperty("type", "unsubscribe");
+            unsubscribe.addProperty("component", component);
+
+            sendMessage(unsubscribe);
+            System.out.println("Unsubscribed from: " + component);
+        }
+    }
+
+    // Check if subscribed to a component
+    public boolean isSubscribed(String component) {
+        return componentCallbacks.containsKey(component);
+    }
+
+    // Handle incoming messages
+    private void handleRecipeListUpdate(JsonObject message) {
+        Consumer<JsonObject> callback = componentCallbacks.get("list");
+        if (callback != null) {
+            callback.accept(message.getAsJsonObject("data"));
+        }
+    }
+
+    private void handleIngredientsUpdate(JsonObject message) {
+        Consumer<JsonObject> callback = componentCallbacks.get("ingredients");
+        if (callback != null) {
+            callback.accept(message.getAsJsonObject("data"));
+        }
+    }
+
+    private void handleStepsUpdate(JsonObject message) {
+        Consumer<JsonObject> callback = componentCallbacks.get("steps");
+        if (callback != null) {
+            callback.accept(message.getAsJsonObject("data"));
+        }
+    }
+    // Send a message to the server
+    private void sendMessage(JsonObject message) {
+        if (isConnected()) {
+            webSocket.sendText(gson.toJson(message), true);
+        }
+    }
+    // Check connection status
+    public boolean isConnected() {
+        return webSocket != null && !webSocket.isOutputClosed();
     }
 }
