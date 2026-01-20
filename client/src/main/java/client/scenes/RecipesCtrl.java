@@ -241,13 +241,21 @@ public class RecipesCtrl implements Initializable {
     }
     private void setupSubscriptionDropdown() {
         if (subscribeMenu == null) return;
-
+        String recipesLabel="Recipes";
+        String ingredientsLabel="Ingredients";
+        String prepLabel="Preparation Steps";
         // Create checkboxes if not injected from FXML
         if (subscribeRecipe == null) {
-            subscribeRecipe = new CheckBox("Recipes");
-            subscribeIngredients = new CheckBox("Ingredients");
-            subscribePrepSteps = new CheckBox("Preparation Steps");
+            if(this.resourceBundle!=null && resourceBundle.containsKey("checkbox.recipes"))
+                recipesLabel=this.resourceBundle.getString("checkbox.recipes");
+            if(this.resourceBundle!=null && this.resourceBundle.containsKey("checkbox.ingredients"))
+                ingredientsLabel=this.resourceBundle.getString("checkbox.ingredients");
+            if(this.resourceBundle!=null && this.resourceBundle.containsKey("checkbox.prep_steps"))
+                prepLabel=this.resourceBundle.getString("checkbox.ingredients");
         }
+        subscribeRecipe=new CheckBox(recipesLabel);
+        subscribeIngredients=new CheckBox(ingredientsLabel);
+        subscribePrepSteps=new CheckBox(prepLabel);
         // Set up listeners for subscribe/unsubscribe
         subscribeRecipe.selectedProperty().addListener((obs, oldVal, newVal) -> {
             if(newVal) webSocketClient.subscribe("list", json -> triggerRefresh());
@@ -604,20 +612,20 @@ public class RecipesCtrl implements Initializable {
             return;
         }
         if(indexSeleced<0){
-            showAlert("No selection", "Please select a step to delete.");
+            showAlert(resourceBundle.getString("title.no_selection"), resourceBundle.getString("alert.select_step_delete"));
             return;
         }
         List<PreparationStep> steps= selectedRecipe.getSteps();
         //added this to check that the UI is in sync
         if(indexSeleced>= steps.size()){
-            showAlert("Error", "List is out of sync. Please refresh.");
+            showAlert(resourceBundle.getString("title.error"), resourceBundle.getString("alert.list_out_of_sync"));
             return;
         }
         PreparationStep stepDelete=steps.get(indexSeleced);
         Alert alert=new Alert(Alert.AlertType.CONFIRMATION);
-        alert.setTitle("Delete Step");
-        alert.setHeaderText("Delete Preparation Step");
-        alert.setContentText("Are you sure you want to delete step: "
+        alert.setTitle(resourceBundle.getString("title.delete_step"));
+        alert.setHeaderText(resourceBundle.getString("header.delete_step"));
+        alert.setContentText("content.delete_confirmation"+ " "
                 + stepDelete.getDescription()+"?");
         Optional<ButtonType> result=alert.showAndWait();
         if(result.isPresent() && result.get()==ButtonType.OK){
@@ -627,7 +635,9 @@ public class RecipesCtrl implements Initializable {
                 showRecipe(selectedRecipe);
             }catch (Exception e){
                 e.printStackTrace();
-                showAlert("Error", "Failed to delete step: "+ e.getMessage());
+                showAlert(resourceBundle.getString("title.error"),
+                        resourceBundle.getString("alert.fail_del_step")+
+                                " "+ e.getMessage());
             }
         }
     }
@@ -637,11 +647,11 @@ public class RecipesCtrl implements Initializable {
         int selectedIndex=preparationList.getSelectionModel().getSelectedIndex();
         Recipe selectedRecipe=getSelectedRecipe();
         if(selectedRecipe==null || selectedIndex<0){
-            showAlert("No selection", "Please select a step to edit");
+            showAlert(resourceBundle.getString("title.no_selection"), "Please select a step to edit");
             return;
         }
         if(selectedIndex>=selectedRecipe.getSteps().size()){
-            showAlert("Error", "List not in sync. Please refresh.");
+            showAlert(resourceBundle.getString("title.error"), "List not in sync. Please refresh.");
             return;
         }
         PreparationStep preparationStep=selectedRecipe.getSteps().get(selectedIndex);
