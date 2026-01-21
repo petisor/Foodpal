@@ -470,7 +470,7 @@ public class RecipesCtrl implements Initializable {
             if (filterDinner.isSelected()) selectedMealNames.add(resourceBundle.getString("meal.dinner"));
             if (filterSnack.isSelected()) selectedMealNames.add(resourceBundle.getString("meal.snack"));
 
-            String allText = resourceBundle.containsKey("meal.all") ? resourceBundle.getString("meal.all") : "All";
+            String allText = resourceBundle.containsKey("meal.any") ? resourceBundle.getString("meal.any") : "All";
             String noneText = resourceBundle.containsKey("label.none") ? resourceBundle.getString("label.none") : "None";
 
             if (selectedMealNames.isEmpty()) {

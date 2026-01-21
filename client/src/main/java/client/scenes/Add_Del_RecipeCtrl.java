@@ -21,7 +21,6 @@ public class Add_Del_RecipeCtrl {
      * if it s a unique title, then it calls a post function
      */
     public Recipe addRecipeDetails(ResourceBundle resourceBundle) {
-        //variables in case user has to try again bcs of duplicate
         String currentTitle = "";
         String currentLang = "English";
         Recipe.MealType currentMeal = Recipe.MealType.ANY;
@@ -51,12 +50,10 @@ public class Add_Del_RecipeCtrl {
                 if(resourceBundle.containsKey("button.cancel")) btnCancel = resourceBundle.getString("button.cancel");
             }
             dialog.setTitle(titleText);
-            // Set up buttons
             ButtonType applyBtnType = new ButtonType(btnApply, ButtonBar.ButtonData.OK_DONE);
             ButtonType cancelBtnType = new ButtonType(btnCancel, ButtonBar.ButtonData.CANCEL_CLOSE);
             dialog.getDialogPane().getButtonTypes().addAll(applyBtnType, cancelBtnType);
 
-            // Inputs - initialized with 'current' variables to persist data across loop iterations
             TextField titleField = new TextField(currentTitle);
             titleField.setPromptText(titlePrompt);
 
@@ -68,23 +65,49 @@ public class Add_Del_RecipeCtrl {
             languageField.setPromptText(langPrompt);
             languageField.setValue(currentLang);
 
-            ComboBox<Recipe.MealType> mealTypeField = new ComboBox<>();
-            mealTypeField.getItems().addAll(Recipe.MealType.values());
+            ComboBox<String> mealTypeField = new ComboBox<>();
             mealTypeField.setPromptText(mealPrompt);
-            mealTypeField.setValue(currentMeal);
+
+            for (Recipe.MealType type : Recipe.MealType.values()) {
+                String key = "meal." + type.name().toLowerCase(); // meal.any, meal.breakfast, ...
+                String label;
+                if (resourceBundle != null && resourceBundle.containsKey(key)) {
+                    label = resourceBundle.getString(key);
+                } else {
+                    label = type.name(); // fallback
+                }
+                mealTypeField.getItems().add(label);
+            }
+
+            String currentMealKey = "meal." + currentMeal.name().toLowerCase();
+            String currentMealLabel = resourceBundle != null && resourceBundle.containsKey(currentMealKey)
+                    ? resourceBundle.getString(currentMealKey)
+                    : currentMeal.name();
+            mealTypeField.setValue(currentMealLabel);
 
             VBox box = new VBox(10);
             box.setPadding(new Insets(10));
             box.getChildren().addAll(titleField, favouriteField, new Label(labelLang), languageField, new Label(labelMeal), mealTypeField);
             dialog.getDialogPane().setContent(box);
 
-            // Result Converter
             dialog.setResultConverter(button -> {
                 if (button == applyBtnType) {
                     Recipe r = new Recipe(titleField.getText().trim());
                     r.setLanguage(languageField.getValue());
                     r.setFavorite(favouriteField.isSelected());
-                    r.setMealType(mealTypeField.getValue());
+
+                    String selectedLabel = mealTypeField.getValue();
+                    for (Recipe.MealType type : Recipe.MealType.values()) {
+                        String key = "meal." + type.name().toLowerCase();
+                        String label = resourceBundle != null && resourceBundle.containsKey(key)
+                                ? resourceBundle.getString(key)
+                                : type.name();
+                        if (label.equals(selectedLabel)) {
+                            r.setMealType(type);
+                            break;
+                        }
+                    }
+
                     return r;
                 }
                 return null;
