@@ -79,10 +79,11 @@ public class WebSocketClient implements WebSocket.Listener {
     }
 
     public class ClientConfigHolder {
-        private static ClientConfig instance = new ClientConfig();
-
+        private static final ClientConfig instance = new ClientConfig();
         public static ClientConfig getInstance() { return instance; }
+        private ClientConfigHolder() {} // private constructor
     }
+
 
 
     private void handleRecipesDeleted(JsonObject message) {

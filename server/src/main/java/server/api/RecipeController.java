@@ -39,22 +39,24 @@ public class RecipeController {
      */
     @PostMapping("/")
     public ResponseEntity<Recipe> addRecipe(@RequestBody Recipe recipe) {
-        if (recipe.getTitle() == null)
+        if (recipe.getTitle() == null || recipe.getTitle().isEmpty())
             return ResponseEntity.badRequest().build();
-        try{
-            Recipe savedRecipe = db.save(recipe);
 
-            JsonObject message = new JsonObject();
-            message.addProperty("type", "refresh");
-            webSocketHandler.broadcastRecipeList(message);
-
-            return ResponseEntity.ok(savedRecipe);
-        }catch(DataIntegrityViolationException e){
-            //it returns 409 conflict if the title is a duplicate
+        boolean exists = db.findAll().stream()
+                .anyMatch(r -> r.getTitle().equalsIgnoreCase(recipe.getTitle()));
+        if (exists) {
             return ResponseEntity.status(409).build();
         }
 
+        Recipe savedRecipe = db.save(recipe);
+
+        JsonObject message = new JsonObject();
+        message.addProperty("type", "refresh");
+        webSocketHandler.broadcastRecipeList(message);
+
+        return ResponseEntity.ok(savedRecipe);
     }
+
 
     /**
      * Lists all recipes.
@@ -276,5 +278,13 @@ public class RecipeController {
 
         return ResponseEntity.ok(savedClone);
     }
+
+    @GetMapping("/exists/{title}")
+    public ResponseEntity<Boolean> recipeTitleExists(@PathVariable String title) {
+        boolean exists = db.findAll().stream()
+                .anyMatch(r -> r.getTitle().equalsIgnoreCase(title));
+        return ResponseEntity.ok(exists);
+    }
+
 
 }
