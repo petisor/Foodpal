@@ -4,6 +4,7 @@ import commons.*;
 import jakarta.ws.rs.client.ClientBuilder;
 import jakarta.ws.rs.client.Entity;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
@@ -20,55 +21,66 @@ public class Add_Del_RecipeCtrl {
      * if it s a unique title, then it calls a post function
      */
     public Recipe addRecipeDetails(ResourceBundle resourceBundle) {
-        Dialog<Recipe> dialog = new Dialog<>();
-        // default strings in case bundle is null
-        String titleText = "Create New Recipe";
-        String favText = "Favourite?";
-        String mealPrompt = "Select meal type";
-        String langPrompt = "Select language";
-        String titlePrompt = "Title";
-        String labelLang = "Language: ";
-        String labelMeal = "Meal Type: ";
-        if (resourceBundle != null) {
-            if(resourceBundle.containsKey("title.create_recipe")) titleText = resourceBundle.getString("title.create_recipe");
-            if(resourceBundle.containsKey("checkbox.favourite")) favText = resourceBundle.getString("checkbox.favourite");
-            if(resourceBundle.containsKey("prompt.select_meal_type")) mealPrompt = resourceBundle.getString("prompt.select_meal_type");
-            if(resourceBundle.containsKey("prompt.select_language")) langPrompt = resourceBundle.getString("prompt.select_language");
-            if(resourceBundle.containsKey("prompt.title")) titlePrompt = resourceBundle.getString("prompt.title");
-            if(resourceBundle.containsKey("label.language_colon")) labelLang = resourceBundle.getString("label.language_colon");
-            if(resourceBundle.containsKey("label.meal_type_colon")) labelMeal = resourceBundle.getString("label.meal_type_colon");
-        }
-
-        dialog.setTitle(titleText);
+        //variables in case user has to try again bcs of duplicate
+        String currentTitle = "";
+        String currentLang = "English";
+        Recipe.MealType currentMeal = Recipe.MealType.ANY;
+        boolean currentFav = false;
 
         while (true) {
             Dialog<Recipe> dialog = new Dialog<>();
-            dialog.setTitle("Create New Recipe");
-            dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+            String titleText = "Create New Recipe";
+            String favText = "Favourite?";
+            String mealPrompt = "Select meal type";
+            String langPrompt = "Select language";
+            String titlePrompt = "Title";
+            String labelLang = "Language: ";
+            String labelMeal = "Meal Type: ";
+            String btnApply = "Apply";
+            String btnCancel = "Cancel";
 
-        TextField titleField = new TextField();
-        CheckBox favouriteField = new CheckBox(favText);
-        // selecting the language
-        ComboBox<String> languageField=new ComboBox<>();
+            if (resourceBundle != null) {
+                if(resourceBundle.containsKey("title.create_recipe")) titleText = resourceBundle.getString("title.create_recipe");
+                if(resourceBundle.containsKey("checkbox.favourite")) favText = resourceBundle.getString("checkbox.favourite");
+                if(resourceBundle.containsKey("prompt.select_meal_type")) mealPrompt = resourceBundle.getString("prompt.select_meal_type");
+                if(resourceBundle.containsKey("prompt.select_language")) langPrompt = resourceBundle.getString("prompt.select_language");
+                if(resourceBundle.containsKey("prompt.title")) titlePrompt = resourceBundle.getString("prompt.title");
+                if(resourceBundle.containsKey("label.language_colon")) labelLang = resourceBundle.getString("label.language_colon");
+                if(resourceBundle.containsKey("label.meal_type_colon")) labelMeal = resourceBundle.getString("label.meal_type_colon");
+                if(resourceBundle.containsKey("button.apply")) btnApply = resourceBundle.getString("button.apply");
+                if(resourceBundle.containsKey("button.cancel")) btnCancel = resourceBundle.getString("button.cancel");
+            }
+            dialog.setTitle(titleText);
+            // Set up buttons
+            ButtonType applyBtnType = new ButtonType(btnApply, ButtonBar.ButtonData.OK_DONE);
+            ButtonType cancelBtnType = new ButtonType(btnCancel, ButtonBar.ButtonData.CANCEL_CLOSE);
+            dialog.getDialogPane().getButtonTypes().addAll(applyBtnType, cancelBtnType);
 
-        ComboBox<Recipe.MealType> mealTypeField = new ComboBox<>();
-        mealTypeField.getItems().addAll(Recipe.MealType.values());
-        mealTypeField.setPromptText(mealPrompt);
-        mealTypeField.getSelectionModel().select(Recipe.MealType.ANY);
+            // Inputs - initialized with 'current' variables to persist data across loop iterations
+            TextField titleField = new TextField(currentTitle);
+            titleField.setPromptText(titlePrompt);
 
-        languageField.getItems().addAll("English", "Dutch", "Romanian", "German", "Spanish");
-        languageField.setPromptText(langPrompt);
-        languageField.getSelectionModel().select("English"); //this is the default
+            CheckBox favouriteField = new CheckBox(favText);
+            favouriteField.setSelected(currentFav);
 
-        titleField.setPromptText(titlePrompt);
+            ComboBox<String> languageField = new ComboBox<>();
+            languageField.getItems().addAll("English", "Dutch", "Romanian", "German", "Spanish");
+            languageField.setPromptText(langPrompt);
+            languageField.setValue(currentLang);
 
-        VBox box = new VBox(10);
-        box.setPadding(new Insets(10, 10, 10, 10));
-        box.getChildren().addAll(titleField, favouriteField, new Label(labelLang), languageField, new Label(labelMeal), mealTypeField);
-        dialog.getDialogPane().setContent(box);
+            ComboBox<Recipe.MealType> mealTypeField = new ComboBox<>();
+            mealTypeField.getItems().addAll(Recipe.MealType.values());
+            mealTypeField.setPromptText(mealPrompt);
+            mealTypeField.setValue(currentMeal);
 
+            VBox box = new VBox(10);
+            box.setPadding(new Insets(10));
+            box.getChildren().addAll(titleField, favouriteField, new Label(labelLang), languageField, new Label(labelMeal), mealTypeField);
+            dialog.getDialogPane().setContent(box);
+
+            // Result Converter
             dialog.setResultConverter(button -> {
-                if (button == ButtonType.OK) {
+                if (button == applyBtnType) {
                     Recipe r = new Recipe(titleField.getText().trim());
                     r.setLanguage(languageField.getValue());
                     r.setFavorite(favouriteField.isSelected());
@@ -78,30 +90,67 @@ public class Add_Del_RecipeCtrl {
                 return null;
             });
 
-            Optional<Recipe> optionalRecipe = dialog.showAndWait();
+            Optional<Recipe> result = dialog.showAndWait();
 
-            if (optionalRecipe.isEmpty()) {
-                break;
+            if (result.isEmpty()) {
+                return null;
             }
 
-            Recipe newRecipe = optionalRecipe.get();
+            Recipe newRecipe = result.get();
 
-            // Check for duplicate locally
-            boolean exists = existingTitles.stream()
-                    .anyMatch(t -> t.equalsIgnoreCase(newRecipe.getTitle()));
+            // Update state vars in case we loop back
+            currentTitle = newRecipe.getTitle();
+            currentLang = newRecipe.getLanguage();
+            currentMeal = newRecipe.getMealType();
+            currentFav = newRecipe.isFavorite();
 
-            if (exists) {
-                showAlert("Error", "A recipe with this title already exists. Please choose a different title.");
-                continue;
+            // 2. Client-side Validation
+            if (newRecipe.getTitle().isEmpty()) {
+                showAlert("Error", "Title cannot be empty.");
+                continue; // Loop again
             }
 
-            // If unique, send to server
-            sendPost(newRecipe, resourceBundle);
-            resultRecipe = newRecipe;
-            break;
+            // 3. Server-side Check (Try to POST)
+            try {
+                var client = ClientBuilder.newClient();
+                Response response = client.target("http://localhost:8080/api/recipe/")
+                        .request(MediaType.APPLICATION_JSON)
+                        .post(Entity.entity(newRecipe, MediaType.APPLICATION_JSON));
+
+                if (response.getStatus() == 200) {
+                    Recipe saved = response.readEntity(Recipe.class);
+
+                    String successTitle = "Success";
+                    String successMsg = "Recipe saved: ";
+                    if(resourceBundle != null && resourceBundle.containsKey("title.success"))
+                        successTitle = resourceBundle.getString("title.success");
+                    if(resourceBundle != null && resourceBundle.containsKey("alert.recipe_saved_add"))
+                        successMsg = resourceBundle.getString("alert.recipe_saved_add");
+
+                    showAlert(successTitle, successMsg + saved.getTitle());
+                    return saved; // returns valid recipe
+
+                } else if (response.getStatus() == 409) {
+                    // duplicate
+                    String errTitle = "Name already used";
+                    String errMsg = "Please choose a different name.";
+                    if(resourceBundle != null && resourceBundle.containsKey("title.already_used"))
+                        errTitle = resourceBundle.getString("title.already_used");
+                    if(resourceBundle != null && resourceBundle.containsKey("alert.choose_different_name"))
+                        errMsg = resourceBundle.getString("alert.choose_different_name");
+
+                    showAlert(errTitle, errMsg);
+                    // continue loop -> Dialog reopens with previous data
+
+                } else {
+                    // Other Error
+                    showAlert("Fail", "Server returned error: " + response.getStatus());
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+                return null; // exit
+            }
         }
-
-        return resultRecipe;
     }
 
     @FXML

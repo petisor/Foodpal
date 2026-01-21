@@ -62,6 +62,18 @@ public class IngredientsCtrl implements Initializable {
 
     @FXML
     private Button optionsButton;
+    @FXML
+    private Button applyButton;
+    @FXML
+    private TextField nameField;
+    @FXML
+    private TextField proteinField;
+    @FXML
+    private TextField fatField;
+    @FXML
+    private TextField carbsField;
+
+    private boolean editing = false;
 
     private Ingredient selectedIngredient;
 

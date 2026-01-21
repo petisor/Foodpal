@@ -21,6 +21,8 @@ public class Recipe implements Serializable {
     private long id;
 
     private MealType mealType = MealType.ANY;
+    //added this to enforce unique titles in the databse
+    @Column(unique = true)
     private String title;
     private boolean favorite;
     private String language;

@@ -534,7 +534,7 @@ public class RecipesCtrl implements Initializable {
 
     @FXML
     private void clickAddRecipe() {
-        
+
         Recipe r = addDelRecipeCtrl.addRecipeDetails(resourceBundle);
         if(r!=null) {
             recipeMap.put(r.getTitle(), r);
@@ -570,10 +570,7 @@ public class RecipesCtrl implements Initializable {
         }
         //shows the alert and deletes from the server if ok is clicked
         boolean ok = addDelRecipeCtrl.confirmDeleteRecipe(selectedRecipe, resourceBundle);
-
-        Optional<ButtonType> result = confirm.showAndWait();
-        if (result.isEmpty() || result.get() != ButtonType.OK) return;
-
+        if(!ok) return;
         try {
             Recipe deleted = server.deleteRecipe(selectedRecipe.getId());
             recipeMap.remove(selectedRecipe.getTitle());
