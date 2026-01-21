@@ -412,11 +412,11 @@ public class RecipesCtrl implements Initializable {
 
         // Languages
         List<String> selectedLanguages = new ArrayList<>();
-        if (filterEnglish != null && filterEnglish.isSelected()) selectedLanguages.add("English");
-        if (filterDutch != null && filterDutch.isSelected()) selectedLanguages.add("Dutch");
-        if (filterRomanian != null && filterRomanian.isSelected()) selectedLanguages.add("Romanian");
-        if(filterGerman!=null && filterGerman.isSelected()) selectedLanguages.add("German");
-        if(filterSpanish!=null && filterSpanish.isSelected()) selectedLanguages.add("Spanish");
+        if (filterEnglish.isSelected()) selectedLanguages.add("en");
+        if (filterDutch.isSelected()) selectedLanguages.add("nl");
+        if (filterRomanian.isSelected()) selectedLanguages.add("ro");
+        if (filterGerman.isSelected()) selectedLanguages.add("de");
+        if (filterSpanish.isSelected()) selectedLanguages.add("es");
 
         //updating the language filter button based on the selection
         if(languageFilter!=null)

@@ -10,6 +10,9 @@ import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
+import java.util.Map;
+import java.util.HashMap;
+
 
 import java.util.Optional;
 import java.util.ResourceBundle;
@@ -22,7 +25,7 @@ public class Add_Del_RecipeCtrl {
      */
     public Recipe addRecipeDetails(ResourceBundle resourceBundle) {
         String currentTitle = "";
-        String currentLang = "English";
+        String currentLang = "en";
         Recipe.MealType currentMeal = Recipe.MealType.ANY;
         boolean currentFav = false;
 
@@ -64,22 +67,31 @@ public class Add_Del_RecipeCtrl {
             ComboBox<String> languageField = new ComboBox<>();
             languageField.setPromptText(langPrompt);
 
-            String[] langs = {"english", "dutch", "romanian", "german", "spanish"};
-            for (String langKey : langs) {
-                String label;
-                if (resourceBundle != null && resourceBundle.containsKey("language." + langKey)) {
-                    label = resourceBundle.getString("language." + langKey);
-                } else {
-                    label = langKey.substring(0, 1).toUpperCase() + langKey.substring(1);
-                }
+            String[] langCodes = {"en", "nl", "ro", "de", "es"};
+
+            Map<String, String> labelToCode = new HashMap<>();
+            Map<String, String> codeToLabel = new HashMap<>();
+
+            for (String code : langCodes) {
+                String key = "language." + switch (code) {
+                    case "en" -> "english";
+                    case "nl" -> "dutch";
+                    case "ro" -> "romanian";
+                    case "de" -> "german";
+                    case "es" -> "spanish";
+                    default -> code;
+                };
+
+                String label = resourceBundle != null && resourceBundle.containsKey(key)
+                        ? resourceBundle.getString(key)
+                        : code;
+
+                labelToCode.put(label, code);
+                codeToLabel.put(code, label);
                 languageField.getItems().add(label);
             }
 
-            String currentLangKey = "language." + currentLang.toLowerCase();
-            String currentLangLabel = resourceBundle != null && resourceBundle.containsKey(currentLangKey)
-                    ? resourceBundle.getString(currentLangKey)
-                    : currentLang;
-            languageField.setValue(currentLangLabel);
+            languageField.setValue(codeToLabel.getOrDefault(currentLang, "English"));
 
             ComboBox<String> mealTypeField = new ComboBox<>();
             mealTypeField.setPromptText(mealPrompt);
@@ -109,7 +121,8 @@ public class Add_Del_RecipeCtrl {
             dialog.setResultConverter(button -> {
                 if (button == applyBtnType) {
                     Recipe r = new Recipe(titleField.getText().trim());
-                    r.setLanguage(languageField.getValue());
+                    String selectedlangLabel = languageField.getValue();
+                    r.setLanguage(labelToCode.get(selectedlangLabel));
                     r.setFavorite(favouriteField.isSelected());
 
                     String selectedLabel = mealTypeField.getValue();
