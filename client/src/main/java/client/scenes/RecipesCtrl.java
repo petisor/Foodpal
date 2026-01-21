@@ -12,6 +12,7 @@ import jakarta.ws.rs.core.MediaType;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
+import javafx.geometry.Side;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
@@ -29,6 +30,8 @@ import java.util.List;
 import java.util.Map;
 import java.net.URL;
 import java.util.*;
+import java.util.stream.Collectors;
+
 import com.deepl.api.Translator;
 import com.deepl.api.TextResult;
 import javafx.application.Platform;
@@ -221,6 +224,9 @@ public class RecipesCtrl implements Initializable {
         String wsUrl = "ws://localhost:8080/ws";
         webSocketClient = new WebSocketClient(wsUrl);
 
+        webSocketClient.subscribe("ingredients", json -> triggerRefresh());
+        System.out.println("WebSocket with all subscriptions enabled");
+
         servingsField.setOnAction(e -> clickApplyScale());
         scaleField.setOnAction(e -> clickApplyScale());
 
@@ -234,6 +240,7 @@ public class RecipesCtrl implements Initializable {
         filterDinner.selectedProperty().addListener((obs, oldV, newV) -> applyFilter());
         filterSnack.selectedProperty().addListener((obs, oldV, newV) -> applyFilter());
 
+        setupRecipeOptionsMenu(resourceBundle);
 
     }
     private void setupSubscriptionDropdown() {
@@ -485,45 +492,97 @@ public class RecipesCtrl implements Initializable {
 
     @FXML
     private void clickAddRecipe() {
-        Recipe r = addDelRecipeCtrl.addRecipeDetails();
-        if(r!=null) {
+        Set<String> existingTitles = recipeMap.keySet().stream()
+                .map(String::toLowerCase)
+                .collect(Collectors.toSet());
+
+        Recipe r = addDelRecipeCtrl.addRecipeDetails(existingTitles);
+        if (r != null) {
             recipeMap.put(r.getTitle(), r);
         }
         clickRefresh();
     }
 
+
     @FXML
     private void clickDeleteRecipe() {
         Recipe selectedRecipe = getSelectedRecipe();
-        if (selectedRecipe == null) {
-            System.out.println("No recipe selected.");
-            return;
-        }
-        if(selectedRecipe.isFavorite()==true)
-        {
-            Alert alert = new Alert(Alert.AlertType.INFORMATION);
-            alert.setTitle("can't delete favourite");
-            alert.setHeaderText(null);
-            alert.setContentText("this recipe is favourited!");
-            alert.showAndWait();
-        }
-        else {
+        if (selectedRecipe == null) return;
 
-            boolean ok = addDelRecipeCtrl.confirmDeleteRecipe(selectedRecipe);
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        confirm.setTitle("Delete Recipe");
+        confirm.setHeaderText("Are you sure?");
+        confirm.setContentText(selectedRecipe.getTitle());
 
-            if (ok && selectedRecipe.isFavorite() == false) {
-                recipeMap.remove(selectedRecipe.getTitle());
-                int index = recipeList.getItems().indexOf(selectedRecipe);
-                recipeList.getItems().remove(selectedRecipe);
-                if (!recipeList.getItems().isEmpty()) {
-                    int newindex = Math.max(0, index - 1);
-                    recipeList.getSelectionModel().select(newindex);
-                } else {
-                    showRecipe(null);
-                }
+        Optional<ButtonType> result = confirm.showAndWait();
+        if (result.isEmpty() || result.get() != ButtonType.OK) return;
+
+        try {
+            Recipe deleted = server.deleteRecipe(selectedRecipe.getId());
+            recipeMap.remove(selectedRecipe.getTitle());
+            recipeList.getItems().remove(selectedRecipe);
+
+            // Notify if it was a favorite
+            if (deleted != null && configService.getConfig().isFavorite(deleted.getId())) {
+                // Remove from favorites
+                configService.getConfig().removeFavorite(deleted.getId());
+
+                showAlert("Oops!", "Recipe \"" + deleted.getTitle() + "\" from your favourites got deleted");
             }
+
+
+            if (!recipeList.getItems().isEmpty()) {
+                recipeList.getSelectionModel().select(0);
+            } else {
+                showRecipe(null);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            showAlert("Error", "Failed to delete recipe: " + e.getMessage());
         }
     }
+
+
+
+    @FXML
+    private void clickDeleteAllRecipes() {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle("Delete All Recipes");
+        alert.setHeaderText("Are you sure?");
+        alert.setContentText("This will permanently delete all recipes!");
+
+        Optional<ButtonType> result = alert.showAndWait();
+        if (result.isEmpty() || result.get() != ButtonType.OK) return;
+
+        try {
+            ArrayList<Recipe> deletedRecipes = server.deleteAllRecipes();
+            recipeMap.clear();
+            recipeList.getItems().clear();
+            showRecipe(null);
+
+            // Collect favorites that were deleted
+            List<String> favDeleted = new ArrayList<>();
+            for (Recipe r : deletedRecipes) {
+                if (configService.getConfig().isFavorite(r.getId())) {
+                    favDeleted.add(r.getTitle());
+                    configService.getConfig().removeFavorite(r.getId());
+                }
+            }
+
+            if (!favDeleted.isEmpty()) {
+                String message = String.join(", ", favDeleted);
+                showAlert("Oops!", "Recipe(s) " + message + " from your favourites got deleted");
+            } else {
+                showAlert("Deleted", "All recipes have been deleted.");
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            showAlert("Error", "Failed to delete recipes: " + e.getMessage());
+        }
+    }
+
+
 
     @FXML
     private void clickShoppingList() {
@@ -667,15 +726,16 @@ public class RecipesCtrl implements Initializable {
     @FXML
     private void clickToggleFavorite() {
         Recipe selected = getSelectedRecipe();
-        if (selected == null) return;
-
+        if (selected == null) {
+            showAlert("No recipe selected", "Please select a recipe first.");
+            return;
+        }
         boolean isNowFav = configService.toggleFavorite(selected.getId());
         selected.setFavorite(isNowFav);
-
         favButton.setText(isNowFav ? "★" : "☆");
-
         recipeList.refresh();
     }
+
 
 
 
@@ -750,32 +810,51 @@ public class RecipesCtrl implements Initializable {
 
 
     private void setupRecipeOptionsMenu(ResourceBundle resourceBundle) {
-        //default english text in case the bundle doesn't work
-        String cloneText= "Clone";
-        String downloadText="Download";
+        String cloneText = "Clone";
+        String downloadText = "Download";
 
-        if(resourceBundle!=null){
-            cloneText=resourceBundle.getString("menu.clone");
-            downloadText=resourceBundle.getString("menu.download");
+        if(resourceBundle != null){
+            cloneText = resourceBundle.getString("menu.clone");
+            downloadText = resourceBundle.getString("menu.download");
         }
+
+        recipeOptionsMenu = new ContextMenu();
 
         MenuItem clone = new MenuItem(cloneText);
         MenuItem download = new MenuItem(downloadText);
+        MenuItem deleteAll = new MenuItem("Delete All Recipes");
+        deleteAll.setStyle("-fx-text-fill: red; -fx-font-weight: bold;");
+        deleteAll.setOnAction(e -> clickDeleteAllRecipes());
 
         clone.setOnAction(e -> clickClone());
         download.setOnAction(e -> clickDownLoad());
 
-        recipeOptionsMenu = new ContextMenu(clone, download);
+        recipeOptionsMenu.getItems().addAll(clone, download, new SeparatorMenuItem(), deleteAll);
+
+        optionsButton.setOnMouseClicked(e -> {
+            recipeOptionsMenu.show(optionsButton, Side.BOTTOM, 0, 0);
+        });
     }
 
     private void clickDownLoad(){
         Recipe currentRecipe = getSelectedRecipe();
         if (currentRecipe == null) {
-            System.out.println("Cannot download null recipe");
+            showAlert("Download failed", "No recipe selected.");
             return;
         }
-        currentRecipe.saveToDownloads();
+        try {
+            boolean success = currentRecipe.saveToDownloads();
+            if(success){
+                showAlert("Download complete", "Recipe saved to Downloads folder.");
+            } else {
+                showAlert("Download failed", "Could not save recipe. Check file permissions.");
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            showAlert("Download error", "An error occurred: " + e.getMessage());
+        }
     }
+
 
     /**
      * Clones a recipe whilst asking the user for the cloned recipes name as outlined in the backlog
@@ -826,18 +905,18 @@ public class RecipesCtrl implements Initializable {
 
     @FXML
     private void openRecipeOptions() {
-        if (recipeOptionsMenu.getItems().size() > 3) {
-            recipeOptionsMenu.getItems().subList(3, recipeOptionsMenu.getItems().size()).clear();
-        }
+        recipeOptionsMenu.getItems().removeIf(item -> "Clear Favourites".equals(item.getText()));
+
         if (showFavoritesOnly) {
             recipeOptionsMenu.getItems().add(new SeparatorMenuItem());
 
             MenuItem clear = new MenuItem("Clear Favourites");
-            clear.setStyle("-fx-text-fill: red; -fx-font-weight: bold;"); // Red text to prevent mistakes
+            clear.setStyle("-fx-text-fill: red; -fx-font-weight: bold;");
             clear.setOnAction(e -> clickClearFavourites());
 
             recipeOptionsMenu.getItems().add(clear);
         }
+
         recipeOptionsMenu.show(optionsButton, javafx.geometry.Side.BOTTOM, 0, 0);
     }
 
