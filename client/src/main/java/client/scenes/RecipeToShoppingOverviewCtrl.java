@@ -4,15 +4,18 @@ import commons.*;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.fxml.Initializable;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.ResourceBundle;
 
-public class RecipeToShoppingOverviewCtrl {
+public class RecipeToShoppingOverviewCtrl implements Initializable {
 
     @FXML
     ListView<String> ingredientsListView;
@@ -26,6 +29,8 @@ public class RecipeToShoppingOverviewCtrl {
     Button cancelBtn;
     @FXML
     Button editAmount;
+
+    private ResourceBundle resourceBundle;
 
     ObservableList<String> ingredientItems = FXCollections.observableArrayList();
     private ShoppingListCtrl shoppingListCtrl;
@@ -58,8 +63,9 @@ public class RecipeToShoppingOverviewCtrl {
         ingredientsListView.setItems(ingredientItems);
     }
 
-    @FXML
-    public void initialize() {
+    @Override
+    public void initialize(URL location, ResourceBundle resourceBundle) {
+        this.resourceBundle=resourceBundle;
         addIngredientBtn.setOnAction(e -> addIngredient());
         removeIngredientBtn.setOnAction(e->removeIngredient());
         confirmBtn.setOnAction(e -> confirm());
@@ -69,14 +75,32 @@ public class RecipeToShoppingOverviewCtrl {
 
     private void addIngredient() {
         Dialog<ButtonType> dialog = new Dialog<>();
-        dialog.setTitle("Add Ingredient");
-        dialog.setHeaderText("Enter ingredient details below:");
+
+        String title = "Add Ingredient";
+        String header = "Enter ingredient details below:";
+        String promptName = "Ingredient name";
+        String promptAmount = "Amount";
+        String lblName = "Name:";
+        String lblAmount = "Amount:";
+        String lblUnit = "Unit:";
+
+        if (resourceBundle != null) {
+            if(resourceBundle.containsKey("title.add_ingredient")) title = resourceBundle.getString("title.add_ingredient");
+            if(resourceBundle.containsKey("header.enter_ingredient_details")) header = resourceBundle.getString("header.enter_ingredient_details");
+            if(resourceBundle.containsKey("prompt.ingredient_name")) promptName = resourceBundle.getString("prompt.ingredient_name");
+            if(resourceBundle.containsKey("prompt.amount")) promptAmount = resourceBundle.getString("prompt.amount");
+            if(resourceBundle.containsKey("label.name")) lblName = resourceBundle.getString("label.name") + ":";
+            if(resourceBundle.containsKey("label.amount")) lblAmount = resourceBundle.getString("label.amount");
+            if(resourceBundle.containsKey("label.unit")) lblUnit = resourceBundle.getString("label.unit");
+        }
+        dialog.setTitle(title);
+        dialog.setHeaderText(header);
 
         TextField nameField = new TextField();
-        nameField.setPromptText("Ingredient name");
+        nameField.setPromptText(promptName);
 
         TextField amountField = new TextField();
-        amountField.setPromptText("Amount");
+        amountField.setPromptText(promptAmount);
 
         ChoiceBox<Unit> unitChoice = new ChoiceBox<>(FXCollections.observableArrayList(Unit.values()));
         unitChoice.setValue(Unit.Gram);
@@ -85,9 +109,9 @@ public class RecipeToShoppingOverviewCtrl {
         VBox box = new VBox(10);
         box.setStyle("-fx-padding: 10;");
         box.getChildren().addAll(
-                new Label("Name:"), nameField,
-                new Label("Amount:"), amountField,
-                new Label("Unit:"), unitChoice
+                new Label(lblName), nameField,
+                new Label(lblAmount), amountField,
+                new Label(lblUnit), unitChoice
         );
         dialog.getDialogPane().setContent(box);
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
@@ -159,18 +183,31 @@ public class RecipeToShoppingOverviewCtrl {
             return;
         }
             Dialog<ButtonType> dialog = new Dialog<>();
-            dialog.setTitle("Edit Ingredient");
-            dialog.setHeaderText("Enter new ingredient ammount below:");
+            String title = "Edit Ingredient";
+            String header = "Enter new ingredient amount below:";
+            String promptAmount = "Ingredient amount";
+            String lblAmount = "Amount:";
+            String lblUnit = "Unit:";
+
+            if (resourceBundle != null) {
+                if(resourceBundle.containsKey("title.edit_ingredient")) title = resourceBundle.getString("title.edit_ingredient");
+                if(resourceBundle.containsKey("header.enter_new_amount")) header = resourceBundle.getString("header.enter_new_amount");
+                if(resourceBundle.containsKey("prompt.amount")) promptAmount = resourceBundle.getString("prompt.amount");
+                if(resourceBundle.containsKey("label.amount")) lblAmount = resourceBundle.getString("label.amount");
+                if(resourceBundle.containsKey("label.unit")) lblUnit = resourceBundle.getString("label.unit");
+            }
+            dialog.setTitle(title);
+            dialog.setHeaderText(header);
             TextField nameField = new TextField();
-            nameField.setPromptText("Ingredient amount");
+            nameField.setPromptText(promptAmount);
             ChoiceBox<Unit> unitChoice = new ChoiceBox<>(FXCollections.observableArrayList(Unit.values()));
             unitChoice.setId("edit-unit-choice");
             unitChoice.setValue(Unit.Gram);
             VBox box = new VBox(10);
             box.setStyle("-fx-padding: 10;");
             box.getChildren().addAll(
-                    new Label("Amount:"), nameField,
-                    new Label("Unit:"), unitChoice
+                    new Label(lblAmount), nameField,
+                    new Label(lblUnit), unitChoice
             );
 
             dialog.getDialogPane().setContent(box);

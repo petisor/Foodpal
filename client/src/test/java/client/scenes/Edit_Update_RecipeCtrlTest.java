@@ -11,6 +11,8 @@ import org.testfx.api.FxRobot;
 import org.testfx.framework.junit5.ApplicationTest;
 import org.testfx.util.WaitForAsyncUtils;
 
+import java.util.ResourceBundle;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 @Disabled("Skipping GUI tests on CI")
@@ -20,8 +22,8 @@ public class Edit_Update_RecipeCtrlTest extends ApplicationTest {
     private Recipe recipe;
 
     class TestEditUpdateRecipeCtrl extends Edit_Update_RecipeCtrl {
-        @Override
-        public void UpdateRecipe(Recipe recipe) {
+
+        public void UpdateRecipe(Recipe recipe, ResourceBundle resourceBundle) {
             // prevent DB call
         }
     }
@@ -42,7 +44,7 @@ public class Edit_Update_RecipeCtrlTest extends ApplicationTest {
     @Test
     void testEditRecipeDialog() {
         FxRobot robot=new FxRobot();
-        Platform.runLater(() -> controller.editRecipe(recipe));
+        Platform.runLater(() -> controller.editRecipe(recipe, null));
         WaitForAsyncUtils.waitForFxEvents();
 
 

@@ -23,7 +23,7 @@ public class AddRecipeTest extends ApplicationTest {
     private Add_Del_RecipeCtrl controller;
 
     class TestAddDelRecipeCtrl extends Add_Del_RecipeCtrl {
-        @Override
+
         public void sendPost(Recipe recipe) {
             // Skip actual server call
         }
@@ -43,7 +43,7 @@ public class AddRecipeTest extends ApplicationTest {
         Set<String> existingTitles = new HashSet<>();
 
         Recipe[] dialogResult = new Recipe[1];
-        Platform.runLater(() -> dialogResult[0] = controller.addRecipeDetails(existingTitles));
+        Platform.runLater(() -> dialogResult[0] = controller.addRecipeDetails(null));
         WaitForAsyncUtils.waitForFxEvents();
 
         TextField titleField = robot.lookup((TextField t) -> "Title".equals(t.getPromptText())).query();

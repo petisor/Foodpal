@@ -9,40 +9,58 @@ import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 
+import java.util.ResourceBundle;
+
 
 public class Edit_Update_RecipeCtrl {
-    public Recipe editRecipe(Recipe recipe) {
+    public Recipe editRecipe(Recipe recipe, ResourceBundle resourceBundle) {
         if (recipe == null) return null;
 
         Dialog<Recipe> dialog = new Dialog<>();
-        dialog.setTitle("Edit Recipe");
+        String titleText = "Edit Recipe";
+        String promptTitle = "Title";
+        String promptLang = "Select language";
+        String promptMeal = "Select meal type";
+        String lblFav = "Favourite?";
+        String lblLang = "Language:";
+        String lblMeal = "Meal Type:";
+        if (resourceBundle != null) {
+            if (resourceBundle.containsKey("title.edit_recipe")) titleText = resourceBundle.getString("title.edit_recipe");
+            if (resourceBundle.containsKey("prompt.title")) promptTitle = resourceBundle.getString("prompt.title");
+            if (resourceBundle.containsKey("prompt.select_language")) promptLang = resourceBundle.getString("prompt.select_language");
+            if (resourceBundle.containsKey("prompt.select_meal_type")) promptMeal = resourceBundle.getString("prompt.select_meal_type");
+            if (resourceBundle.containsKey("checkbox.favourite")) lblFav = resourceBundle.getString("checkbox.favourite");
+            if (resourceBundle.containsKey("label.language_colon")) lblLang = resourceBundle.getString("label.language_colon");
+            if (resourceBundle.containsKey("label.meal_type_colon")) lblMeal = resourceBundle.getString("label.meal_type_colon");
+        }
+        dialog.setTitle(titleText);
 
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
 
         TextField titleField = new TextField(recipe.getTitle());
-        CheckBox favouriteField = new CheckBox("Favourite?");
+        CheckBox favouriteField = new CheckBox(lblFav);
         favouriteField.setSelected(recipe.isFavorite());
 
         ComboBox<String> languageField = new ComboBox<>();
-        languageField.getItems().addAll("English", "Dutch", "Romanian");
+        languageField.getItems().addAll("English", "Dutch", "Romanian", "German", "Spanish");
         languageField.setValue(recipe.getLanguage());
 
         ComboBox<Recipe.MealType> mealTypeField = new ComboBox<>();
         mealTypeField.getItems().addAll(Recipe.MealType.values());
         mealTypeField.setValue(recipe.getMealType());
 
-        titleField.setPromptText("Title");
-        languageField.setPromptText("Select language");
-        mealTypeField.setPromptText("Select meal type");
+        titleField.setPromptText(promptTitle);
+        languageField.setPromptText(promptLang);
+        mealTypeField.setPromptText(promptMeal);
 
         VBox box = new VBox(10);
         box.setPadding(new Insets(10));
         box.getChildren().addAll(
                 titleField,
                 favouriteField,
-                new Label("Language:"),
+                new Label(lblLang),
                 languageField,
-                new Label("Meal Type:"),
+                new Label(lblMeal),
                 mealTypeField
         );
 
@@ -59,23 +77,37 @@ public class Edit_Update_RecipeCtrl {
             return null;
         });
 
-        dialog.showAndWait().ifPresent(this::UpdateRecipe);
+        dialog.showAndWait().ifPresent(r -> UpdateRecipe(r, resourceBundle));
         return dialog.getResult();
     }
 
 
-    public void UpdateRecipe(Recipe recipe) {
+    public void UpdateRecipe(Recipe recipe, ResourceBundle resourceBundle) {
         try {
             var client = ClientBuilder.newClient();
             var response = client.target("http://localhost:8080/api/recipe/edit")
                     .request(MediaType.APPLICATION_JSON)
                     .put(Entity.entity(recipe, MediaType.APPLICATION_JSON));
             Platform.runLater(() -> {
+                String titleSuccess = "Success";
+                String msgSuccess = "Recipe saved: ";
+                String titleFail = "Fail";
+                String msgFail = "Recipe failed: ";
+                if (resourceBundle != null) {
+                    if (resourceBundle.containsKey("title.success"))
+                        titleSuccess = resourceBundle.getString("title.success");
+                    if (resourceBundle.containsKey("alert.recipe_saved_add"))
+                        msgSuccess = resourceBundle.getString("alert.recipe_saved_add");
+                    if (resourceBundle.containsKey("title.fail"))
+                        titleFail = resourceBundle.getString("title.fail");
+                    if (resourceBundle.containsKey("alert.recipe_failed_add"))
+                        msgFail = resourceBundle.getString("alert.recipe_failed_add");
+                }
                         if (response.getStatus() == 200) {
                             Recipe saved = response.readEntity(Recipe.class);
-                            alert("Succes", "Recipe saved: " + saved.getTitle());
+                            alert(titleSuccess, msgSuccess + saved.getTitle());
                         } else {
-                            alert("Fail", "Recipe failed: " + response.getStatus());
+                            alert(titleFail, msgFail + response.getStatus());
                         }
                     }
             );

@@ -6,6 +6,7 @@ import commons.Ingredient;
 import commons.PreparationStep;
 import commons.Recipe;
 import commons.RecipeIngredient;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import server.database.RecipeRepository;
@@ -32,7 +33,7 @@ public class RecipeController {
 
     /**
      * Endpoint for adding a recipe to the database.
-     *
+     * if the title is a duplicate it returns 409
      * @param recipe the recipe
      * @return the server response
      */
@@ -40,13 +41,19 @@ public class RecipeController {
     public ResponseEntity<Recipe> addRecipe(@RequestBody Recipe recipe) {
         if (recipe.getTitle() == null)
             return ResponseEntity.badRequest().build();
-        Recipe savedRecipe = db.save(recipe);
+        try{
+            Recipe savedRecipe = db.save(recipe);
 
-        JsonObject message = new JsonObject();
-        message.addProperty("type", "refresh");
-        webSocketHandler.broadcastRecipeList(message);
+            JsonObject message = new JsonObject();
+            message.addProperty("type", "refresh");
+            webSocketHandler.broadcastRecipeList(message);
 
-        return ResponseEntity.ok(savedRecipe);
+            return ResponseEntity.ok(savedRecipe);
+        }catch(DataIntegrityViolationException e){
+            //it returns 409 conflict if the title is a duplicate
+            return ResponseEntity.status(409).build();
+        }
+
     }
 
     /**

@@ -5,15 +5,20 @@ import commons.*;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.fxml.Initializable;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
+
+import java.net.URL;
 import java.util.Optional;
+import java.util.ResourceBundle;
 
 /**
  * Controller for the shopping list screen.
  * Supports adding items manually or from recipes.
+ * I put initializable so it has access to the value of resourceBundle
  */
-public class ShoppingListCtrl {
+public class ShoppingListCtrl implements Initializable {
 
     @FXML
     private ListView<String> shoppingListView;
@@ -22,6 +27,8 @@ public class ShoppingListCtrl {
     private final ShoppingList shoppingList = new ShoppingList();
     private PrimaryCtrl primaryCtrl;
 
+    private ResourceBundle resourceBundle;
+
     public ShoppingListCtrl() {}
 
     @Inject
@@ -29,8 +36,9 @@ public class ShoppingListCtrl {
         this.primaryCtrl = primaryCtrl;
     }
 
-    @FXML
-    public void initialize() {
+    @Override
+    public void initialize(URL location, ResourceBundle resourceBundle) {
+        this.resourceBundle=resourceBundle;
         if (shoppingListView != null) {
             shoppingListView.setItems(shoppingItems);
         }
@@ -47,15 +55,38 @@ public class ShoppingListCtrl {
     @FXML
     private void clickAddIngredient() {
         Dialog<ButtonType> dialog = new Dialog<>();
-        dialog.setTitle("Add Ingredient");
-        dialog.setHeaderText("Enter ingredient details below:");
 
+        String title = "Add Ingredient";
+        String header = "Enter ingredient details below:";
+        String promptName = "Ingredient name";
+        String promptAmount = "Amount";
+        String lblName = "Name:";
+        String lblAmount = "Amount:";
+        String lblUnit = "Unit:";
+        if (resourceBundle != null) {
+            if(resourceBundle.containsKey("title.add_ingredient"))
+                title = resourceBundle.getString("title.add_ingredient");
+            if(resourceBundle.containsKey("header.enter_ingredient_details"))
+                header = resourceBundle.getString("header.enter_ingredient_details");
+            if(resourceBundle.containsKey("prompt.ingredient_name"))
+                promptName = resourceBundle.getString("prompt.ingredient_name");
+            if(resourceBundle.containsKey("prompt.amount"))
+                promptAmount = resourceBundle.getString("prompt.amount");
+            if(resourceBundle.containsKey("label.name"))
+                lblName = resourceBundle.getString("label.name") + ":";
+            if(resourceBundle.containsKey("label.amount"))
+                lblAmount = resourceBundle.getString("label.amount") + ":";
+            if(resourceBundle.containsKey("label.unit"))
+                lblUnit = resourceBundle.getString("label.unit");
+        }
+        dialog.setTitle(title);
+        dialog.setHeaderText(header);
         // Create input fields
         TextField nameField = new TextField();
-        nameField.setPromptText("Ingredient name");
+        nameField.setPromptText(promptName);
 
         TextField amountField = new TextField();
-        amountField.setPromptText("Amount");
+        amountField.setPromptText(promptAmount);
 
         ChoiceBox<Unit> unitChoice = new ChoiceBox<>(FXCollections.observableArrayList(Unit.values()));
         unitChoice.setValue(Unit.Gram);
@@ -63,9 +94,9 @@ public class ShoppingListCtrl {
         VBox box = new VBox(10);
         box.setStyle("-fx-padding: 10;");
         box.getChildren().addAll(
-                new Label("Name:"), nameField,
-                new Label("Amount:"), amountField,
-                new Label("Unit:"), unitChoice
+                new Label(lblName), nameField,
+                new Label(lblAmount), amountField,
+                new Label(lblUnit), unitChoice
         );
         dialog.getDialogPane().setContent(box);
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);

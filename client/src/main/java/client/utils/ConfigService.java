@@ -80,6 +80,14 @@ public class ConfigService {
         config.setShowRomanian(showRomanian);
         saveConfig();
     }
+    public void setShowGerman(boolean showGerman){
+        config.setShowGerman(showGerman);
+        saveConfig();
+    }
+    public void setShowSpanish(boolean showSpanish){
+        config.setShowSpanish(showSpanish);
+        saveConfig();
+    }
     public void setAppLanguage(String language){
         config.setAppLanguage(language);
         saveConfig();

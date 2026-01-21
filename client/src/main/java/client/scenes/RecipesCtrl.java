@@ -18,7 +18,6 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.scene.input.KeyCode;
@@ -30,10 +29,8 @@ import java.util.List;
 import java.util.Map;
 import java.net.URL;
 import java.util.*;
-import java.util.stream.Collectors;
 
-import com.deepl.api.Translator;
-import com.deepl.api.TextResult;
+
 import javafx.application.Platform;
 
 
@@ -49,8 +46,7 @@ public class RecipesCtrl implements Initializable {
     private final Edit_Update_RecipeCtrl editUpdateRecipeCtrl;
     private final Map<String, Recipe> recipeMap = new HashMap<>();
     private final ConfigService configService;
-    private Translator translator;
-    private final Map<String, String> translationCache = new HashMap<>();
+
     private WebSocketClient webSocketClient;
 
 
@@ -86,16 +82,20 @@ public class RecipesCtrl implements Initializable {
     private CheckMenuItem filterDutch;
     @FXML
     private CheckMenuItem filterRomanian;
+    @FXML
+    private CheckMenuItem filterGerman;
+    @FXML
+    private CheckMenuItem filterSpanish;
 
     //buttons for subscribing to websocket service
     @FXML
     private MenuButton subscribeMenu;
     @FXML
-    private CheckBox subscribeRecipe;
+    private CheckMenuItem subscribeRecipe;
     @FXML
-    private CheckBox subscribeIngredients;
+    private CheckMenuItem subscribeIngredients;
     @FXML
-    private CheckBox subscribePrepSteps;
+    private CheckMenuItem subscribePrepSteps;
 
 
     @FXML
@@ -165,7 +165,7 @@ public class RecipesCtrl implements Initializable {
                     // I think with this it will both work on new languages
                     // and I need this to add the star since now the favorites works
                     // with id instead of names
-                    String displayName = translateTitle(item.getTitle(), currentLocale);
+                    String displayName = item.getTitle();
                     if (item.isFavorite()) {
                         displayName += " ★";
                     }
@@ -193,7 +193,7 @@ public class RecipesCtrl implements Initializable {
                     clickRefresh();
                 } catch (Exception ex) {
                     ex.printStackTrace();
-                    showAlert("Server error", "could not load recipes");
+                    showAlert(resourceBundle.getString("title.server_error"), resourceBundle.getString("alert.no_load_recipe"));
                 }
             });
         }
@@ -244,14 +244,21 @@ public class RecipesCtrl implements Initializable {
 
     }
     private void setupSubscriptionDropdown() {
-        if (subscribeMenu == null) return;
-
-        // Create checkboxes if not injected from FXML
-        if (subscribeRecipe == null) {
-            subscribeRecipe = new CheckBox("Recipes");
-            subscribeIngredients = new CheckBox("Ingredients");
-            subscribePrepSteps = new CheckBox("Preparation Steps");
+        if (subscribeMenu == null || subscribeIngredients==null || subscribeRecipe==null || subscribePrepSteps==null) return;
+        String recipesLabel="Recipes";
+        String ingredientsLabel="Ingredients";
+        String prepLabel="Preparation Steps";
+        if (this.resourceBundle!=null) {
+            if(this.resourceBundle.containsKey("checkbox.recipes"))
+                recipesLabel=this.resourceBundle.getString("checkbox.recipes");
+            if( this.resourceBundle.containsKey("checkbox.ingredients"))
+                ingredientsLabel=this.resourceBundle.getString("checkbox.ingredients");
+            if( this.resourceBundle.containsKey("checkbox.prep_steps"))
+                prepLabel=this.resourceBundle.getString("checkbox.prep_steps");
         }
+        subscribeRecipe.setText(recipesLabel);
+        subscribeIngredients.setText(ingredientsLabel);
+        subscribePrepSteps.setText(prepLabel);
         // Set up listeners for subscribe/unsubscribe
         subscribeRecipe.selectedProperty().addListener((obs, oldVal, newVal) -> {
             if(newVal) webSocketClient.subscribe("list", json -> triggerRefresh());
@@ -269,29 +276,24 @@ public class RecipesCtrl implements Initializable {
 
         });
 
-        // Create container for checkboxes
-        VBox container = new VBox(6, subscribeRecipe, subscribeIngredients, subscribePrepSteps);
-        container.setStyle("-fx-padding: 10;");
-
-        CustomMenuItem customItem = new CustomMenuItem(container);
-        customItem.setHideOnClick(false);
-        subscribeMenu.getItems().add(customItem);
     }
 
     private void setupLanguageSwitch(ResourceBundle resourceBundle) {
         System.out.println("Debug current language is: "+currentLocale.getLanguage());
         //getting the flag icons for the menu
-      if(currentLocale.getLanguage().equals("nl")){
-            language.setGraphic(getFlagIcon("/client/images/nl_flag.png"));
-        } else if(currentLocale.getLanguage().equals("ro")){
-            language.setGraphic(getFlagIcon("/client/images/ro_flag.png"));
-        }else {
-            language.setGraphic(getFlagIcon("/client/images/uk_flag.png"));
+        switch (currentLocale.getLanguage()) {
+            case "nl" -> language.setGraphic(getFlagIcon("/client/images/nl_flag.png"));
+            case "ro" -> language.setGraphic(getFlagIcon("/client/images/ro_flag.png"));
+            case "es" -> language.setGraphic(getFlagIcon("/client/images/es_flag.png"));
+            case "de" -> language.setGraphic(getFlagIcon("/client/images/de_flag.png"));
+            default -> language.setGraphic(getFlagIcon("/client/images/uk_flag.png"));
         }
         language.setText("");
         MenuItem english=new MenuItem("", getFlagIcon("/client/images/uk_flag.png"));
         MenuItem dutch=new MenuItem("", getFlagIcon("/client/images/nl_flag.png"));
         MenuItem romanian=new MenuItem("", getFlagIcon("/client/images/ro_flag.png"));
+        MenuItem spanish=new MenuItem("", getFlagIcon("/client/images/es_flag.png"));
+        MenuItem german=new MenuItem("", getFlagIcon("/client/images/de_flag.png"));
 
         english.setOnAction(e -> {
             Locale locale=new Locale("en");
@@ -314,8 +316,22 @@ public class RecipesCtrl implements Initializable {
             primaryCtrl.changeLanguage(locale);
             language.setGraphic(getFlagIcon("/client/images/ro_flag.png"));
         });
+        german.setOnAction(e -> {
+            Locale locale = new Locale("de");
+            configService.setAppLanguage("de");
+            currentLocale = locale;
+            primaryCtrl.changeLanguage(locale);
+            language.setGraphic(getFlagIcon("/client/images/de_flag.png"));
+        });
+        spanish.setOnAction(e -> {
+            Locale locale = new Locale("es");
+            configService.setAppLanguage("es");
+            currentLocale = locale;
+            primaryCtrl.changeLanguage(locale);
+            language.setGraphic(getFlagIcon("/client/images/es_flag.png"));
+        });
 
-        language.getItems().setAll(english, dutch, romanian);
+        language.getItems().setAll(english, dutch, romanian, german, spanish);
     }
 
     //helper to load images
@@ -343,6 +359,12 @@ public class RecipesCtrl implements Initializable {
         if(filterRomanian!=null){
             filterRomanian.setSelected(cfg.isShowRomanian());
         }
+        if(filterGerman!=null){
+            filterGerman.setSelected(cfg.isShowGerman());
+        }
+        if(filterSpanish!=null){
+            filterSpanish.setSelected(cfg.isShowSpanish());
+        }
         if(filterEnglish!=null)
             filterEnglish.selectedProperty().addListener(
                     (obs, oldName, newName) ->{
@@ -361,6 +383,20 @@ public class RecipesCtrl implements Initializable {
                         configService.setShowRomanian(newName);
                         applyFilter();
                     });
+        if(filterGerman!=null)
+            filterGerman.selectedProperty().addListener(
+                    (obs, oldName, newName)->{
+                        configService.setShowGerman(newName);
+                        applyFilter();
+                    }
+            );
+        if(filterSpanish!=null)
+            filterSpanish.selectedProperty().addListener(
+                    (obs, oldName, newName)->{
+                        configService.setShowSpanish(newName);
+                        applyFilter();
+                    }
+            );
     }
 
     public void applyFilter() {
@@ -379,6 +415,8 @@ public class RecipesCtrl implements Initializable {
         if (filterEnglish != null && filterEnglish.isSelected()) selectedLanguages.add("English");
         if (filterDutch != null && filterDutch.isSelected()) selectedLanguages.add("Dutch");
         if (filterRomanian != null && filterRomanian.isSelected()) selectedLanguages.add("Romanian");
+        if(filterGerman!=null && filterGerman.isSelected()) selectedLanguages.add("German");
+        if(filterSpanish!=null && filterSpanish.isSelected()) selectedLanguages.add("Spanish");
 
         //updating the language filter button based on the selection
         if(languageFilter!=null)
@@ -397,7 +435,7 @@ public class RecipesCtrl implements Initializable {
             }
             if(selectedLanguages.isEmpty()){
                 languageFilter.setText(noneText);
-            }else if(selectedLanguages.size()==3){
+            }else if(selectedLanguages.size()==5){
                 languageFilter.setText(allText);
             } else{
                 List<String> displayLanguages =new ArrayList<>();
@@ -408,6 +446,10 @@ public class RecipesCtrl implements Initializable {
                         displayLanguages.add(resourceBundle.getString("language.dutch"));
                     else if(lang.equals("Romanian") && resourceBundle!=null && resourceBundle.containsKey("language.romanian"))
                         displayLanguages.add(resourceBundle.getString("language.romanian"));
+                    else if(lang.equals("German") && resourceBundle!=null && resourceBundle.containsKey("language.german"))
+                        displayLanguages.add(resourceBundle.getString("language.german"));
+                    else if(lang.equals("Spanish") && resourceBundle!=null && resourceBundle.containsKey("language.spanish"))
+                        displayLanguages.add(resourceBundle.getString("language.spanish"));
                     else
                         displayLanguages.add(lang);
                 }
@@ -483,7 +525,7 @@ public class RecipesCtrl implements Initializable {
         if (selectedRecipe == null) {
             return;
         }
-        Recipe updated = editUpdateRecipeCtrl.editRecipe(selectedRecipe);
+        Recipe updated = editUpdateRecipeCtrl.editRecipe(selectedRecipe, resourceBundle);
         // Click refresh should do
         if (updated != null) {
             clickRefresh();
@@ -492,12 +534,9 @@ public class RecipesCtrl implements Initializable {
 
     @FXML
     private void clickAddRecipe() {
-        Set<String> existingTitles = recipeMap.keySet().stream()
-                .map(String::toLowerCase)
-                .collect(Collectors.toSet());
 
-        Recipe r = addDelRecipeCtrl.addRecipeDetails(existingTitles);
-        if (r != null) {
+        Recipe r = addDelRecipeCtrl.addRecipeDetails(resourceBundle);
+        if(r!=null) {
             recipeMap.put(r.getTitle(), r);
         }
         clickRefresh();
@@ -507,16 +546,31 @@ public class RecipesCtrl implements Initializable {
     @FXML
     private void clickDeleteRecipe() {
         Recipe selectedRecipe = getSelectedRecipe();
-        if (selectedRecipe == null) return;
-
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
-        confirm.setTitle("Delete Recipe");
-        confirm.setHeaderText("Are you sure?");
-        confirm.setContentText(selectedRecipe.getTitle());
-
-        Optional<ButtonType> result = confirm.showAndWait();
-        if (result.isEmpty() || result.get() != ButtonType.OK) return;
-
+        if (selectedRecipe == null) {
+            System.out.println("No recipe selected.");
+            return;
+        }
+        //prevent deleting favorites
+        if(selectedRecipe.isFavorite()==true)
+        {
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            String title = "Can't delete favourite!";
+            String content = "This recipe is favourited!";
+            if (resourceBundle != null) {
+                if(resourceBundle.containsKey("title.no_delete_favs"))
+                    title = resourceBundle.getString("title.no_delete_favs");
+                if(resourceBundle.containsKey("content.fav_recipe"))
+                    content = resourceBundle.getString("content.fav_recipe");
+            }
+            alert.setTitle(title);
+            alert.setHeaderText(null);
+            alert.setContentText(content);
+            alert.showAndWait();
+            return;
+        }
+        //shows the alert and deletes from the server if ok is clicked
+        boolean ok = addDelRecipeCtrl.confirmDeleteRecipe(selectedRecipe, resourceBundle);
+        if(!ok) return;
         try {
             Recipe deleted = server.deleteRecipe(selectedRecipe.getId());
             recipeMap.remove(selectedRecipe.getTitle());
@@ -538,7 +592,15 @@ public class RecipesCtrl implements Initializable {
             }
         } catch (Exception e) {
             e.printStackTrace();
-            showAlert("Error", "Failed to delete recipe: " + e.getMessage());
+            String title="Error";
+            String msg="Failed to delete recipe: ";
+            if(resourceBundle!=null){
+                if(resourceBundle.containsKey("title.error"))
+                    title=resourceBundle.getString("title.error");
+                if(resourceBundle.containsKey("alert.failed_delete_recipe"))
+                    msg=resourceBundle.getString("alert.failed_delete_recipe");
+            }
+            showAlert(title, msg+ e.getMessage());
         }
     }
 
@@ -599,7 +661,7 @@ public class RecipesCtrl implements Initializable {
 
         selectedRecipe.getIngredients().add(ri);
         refreshIngredientDisplay(selectedRecipe);
-        editUpdateRecipeCtrl.UpdateRecipe(selectedRecipe);
+        editUpdateRecipeCtrl.UpdateRecipe(selectedRecipe, resourceBundle);
     }
 
 
@@ -613,7 +675,7 @@ public class RecipesCtrl implements Initializable {
         if (ingredient != null) {
             selectedRecipe.removeIngredient(ingredient);
             refreshIngredientDisplay(selectedRecipe);
-            editUpdateRecipeCtrl.UpdateRecipe(selectedRecipe);
+            editUpdateRecipeCtrl.UpdateRecipe(selectedRecipe, resourceBundle);
         }
     }
     @FXML
@@ -625,7 +687,7 @@ public class RecipesCtrl implements Initializable {
 
         if (addDelIngredientCtrl.editIngredient(ingredient, this.resourceBundle)) {
             refreshIngredientDisplay(selectedRecipe);
-            editUpdateRecipeCtrl.UpdateRecipe(selectedRecipe);
+            editUpdateRecipeCtrl.UpdateRecipe(selectedRecipe, resourceBundle);
         }
     }
 
@@ -642,7 +704,7 @@ public class RecipesCtrl implements Initializable {
             ctrl.setMyRecipesCtrl(this);
             ctrl.setRecipe(selected);
             Stage stage = new Stage();
-            stage.setTitle("Add Preparation Step");
+            stage.setTitle(resourceBundle.getString("title.add_prep_step"));
             stage.setScene(new Scene(root));
             stage.show();
         } catch (IOException e) {
@@ -660,20 +722,20 @@ public class RecipesCtrl implements Initializable {
             return;
         }
         if(indexSeleced<0){
-            showAlert("No selection", "Please select a step to delete.");
+            showAlert(resourceBundle.getString("title.no_selection"), resourceBundle.getString("alert.select_step_delete"));
             return;
         }
         List<PreparationStep> steps= selectedRecipe.getSteps();
         //added this to check that the UI is in sync
         if(indexSeleced>= steps.size()){
-            showAlert("Error", "List is out of sync. Please refresh.");
+            showAlert(resourceBundle.getString("title.error"), resourceBundle.getString("alert.list_out_of_sync"));
             return;
         }
         PreparationStep stepDelete=steps.get(indexSeleced);
         Alert alert=new Alert(Alert.AlertType.CONFIRMATION);
-        alert.setTitle("Delete Step");
-        alert.setHeaderText("Delete Preparation Step");
-        alert.setContentText("Are you sure you want to delete step: "
+        alert.setTitle(resourceBundle.getString("title.delete_step"));
+        alert.setHeaderText(resourceBundle.getString("header.delete_step"));
+        alert.setContentText(resourceBundle.getString("content.delete_confirmation")+ " "
                 + stepDelete.getDescription()+"?");
         Optional<ButtonType> result=alert.showAndWait();
         if(result.isPresent() && result.get()==ButtonType.OK){
@@ -683,7 +745,9 @@ public class RecipesCtrl implements Initializable {
                 showRecipe(selectedRecipe);
             }catch (Exception e){
                 e.printStackTrace();
-                showAlert("Error", "Failed to delete step: "+ e.getMessage());
+                showAlert(resourceBundle.getString("title.error"),
+                        resourceBundle.getString("alert.fail_del_step")+
+                                " "+ e.getMessage());
             }
         }
     }
@@ -693,11 +757,11 @@ public class RecipesCtrl implements Initializable {
         int selectedIndex=preparationList.getSelectionModel().getSelectedIndex();
         Recipe selectedRecipe=getSelectedRecipe();
         if(selectedRecipe==null || selectedIndex<0){
-            showAlert("No selection", "Please select a step to edit");
+            showAlert(resourceBundle.getString("title.no_selection"), resourceBundle.getString("alert.select_step_to_edit"));
             return;
         }
         if(selectedIndex>=selectedRecipe.getSteps().size()){
-            showAlert("Error", "List not in sync. Please refresh.");
+            showAlert(resourceBundle.getString("title.error"), resourceBundle.getString("alert.list_out_of_sync"));
             return;
         }
         PreparationStep preparationStep=selectedRecipe.getSteps().get(selectedIndex);
@@ -711,6 +775,7 @@ public class RecipesCtrl implements Initializable {
             ctrl.setRecipesCtrl(this);
             ctrl.setRecipe(selectedRecipe);
             ctrl.setStepEdit(preparationStep);
+            ctrl.setResourceBundle(this.resourceBundle);
             Stage stage=new Stage();
             String title="Edit Preparation Step";
             if(this.resourceBundle!=null && this.resourceBundle.containsKey("button.edit_preparation"))
@@ -765,11 +830,11 @@ public class RecipesCtrl implements Initializable {
     @FXML
     public void clickClearFavourites() {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-        alert.setTitle("Delete Favourites");
+        alert.setTitle(resourceBundle.getString("title.delete_favs"));
         alert.setHeaderText(null);
-        alert.setContentText("Are you sure you want to delete your favourites?");
-        ButtonType buttonTypeYes = new ButtonType("Yes");
-        ButtonType buttonTypeNo = new ButtonType("No");
+        alert.setContentText(resourceBundle.getString("content.delete_favs_confirm"));
+        ButtonType buttonTypeYes = new ButtonType(resourceBundle.getString("button.yes"));
+        ButtonType buttonTypeNo = new ButtonType(resourceBundle.getString("button.no"));
         alert.getButtonTypes().setAll(buttonTypeYes, buttonTypeNo);
         Optional<ButtonType> result = alert.showAndWait();
         if (result.isPresent() && result.get() == buttonTypeYes) {
@@ -865,23 +930,30 @@ public class RecipesCtrl implements Initializable {
             System.out.println("Cannot clone null recipe");
             return;
         }
+        String suffix=" (copy)";
+        /*if(resourceBundle!=null && resourceBundle.containsKey("suffix.copy"))
+            suffix= resourceBundle.getString("suffix.copy");*/
+        //i changed my mind i think it s better to just save it as copy
+        // since that s the international version of the name, if someone disagrees they can uncomment
+        //suffix.copy is put in the language files just in case
 
-        TextInputDialog dialog = new TextInputDialog(currentRecipe.getTitle() + " (copy)");
-        dialog.setTitle("Clone Recipe");
-        dialog.setHeaderText("Enter a name for the cloned recipe:");
-        dialog.setContentText("Name:");
+        TextInputDialog dialog = new TextInputDialog(currentRecipe.getTitle() + suffix);
+        dialog.setTitle(resourceBundle.getString("title.clone_recipe"));
+        dialog.setHeaderText(resourceBundle.getString("header.enter_name"));
+        dialog.setContentText(resourceBundle.getString("content.clone_name"));
 
         Optional<String> result = dialog.showAndWait();
         if (result.isEmpty()) return;
 
         String newTitle = result.get().trim();
         if (newTitle.isEmpty()) {
-            showAlert("Invalid name", "Please enter a non-empty name.");
+            showAlert(resourceBundle.getString("title.invalid_name"),
+                    resourceBundle.getString("alert.non_empty_name"));
             return;
         }
 
         if (recipeMap.containsKey(newTitle)) {
-            showAlert("Name already used", "Please choose a different name.");
+            showAlert(resourceBundle.getString("title.already_used"), resourceBundle.getString("alert.choose_different_name"));
             return;
         }
 
@@ -898,7 +970,8 @@ public class RecipesCtrl implements Initializable {
             }
         } catch (Exception e) {
             e.printStackTrace();
-            showAlert("Error", "Failed to clone recipe: " + e.getMessage());
+            showAlert(resourceBundle.getString("title.error"),
+                    resourceBundle.getString("alert.failed_clone")+" " + e.getMessage());
         }
     }
 
@@ -910,8 +983,8 @@ public class RecipesCtrl implements Initializable {
         if (showFavoritesOnly) {
             recipeOptionsMenu.getItems().add(new SeparatorMenuItem());
 
-            MenuItem clear = new MenuItem("Clear Favourites");
-            clear.setStyle("-fx-text-fill: red; -fx-font-weight: bold;");
+            MenuItem clear = new MenuItem(resourceBundle.getString("menu.clear_favourites"));
+            clear.setStyle("-fx-text-fill: red; -fx-font-weight: bold;"); // Red text to prevent mistakes
             clear.setOnAction(e -> clickClearFavourites());
 
             recipeOptionsMenu.getItems().add(clear);
@@ -960,9 +1033,9 @@ public class RecipesCtrl implements Initializable {
 
             // Basic alert system
             Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Connection Error");
-            alert.setHeaderText("Could not search recipes");
-            alert.setContentText("Unable to connect to the server. Please check if the server is running.");
+            alert.setTitle(resourceBundle.getString("title.connection_error"));
+            alert.setHeaderText(resourceBundle.getString("header.could_not_search"));
+            alert.setContentText(resourceBundle.getString("content.unable_connect_server"));
             alert.showAndWait();
         }
     }
@@ -1002,32 +1075,6 @@ public class RecipesCtrl implements Initializable {
         }
     }
 
-    private String translateTitle(String text, Locale locale){
-        if(text==null || text.isEmpty())
-            return "";
-
-        if(locale.getLanguage().equals("en"))
-            return text;
-
-        String cacheKey=locale.getLanguage()+":"+text;
-        if(translationCache.containsKey(cacheKey)){
-            return translationCache.get(cacheKey);
-        }
-
-        try{
-            if(translator==null)
-                translator=new Translator("896ce36f-3671-4891-b615-c1f16494872f:fx");
-            TextResult result= translator.translateText(text, "en", locale.getLanguage());
-            String translated=result.getText();
-            translationCache.put(cacheKey, translated);
-            return translated;
-        } catch (Exception e){
-            e.printStackTrace();
-            return text;
-        }
-
-    }
-
 
     public void showAlert(String title, String message) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
@@ -1049,7 +1096,7 @@ public class RecipesCtrl implements Initializable {
     public void clickApplyScale() {
         Recipe selected = getSelectedRecipe();
         if (selected == null) {
-            showAlert("No recipe selected", "Please select a recipe first.");
+            showAlert(resourceBundle.getString("title.no_recipe_selected"), resourceBundle.getString("alert.select_recipe"));
             return;
         }
 
@@ -1058,7 +1105,7 @@ public class RecipesCtrl implements Initializable {
             String scaleText = scaleField.getText().trim();
             factor = scaleText.isEmpty() ? 1.0 : Double.parseDouble(scaleText);
         } catch (NumberFormatException e) {
-            showAlert("Error", " Scale factor must be a number.");
+            showAlert(resourceBundle.getString("title.error"), resourceBundle.getString("alert.scale_factor_num"));
             return;
         }
 
@@ -1067,7 +1114,7 @@ public class RecipesCtrl implements Initializable {
             servings = Integer.parseInt(servingsField.getText().trim());
             if (servings <= 0) throw new NumberFormatException();
         } catch (Exception e) {
-            showAlert("Error", "Servings must be a positive whole number.");
+            showAlert(resourceBundle.getString("title.error"), resourceBundle.getString("alert.servings_positive"));
             return;
         }
 
@@ -1077,18 +1124,17 @@ public class RecipesCtrl implements Initializable {
         selected.setScaleFactor(factor);
 
         if(servingsChanged) {
-            editUpdateRecipeCtrl.UpdateRecipe(selected);
+            editUpdateRecipeCtrl.UpdateRecipe(selected, resourceBundle);
         }
 
         NutritionalValue perServing = selected.getScaledNutritionalValue();
         double servingSize = selected.getScaledServingSizeGrams();
         double kcal100 = selected.getKcalPer100gEstimate();
 
-        showAlert(
-            "Scaling info",
-                String.format(
-                        "Scale factor: x%.2f\nServings: %d\nServing size (est): %.1fg\nKcal/100g (est): %.1f\n\nPer serving: " +
-                                "%.1f kcal, %.1f fat, %.1f protein, %.1f carbs",
+        String title = resourceBundle.getString("title.scaling_info");
+        String format = resourceBundle.getString("format.scaling_info");
+
+        showAlert(title, String.format(format,
                         factor,
                         servings,
                         servingSize,
@@ -1106,13 +1152,13 @@ public class RecipesCtrl implements Initializable {
     private void clickResetScale() {
         Recipe selected = getSelectedRecipe();
         if (selected == null) {
-            showAlert("No recipe selected", "Please select a recipe first.");
+            showAlert(resourceBundle.getString("title.no_recipe_selected"), resourceBundle.getString("alert.select_recipe"));
             return;
         }
 
         selected.resetScaling();
         scaleField.clear();
-        showAlert("Reset", "Scaling has been reset to 1.0");
+        showAlert(resourceBundle.getString("title.reset_alert"), resourceBundle.getString("alert.scaling_reset"));
         ingredientList.refresh();
     }
 
@@ -1186,7 +1232,7 @@ public class RecipesCtrl implements Initializable {
     public void clickShowNutritionInfo() {
         Recipe selected = getSelectedRecipe();
         if (selected == null) {
-            showAlert("No recipe selected", "Please select a recipe first.");
+            showAlert(resourceBundle.getString("title.no_recipe_selected"), resourceBundle.getString("alert.select_recipe"));
             return;
         }
 
@@ -1196,7 +1242,7 @@ public class RecipesCtrl implements Initializable {
             factor = scaleText.isEmpty() ? 1.0 : Double.parseDouble(scaleText);
             if (factor <= 0) throw new NumberFormatException();
         } catch (NumberFormatException e) {
-            showAlert("Error", "Scale factor must be a positive number");
+            showAlert(resourceBundle.getString("title.error"), resourceBundle.getString("alert.scale_factor"));
             return;
         }
 
@@ -1206,7 +1252,7 @@ public class RecipesCtrl implements Initializable {
             servings = s.isEmpty() ? selected.getServings() : Integer.parseInt(s);
             if (servings <= 0) throw new NumberFormatException();
         } catch (NumberFormatException e) {
-            showAlert("Error", "Servings must be a positive whole number");
+            showAlert(resourceBundle.getString("title.error"), resourceBundle.getString("alert.servings_positive_num"));
             return;
         }
 
@@ -1217,11 +1263,13 @@ public class RecipesCtrl implements Initializable {
         double servingSize = selected.getScaledServingSizeGrams();
         double kcal100 = selected.getKcalPer100gEstimate();
 
+        String title = resourceBundle.getString("title.nutrition_info");
+        String format = resourceBundle.getString("format.nutrition_info");
+
         showAlert(
-            "Nutrition info",
+                title,
                 String.format(
-                        "Scale factor: x%.2f\nServings: %d\nServing size (est): %.1fg\nKcal/100g (est):" +
-                                " %.2f\n\nPer serving: %.1f kcal, %.1f g fat, %.1f g protein, %.1f g carbs",
+                        format,
                         factor,
                         servings,
                         servingSize,

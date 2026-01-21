@@ -42,7 +42,7 @@ public class RecipeToShoppingTest extends ApplicationTest {
                 controller.editAmount
         );
 
-        controller.initialize();
+        controller.initialize(null , null);
         mockShoppingListCtrl = new ShoppingListCtrl();
         controller.setShoppingListCtrl(mockShoppingListCtrl);
 
