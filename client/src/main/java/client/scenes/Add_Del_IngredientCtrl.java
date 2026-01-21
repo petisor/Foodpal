@@ -68,24 +68,31 @@ public class Add_Del_IngredientCtrl {
 
         Optional<ButtonType> result = dialog.showAndWait();
         if (result.isEmpty() || result.get() != ButtonType.OK) return null ;
+        String name = nameField.getText();
+        if (name == null || name.isBlank()) {
+            showAlert("Error", "You must type the ingredient name!");
+            return addNewIngredient(bundle); // reopen dialog
+        }
         double amount;
         double fats;
         double proteins;
         double carbohydrates;
 
-        try
-        {
-            amount=Double.parseDouble(amountField.getText());
+        try {
+            amount = Double.parseDouble(amountField.getText());
+            if (amount <= 0) throw new NumberFormatException();
+        } catch (NumberFormatException e) {
+            showAlert("Error", "You must type a valid amount!");
+            return addNewIngredient(bundle);
+        }
+        try {
             fats = Double.parseDouble(fatField.getText());
             proteins = Double.parseDouble(proteinField.getText());
             carbohydrates = Double.parseDouble(carbohydratesField.getText());
-        }
-        catch (NumberFormatException e)
-        {
-            amount=1;
-            fats=1;
-            proteins=1;
-            carbohydrates=1;
+        } catch (NumberFormatException e) {
+            fats = 1;
+            proteins = 1;
+            carbohydrates = 1;
         }
         NutritionalValue nt=new NutritionalValue(fats,proteins,carbohydrates);
         Ingredient saved = server.addIngredient(new Ingredient(nameField.getText(), nt));
@@ -191,47 +198,61 @@ public class Add_Del_IngredientCtrl {
         if (result.isEmpty() || result.get() != ButtonType.OK) return null;
 
         Ingredient selected = ingredientListView.getSelectionModel().getSelectedItem();
-        if (selected == null) return null;
+        if (selected == null) {
+            showAlert("Error", "You must select an ingredient!");
+            return addIngredient(bundle);
+        }
 
         double amount;
         try {
             amount = Double.parseDouble(amountField.getText());
+            if (amount <= 0) throw new NumberFormatException();
         } catch (NumberFormatException ex) {
-            amount = 1;
+            showAlert("Error", "You must type a valid amount!");
+            return addIngredient(bundle);
         }
 
         return new RecipeIngredient(amount, selected, unitChoice.getValue());
     }
 
+    private void showAlert(String title, String message) {
+        Alert alert = new Alert(Alert.AlertType.WARNING);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
 
-    private Ingredient createNewIngredientPopup(ResourceBundle bundle) {
+    Ingredient createNewIngredientPopup(ResourceBundle bundle) {
         Dialog<ButtonType> dialog = new Dialog<>();
-        //default strings just in case bundle is null
+        // default strings just in case bundle is null
         String nameLabel ="Ingredient name";
         String fatLabel="Fats:";
         String proteinLabel="Proteins:";
         String carbLabel="Carbohydrates:";
         String newIngredientTitle="Create new Ingredient";
-        //translate
+
+        // translate
         if(bundle!=null){
             if(bundle.containsKey("label.ingredients_name"))
                 nameLabel= bundle.getString("label.ingredients_name");
             if(bundle.containsKey("label.fat"))
-                fatLabel=bundle.getString("label.fat");
+                fatLabel= bundle.getString("label.fat");
             if(bundle.containsKey("label.protein"))
-                proteinLabel=bundle.getString("label.protein");
+                proteinLabel= bundle.getString("label.protein");
             if(bundle.containsKey("label.carbs"))
-                carbLabel=bundle.getString("label.carbs");
+                carbLabel= bundle.getString("label.carbs");
             if(bundle.containsKey("title.new_ingredient"))
                 newIngredientTitle= bundle.getString("title.new_ingredient");
         }
+
         dialog.setTitle(newIngredientTitle);
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
 
         TextField nameField = new TextField();
-        TextField fatField = new TextField("0");
-        TextField proteinField = new TextField("0");
-        TextField carbsField = new TextField("0");
+        TextField fatField = new TextField();
+        TextField proteinField = new TextField();
+        TextField carbsField = new TextField();
 
         VBox box = new VBox(10);
         box.setStyle("-fx-padding: 10;");
@@ -248,19 +269,36 @@ public class Add_Del_IngredientCtrl {
         if (result.isEmpty() || result.get() != ButtonType.OK) return null;
 
         String name = nameField.getText();
-        if (name == null || name.isBlank()) return null;
+        if (name == null || name.isBlank()) {
+            showAlert("Error", "You must type the ingredient name!");
+            return createNewIngredientPopup(bundle); // reopen dialog
+        }
 
         double fats, proteins, carbs;
         try {
             fats = Double.parseDouble(fatField.getText());
+        } catch (NumberFormatException e) {
+            showAlert("Error", "You must type a valid fat value!");
+            return createNewIngredientPopup(bundle);
+        }
+
+        try {
             proteins = Double.parseDouble(proteinField.getText());
+        } catch (NumberFormatException e) {
+            showAlert("Error", "You must type a valid protein value!");
+            return createNewIngredientPopup(bundle);
+        }
+
+        try {
             carbs = Double.parseDouble(carbsField.getText());
         } catch (NumberFormatException e) {
-            return null;
+            showAlert("Error", "You must type a valid carbohydrates value!");
+            return createNewIngredientPopup(bundle);
         }
-        NutritionalValue nv = new NutritionalValue(fats, proteins, carbs);
 
+        NutritionalValue nv = new NutritionalValue(fats, proteins, carbs);
         Ingredient newIngredient = new Ingredient(name, nv);
+
         return server.addIngredient(newIngredient);
     }
 

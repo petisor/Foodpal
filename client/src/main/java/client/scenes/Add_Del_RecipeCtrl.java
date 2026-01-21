@@ -11,73 +11,101 @@ import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 
 import java.util.Optional;
+import java.util.Set;
 
 public class Add_Del_RecipeCtrl {
-    @FXML
     /**
      * adds a recipe, creates a dialog where user fills in data,then calls a post function
      */
-    public Recipe addRecipeDetails() {
-        Dialog<Recipe> dialog = new Dialog<>();
-        dialog.setTitle("Create New Recipe");
+    @FXML
+    public Recipe addRecipeDetails(Set<String> existingTitles) {
+        Recipe resultRecipe = null;
 
-        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        while (true) {
+            Dialog<Recipe> dialog = new Dialog<>();
+            dialog.setTitle("Create New Recipe");
+            dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
 
-        TextField titleField = new TextField();
-        CheckBox favouriteField = new CheckBox("Favourite?");
-        // selecting the language
-        ComboBox<String> languageField=new ComboBox<>();
+            TextField titleField = new TextField();
+            CheckBox favouriteField = new CheckBox("Favourite?");
+            ComboBox<String> languageField = new ComboBox<>();
+            ComboBox<Recipe.MealType> mealTypeField = new ComboBox<>();
 
-        ComboBox<Recipe.MealType> mealTypeField = new ComboBox<>();
-        mealTypeField.getItems().addAll(Recipe.MealType.values());
-        mealTypeField.setPromptText("Select meal type");
-        mealTypeField.getSelectionModel().select(Recipe.MealType.ANY);
+            // Meal type setup
+            mealTypeField.getItems().addAll(Recipe.MealType.values());
+            mealTypeField.setPromptText("Select meal type");
+            mealTypeField.getSelectionModel().select(Recipe.MealType.ANY);
 
-        languageField.getItems().addAll("English", "Dutch", "Romanian");
-        languageField.setPromptText("Select language");
-        languageField.getSelectionModel().select("English"); //this is the default
+            // Language setup
+            languageField.getItems().addAll("English", "Dutch", "Romanian");
+            languageField.setPromptText("Select language");
+            languageField.getSelectionModel().select("English");
 
-        titleField.setPromptText("Title");
+            titleField.setPromptText("Title");
 
-        VBox box = new VBox(10);
-        box.setPadding(new Insets(10, 10, 10, 10));
-        box.getChildren().addAll(titleField, favouriteField, new Label("Language: "), languageField, new Label("Meal Type: "), mealTypeField);
-        dialog.getDialogPane().setContent(box);
+            VBox box = new VBox(10);
+            box.setPadding(new Insets(10));
+            box.getChildren().addAll(
+                    new Label("Title:"), titleField,
+                    favouriteField,
+                    new Label("Language:"), languageField,
+                    new Label("Meal Type:"), mealTypeField
+            );
+            dialog.getDialogPane().setContent(box);
 
+            dialog.setResultConverter(button -> {
+                if (button == ButtonType.OK) {
+                    Recipe r = new Recipe(titleField.getText().trim());
+                    r.setLanguage(languageField.getValue());
+                    r.setFavorite(favouriteField.isSelected());
+                    r.setMealType(mealTypeField.getValue());
+                    return r;
+                }
+                return null;
+            });
 
-        dialog.setResultConverter(button -> {
-            if (button == ButtonType.OK) {
-                Recipe r=new Recipe(titleField.getText());
-                r.setLanguage(languageField.getValue());
-                r.setFavorite(favouriteField.isSelected());
-                r.setMealType(mealTypeField.getValue());
-                return r;
+            Optional<Recipe> optionalRecipe = dialog.showAndWait();
+
+            if (optionalRecipe.isEmpty()) {
+                break;
             }
-            return null;
-        });
 
-        dialog.showAndWait().ifPresent(recipe -> sendPost(recipe));
-        Recipe recipe = dialog.getResult();
-        return recipe;
+            Recipe newRecipe = optionalRecipe.get();
+
+            // Check for duplicate locally
+            boolean exists = existingTitles.stream()
+                    .anyMatch(t -> t.equalsIgnoreCase(newRecipe.getTitle()));
+
+            if (exists) {
+                showAlert("Error", "A recipe with this title already exists. Please choose a different title.");
+                continue;
+            }
+
+            // If unique, send to server
+            sendPost(newRecipe);
+            resultRecipe = newRecipe;
+            break;
+        }
+
+        return resultRecipe;
     }
 
     @FXML
-    public void deleteRecipe(long recipe_id) {
+    public void deleteRecipe(Recipe recipe) {
+        if (recipe == null) return;
+
         var client = ClientBuilder.newClient();
-        // I think this was the wrong url, so I changed it
-        var response = client.target("http://localhost:8080/api/recipe/" + recipe_id + "/delete")
+        var response = client.target("http://localhost:8080/api/recipe/" + recipe.getId())
                 .request()
                 .delete();
-        Platform.runLater(() -> {
-                    if (response.getStatus() == 200) {
-                        Recipe saved = response.readEntity(Recipe.class);
-                        showAlert("Succes", "Recipe deleted: " + saved.getTitle());
-                    } else {
-                        showAlert("Fail", "Recipe failed to delete: " + response.getStatus());
-                    }
-                }
-        );
 
+        Platform.runLater(() -> {
+            if (response.getStatus() == 200 || response.getStatus() == 204) {
+                showAlert("Success", "Recipe deleted: " + recipe.getTitle());
+            } else {
+                showAlert("Fail", "Recipe failed to delete: " + response.getStatus());
+            }
+        });
     }
 
     public boolean confirmDeleteRecipe(Recipe recipe) {
@@ -87,13 +115,9 @@ public class Add_Del_RecipeCtrl {
         alert.setContentText(recipe.getTitle());
 
         Optional<ButtonType> result = alert.showAndWait();
-
-        if (result.isPresent() && result.get() == ButtonType.OK) {
-            deleteRecipe(recipe.getId());
-            return true;
-        }
-        return false;
+        return result.isPresent() && result.get() == ButtonType.OK;
     }
+
 
     /**
      * makes a new recipe based on the selected one
@@ -158,16 +182,17 @@ public class Add_Del_RecipeCtrl {
         var response = client.target("http://localhost:8080/api/recipe/")
                 .request(MediaType.APPLICATION_JSON)
                 .post(Entity.entity(recipe, MediaType.APPLICATION_JSON));
-        Platform.runLater(() -> {
-                    if (response.getStatus() == 200) {
-                        Recipe saved = response.readEntity(Recipe.class);
-                        showAlert("Succes", "Recipe saved: " + saved.getTitle());
-                    } else {
-                        showAlert("Fail", "Recipe failed: " + response.getStatus());
-                    }
-                }
-        );
 
+        Platform.runLater(() -> {
+            if (response.getStatus() == 200) {
+                Recipe saved = response.readEntity(Recipe.class);
+                showAlert("Success", "Recipe saved: " + saved.getTitle());
+            } else if (response.getStatus() == 409) { // Conflict = duplicate title
+                showAlert("Error", "A recipe with this title already exists: " + recipe.getTitle());
+            } else {
+                showAlert("Fail", "Recipe failed: " + response.getStatus());
+            }
+        });
     }
 
     /**
