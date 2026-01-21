@@ -6,7 +6,6 @@ import commons.Ingredient;
 import commons.PreparationStep;
 import commons.Recipe;
 import commons.RecipeIngredient;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import server.database.RecipeRepository;
@@ -39,22 +38,24 @@ public class RecipeController {
      */
     @PostMapping("/")
     public ResponseEntity<Recipe> addRecipe(@RequestBody Recipe recipe) {
-        if (recipe.getTitle() == null)
+        if (recipe.getTitle() == null || recipe.getTitle().isEmpty())
             return ResponseEntity.badRequest().build();
-        try{
-            Recipe savedRecipe = db.save(recipe);
 
-            JsonObject message = new JsonObject();
-            message.addProperty("type", "refresh");
-            webSocketHandler.broadcastRecipeList(message);
-
-            return ResponseEntity.ok(savedRecipe);
-        }catch(DataIntegrityViolationException e){
-            //it returns 409 conflict if the title is a duplicate
+        boolean exists = db.findAll().stream()
+                .anyMatch(r -> r.getTitle().equalsIgnoreCase(recipe.getTitle()));
+        if (exists) {
             return ResponseEntity.status(409).build();
         }
 
+        Recipe savedRecipe = db.save(recipe);
+
+        JsonObject message = new JsonObject();
+        message.addProperty("type", "refresh");
+        webSocketHandler.broadcastRecipeList(message);
+
+        return ResponseEntity.ok(savedRecipe);
     }
+
 
     /**
      * Lists all recipes.
@@ -188,18 +189,7 @@ public class RecipeController {
         Recipe recipe = maybeRecipe.get();
         db.deleteById(id);
 
-        JsonObject message = new JsonObject();
-        message.addProperty("type", "recipes_deleted"); // used same type as deleteAll
-        JsonArray deletedArray = new JsonArray();
-
-        JsonObject obj = new JsonObject();
-        obj.addProperty("id", recipe.getId());
-        obj.addProperty("title", recipe.getTitle());
-        deletedArray.add(obj);
-
-        message.add("data", deletedArray);
-
-        webSocketHandler.broadcastRecipeList(message);
+        sendDeletedRecipesToWebSocket(Collections.singletonList(recipe));
 
         return ResponseEntity.ok().build();
     }
@@ -210,11 +200,17 @@ public class RecipeController {
         List<Recipe> allRecipes = db.findAll();
         db.deleteAll();
 
+        sendDeletedRecipesToWebSocket(allRecipes);
+
+        return ResponseEntity.ok().build();
+    }
+
+    private void sendDeletedRecipesToWebSocket(List<Recipe> deletedRecipes) {
         JsonObject message = new JsonObject();
-        message.addProperty("type", "recipes_deleted"); // same type
+        message.addProperty("type", "recipes_deleted");
         JsonArray deletedArray = new JsonArray();
 
-        for (Recipe r : allRecipes) {
+        for (Recipe r : deletedRecipes) {
             JsonObject obj = new JsonObject();
             obj.addProperty("id", r.getId());
             obj.addProperty("title", r.getTitle());
@@ -222,13 +218,8 @@ public class RecipeController {
         }
 
         message.add("data", deletedArray);
-
         webSocketHandler.broadcastRecipeList(message);
-
-        return ResponseEntity.ok().build();
     }
-
-
 
     /**
      * Clones an existing recipe and saves it to the database.
@@ -276,5 +267,13 @@ public class RecipeController {
 
         return ResponseEntity.ok(savedClone);
     }
+
+    @GetMapping("/exists/{title}")
+    public ResponseEntity<Boolean> recipeTitleExists(@PathVariable String title) {
+        boolean exists = db.findAll().stream()
+                .anyMatch(r -> r.getTitle().equalsIgnoreCase(title));
+        return ResponseEntity.ok(exists);
+    }
+
 
 }

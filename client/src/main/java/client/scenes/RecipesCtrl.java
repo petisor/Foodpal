@@ -536,10 +536,14 @@ public class RecipesCtrl implements Initializable {
     private void clickAddRecipe() {
 
         Recipe r = addDelRecipeCtrl.addRecipeDetails(resourceBundle);
-        if(r!=null) {
+        if (r != null) {
             recipeMap.put(r.getTitle(), r);
+            if (r.isFavorite()) {
+                configService.getConfig().addFavorite(r.getId());
+            }
         }
         clickRefresh();
+
     }
 
 
@@ -550,40 +554,22 @@ public class RecipesCtrl implements Initializable {
             System.out.println("No recipe selected.");
             return;
         }
-        //prevent deleting favorites
-        if(selectedRecipe.isFavorite()==true)
-        {
-            Alert alert = new Alert(Alert.AlertType.INFORMATION);
-            String title = "Can't delete favourite!";
-            String content = "This recipe is favourited!";
-            if (resourceBundle != null) {
-                if(resourceBundle.containsKey("title.no_delete_favs"))
-                    title = resourceBundle.getString("title.no_delete_favs");
-                if(resourceBundle.containsKey("content.fav_recipe"))
-                    content = resourceBundle.getString("content.fav_recipe");
-            }
-            alert.setTitle(title);
-            alert.setHeaderText(null);
-            alert.setContentText(content);
-            alert.showAndWait();
-            return;
-        }
-        //shows the alert and deletes from the server if ok is clicked
+
         boolean ok = addDelRecipeCtrl.confirmDeleteRecipe(selectedRecipe, resourceBundle);
         if(!ok) return;
+
         try {
+            boolean wasFavorite = configService.getConfig().isFavorite(selectedRecipe.getId());
+
             Recipe deleted = server.deleteRecipe(selectedRecipe.getId());
             recipeMap.remove(selectedRecipe.getTitle());
             recipeList.getItems().remove(selectedRecipe);
 
-            // Notify if it was a favorite
-            if (deleted != null && configService.getConfig().isFavorite(deleted.getId())) {
-                // Remove from favorites
-                configService.getConfig().removeFavorite(deleted.getId());
-
-                showAlert("Oops!", "Recipe \"" + deleted.getTitle() + "\" from your favourites got deleted");
+            // Notify user if it was a favorite
+            if (wasFavorite) {
+                configService.getConfig().removeFavorite(selectedRecipe.getId());
+                showAlert("Oops!", "Recipe \"" + selectedRecipe.getTitle() + "\" from your favourites got deleted");
             }
-
 
             if (!recipeList.getItems().isEmpty()) {
                 recipeList.getSelectionModel().select(0);
