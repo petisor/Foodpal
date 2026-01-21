@@ -31,7 +31,6 @@ import java.net.URL;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import com.deepl.api.Translator;
 import javafx.application.Platform;
 
 
@@ -47,8 +46,7 @@ public class RecipesCtrl implements Initializable {
     private final Edit_Update_RecipeCtrl editUpdateRecipeCtrl;
     private final Map<String, Recipe> recipeMap = new HashMap<>();
     private final ConfigService configService;
-    private Translator translator;
-    private final Map<String, String> translationCache = new HashMap<>();
+
     private WebSocketClient webSocketClient;
 
 
@@ -536,6 +534,7 @@ public class RecipesCtrl implements Initializable {
 
     @FXML
     private void clickAddRecipe() {
+        
         Recipe r = addDelRecipeCtrl.addRecipeDetails(resourceBundle);
         if(r!=null) {
             recipeMap.put(r.getTitle(), r);
@@ -551,17 +550,26 @@ public class RecipesCtrl implements Initializable {
             System.out.println("No recipe selected.");
             return;
         }
+        //prevent deleting favorites
         if(selectedRecipe.isFavorite()==true)
         {
             Alert alert = new Alert(Alert.AlertType.INFORMATION);
-            alert.setTitle(resourceBundle.getString("title.no_delete_favs"));
+            String title = "Can't delete favourite!";
+            String content = "This recipe is favourited!";
+            if (resourceBundle != null) {
+                if(resourceBundle.containsKey("title.no_delete_favs"))
+                    title = resourceBundle.getString("title.no_delete_favs");
+                if(resourceBundle.containsKey("content.fav_recipe"))
+                    content = resourceBundle.getString("content.fav_recipe");
+            }
+            alert.setTitle(title);
             alert.setHeaderText(null);
-            alert.setContentText(resourceBundle.getString("content.fav_recipe"));
+            alert.setContentText(content);
             alert.showAndWait();
+            return;
         }
-        else {
-
-            boolean ok = addDelRecipeCtrl.confirmDeleteRecipe(selectedRecipe, resourceBundle);
+        //shows the alert and deletes from the server if ok is clicked
+        boolean ok = addDelRecipeCtrl.confirmDeleteRecipe(selectedRecipe, resourceBundle);
 
         Optional<ButtonType> result = confirm.showAndWait();
         if (result.isEmpty() || result.get() != ButtonType.OK) return;
@@ -587,7 +595,15 @@ public class RecipesCtrl implements Initializable {
             }
         } catch (Exception e) {
             e.printStackTrace();
-            showAlert("Error", "Failed to delete recipe: " + e.getMessage());
+            String title="Error";
+            String msg="Failed to delete recipe: ";
+            if(resourceBundle!=null){
+                if(resourceBundle.containsKey("title.error"))
+                    title=resourceBundle.getString("title.error");
+                if(resourceBundle.containsKey("alert.failed_delete_recipe"))
+                    msg=resourceBundle.getString("alert.failed_delete_recipe");
+            }
+            showAlert(title, msg+ e.getMessage());
         }
     }
 

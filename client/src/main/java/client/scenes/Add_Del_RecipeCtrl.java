@@ -15,7 +15,9 @@ import java.util.ResourceBundle;
 
 public class Add_Del_RecipeCtrl {
     /**
-     * adds a recipe, creates a dialog where user fills in data,then calls a post function
+     * adds a recipe, creates a dialog where user fills in data
+     * it checks if the title already exists in the provided list
+     * if it s a unique title, then it calls a post function
      */
     public Recipe addRecipeDetails(ResourceBundle resourceBundle) {
         Dialog<Recipe> dialog = new Dialog<>();
@@ -94,7 +96,7 @@ public class Add_Del_RecipeCtrl {
             }
 
             // If unique, send to server
-            sendPost(newRecipe);
+            sendPost(newRecipe, resourceBundle);
             resultRecipe = newRecipe;
             break;
         }
