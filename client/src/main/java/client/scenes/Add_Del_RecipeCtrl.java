@@ -12,6 +12,9 @@ import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import java.util.Map;
 import java.util.HashMap;
+import client.utils.ConfigService;
+import client.utils.ServerUtils;
+import com.google.inject.Inject;
 
 
 import java.util.Optional;
@@ -23,6 +26,16 @@ public class Add_Del_RecipeCtrl {
      * it checks if the title already exists in the provided list
      * if it s a unique title, then it calls a post function
      */
+
+    private final ServerUtils server;
+    private final ConfigService configService;
+
+    @Inject
+    public Add_Del_RecipeCtrl(ServerUtils server, ConfigService configService) {
+        this.server = server;
+        this.configService = configService;
+    }
+
     public Recipe addRecipeDetails(ResourceBundle resourceBundle) {
         String currentTitle = "";
         String currentLang = "en";
@@ -162,7 +175,7 @@ public class Add_Del_RecipeCtrl {
 
             try {
                 var client = ClientBuilder.newClient();
-                Response response = client.target("http://localhost:8080/api/recipe/")
+                Response response = client.target(server.apiUrl("/api/recipe/"))
                         .request(MediaType.APPLICATION_JSON)
                         .post(Entity.entity(newRecipe, MediaType.APPLICATION_JSON));
 
@@ -201,7 +214,7 @@ public class Add_Del_RecipeCtrl {
         if (recipe == null) return;
 
         var client = ClientBuilder.newClient();
-        Response response = client.target("http://localhost:8080/api/recipe/" + recipe.getId())
+        Response response = client.target(server.apiUrl("/api/recipe/" + recipe.getId()))
                 .request()
                 .delete();
 
@@ -293,7 +306,7 @@ public class Add_Del_RecipeCtrl {
      */
     public void sendPost(Recipe recipe, ResourceBundle resourceBundle) {
         var client = ClientBuilder.newClient();
-        var response = client.target("http://localhost:8080/api/recipe/")
+        var response = client.target(server.apiUrl("/api/recipe/"))
                 .request(MediaType.APPLICATION_JSON)
                 .post(Entity.entity(recipe, MediaType.APPLICATION_JSON));
 

@@ -221,8 +221,7 @@ public class RecipesCtrl implements Initializable {
         setupRecipeOptionsMenu(resourceBundle);
         setupLanguageSwitch(resourceBundle);
         //set up the websocket client
-        String wsUrl = "ws://localhost:8080/ws";
-        webSocketClient = new WebSocketClient(wsUrl);
+        webSocketClient = new WebSocketClient(server.wsUrl());
 
         webSocketClient.subscribe("ingredients", json -> triggerRefresh());
         System.out.println("WebSocket with all subscriptions enabled");
@@ -1017,7 +1016,7 @@ public class RecipesCtrl implements Initializable {
 
         try {
             var client = ClientBuilder.newClient();
-            Recipe clonedRecipe = client.target("http://localhost:8080/api/recipe/clone/" + currentRecipe.getId())
+            Recipe clonedRecipe = client.target(server.apiUrl("/api/recipe/clone/" + currentRecipe.getId()))
                     .queryParam("newTitle", newTitle)
                     .request(MediaType.APPLICATION_JSON)
                     .post(null, Recipe.class);
@@ -1063,7 +1062,7 @@ public class RecipesCtrl implements Initializable {
 
         try {
             var client = ClientBuilder.newClient();
-            var target = client.target("http://localhost:8080/api/search/recipes")
+            var target = client.target(server.apiUrl("/api/search/recipes"))
                     .queryParam("q", text);
 
             List<Recipe> found = target

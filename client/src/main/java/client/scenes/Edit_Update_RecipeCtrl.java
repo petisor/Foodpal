@@ -8,11 +8,25 @@ import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
+import client.utils.ConfigService;
+import client.utils.ServerUtils;
+import com.google.inject.Inject;
+
 
 import java.util.ResourceBundle;
 
 
 public class Edit_Update_RecipeCtrl {
+
+    private final ServerUtils server;
+    private final ConfigService configService;
+
+    @Inject
+    public Edit_Update_RecipeCtrl(ServerUtils server, ConfigService configService) {
+        this.server = server;
+        this.configService = configService;
+    }
+
     public Recipe editRecipe(Recipe recipe, ResourceBundle resourceBundle) {
         if (recipe == null) return null;
 
@@ -85,7 +99,7 @@ public class Edit_Update_RecipeCtrl {
     public void UpdateRecipe(Recipe recipe, ResourceBundle resourceBundle) {
         try {
             var client = ClientBuilder.newClient();
-            var response = client.target("http://localhost:8080/api/recipe/edit")
+            var response = client.target(server.apiUrl("/api/recipe/edit"))
                     .request(MediaType.APPLICATION_JSON)
                     .put(Entity.entity(recipe, MediaType.APPLICATION_JSON));
             Platform.runLater(() -> {

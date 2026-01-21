@@ -42,7 +42,7 @@ public class IngredientsCtrlTest {
         searchField = new TextField();
         refreshButton = new Button("⟳");
 
-        controller = new IngredientsCtrl(null, new ServerUtils() {
+        ServerUtils stubServer = new ServerUtils() {
             @Override
             public ArrayList<Ingredient> getAllIngredientsFromDatabase() {
                 ArrayList<Ingredient> list = new ArrayList<>();
@@ -50,7 +50,13 @@ public class IngredientsCtrlTest {
                 list.add(new Ingredient("Cheese", null));
                 return list;
             }
-        });
+        };
+
+        controller = new IngredientsCtrl(
+                null,
+                stubServer,
+                new Add_Del_IngredientCtrl(stubServer)
+        );
 
         controller.ingredientListView = ingredientListView;
         controller.searchField = searchField;

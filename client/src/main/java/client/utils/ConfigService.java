@@ -10,17 +10,19 @@ import java.io.IOException;
 public class ConfigService {
     // client_config.json is a json file where we store the ids
     // this class will store this thing on the json file
-    private static final String CONFIG_FILE = "client_config.json";
+    private final File configFile;
     private final ObjectMapper mapper = new ObjectMapper();
     // this is the object that has ids and stuff
     private ClientConfig config;
 
     public ConfigService() {
+        String path = System.getProperty("foodpal.cfg", "client_config.json");
+        this.configFile = new File(path);
         loadConfig();
     }
 
     private void loadConfig() {
-        File file = new File(CONFIG_FILE);
+        File file = configFile;
         if (file.exists()) {
             try {
                 config = mapper.readValue(file, ClientConfig.class);
@@ -37,10 +39,13 @@ public class ConfigService {
 
     public void saveConfig() {
         try {
-            mapper.writerWithDefaultPrettyPrinter().writeValue(new File(CONFIG_FILE), config);
+            File parent = configFile.getParentFile();
+            if (parent != null) parent.mkdirs();
+            mapper.writerWithDefaultPrettyPrinter().writeValue(configFile, config);
         } catch (IOException e) {
             e.printStackTrace();
         }
+
     }
 
     public ClientConfig getConfig() {
@@ -67,6 +72,17 @@ public class ConfigService {
         saveConfig();
         return !isFav;
     }
+
+    public void addFavorite(long recipeId) {
+        config.addFavorite(recipeId);
+        saveConfig();
+    }
+
+    public void removeFavorite(long recipeId) {
+        config.removeFavorite(recipeId);
+        saveConfig();
+    }
+
     //inside the following methods they call the methods in Client Config
     public void setShowEnglish(boolean showEnglish){
         config.setShowEnglish(showEnglish);

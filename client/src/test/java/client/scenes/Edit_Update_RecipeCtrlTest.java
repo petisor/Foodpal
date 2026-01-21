@@ -10,27 +10,37 @@ import org.junit.jupiter.api.Test;
 import org.testfx.api.FxRobot;
 import org.testfx.framework.junit5.ApplicationTest;
 import org.testfx.util.WaitForAsyncUtils;
+import client.utils.ConfigService;
+import client.utils.ServerUtils;
+
 
 import java.util.ResourceBundle;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 @Disabled("Skipping GUI tests on CI")
-public class Edit_Update_RecipeCtrlTest extends ApplicationTest {
+public class
+Edit_Update_RecipeCtrlTest extends ApplicationTest {
 
     private Edit_Update_RecipeCtrl controller;
     private Recipe recipe;
 
     class TestEditUpdateRecipeCtrl extends Edit_Update_RecipeCtrl {
 
+        TestEditUpdateRecipeCtrl(ServerUtils server, ConfigService configService) {
+            super(server, configService);
+        }
+
+        @Override
         public void UpdateRecipe(Recipe recipe, ResourceBundle resourceBundle) {
             // prevent DB call
         }
     }
 
+
     @Override
     public void start(Stage stage) {
-        controller = new TestEditUpdateRecipeCtrl();
+        controller = new TestEditUpdateRecipeCtrl(new ServerUtils(), new ConfigService());
         recipe = new Recipe();
         recipe.setTitle("Old Title");
 
