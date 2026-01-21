@@ -60,10 +60,26 @@ public class Add_Del_RecipeCtrl {
             CheckBox favouriteField = new CheckBox(favText);
             favouriteField.setSelected(currentFav);
 
+            // Translated language ComboBox
             ComboBox<String> languageField = new ComboBox<>();
-            languageField.getItems().addAll("English", "Dutch", "Romanian", "German", "Spanish");
             languageField.setPromptText(langPrompt);
-            languageField.setValue(currentLang);
+
+            String[] langs = {"english", "dutch", "romanian", "german", "spanish"};
+            for (String langKey : langs) {
+                String label;
+                if (resourceBundle != null && resourceBundle.containsKey("language." + langKey)) {
+                    label = resourceBundle.getString("language." + langKey);
+                } else {
+                    label = langKey.substring(0, 1).toUpperCase() + langKey.substring(1);
+                }
+                languageField.getItems().add(label);
+            }
+
+            String currentLangKey = "language." + currentLang.toLowerCase();
+            String currentLangLabel = resourceBundle != null && resourceBundle.containsKey(currentLangKey)
+                    ? resourceBundle.getString(currentLangKey)
+                    : currentLang;
+            languageField.setValue(currentLangLabel);
 
             ComboBox<String> mealTypeField = new ComboBox<>();
             mealTypeField.setPromptText(mealPrompt);
