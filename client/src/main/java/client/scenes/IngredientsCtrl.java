@@ -62,18 +62,6 @@ public class IngredientsCtrl implements Initializable {
 
     @FXML
     private Button optionsButton;
-    @FXML
-    private Button applyButton;
-    @FXML
-    private TextField nameField;
-    @FXML
-    private TextField proteinField;
-    @FXML
-    private TextField fatField;
-    @FXML
-    private TextField carbsField;
-
-    private boolean editing = false;
 
     private Ingredient selectedIngredient;
 
@@ -128,6 +116,13 @@ public class IngredientsCtrl implements Initializable {
         });
     }
     private void showIngredientDetails(Ingredient ingredient) {
+        if (ingredient == null) {
+            clearDetails();
+            return;
+        }
+
+        selectedIngredient = ingredient;
+
         placeholderLabel.setVisible(false);
         detailsVBox.setVisible(true);
 
@@ -138,19 +133,13 @@ public class IngredientsCtrl implements Initializable {
             proteinLabel.setText(String.valueOf(nv.getProtein()));
             fatLabel.setText(String.valueOf(nv.getFat()));
             carbsLabel.setText(String.valueOf(nv.getCarbohydrates()));
-
             kcalLabel.setText(String.valueOf(nv.getKcal()));
         } else {
             proteinLabel.setText("0");
             fatLabel.setText("0");
             carbsLabel.setText("0");
-
             kcalLabel.setText("0");
         }
-
-        proteinLabel.setVisible(true);
-        fatLabel.setVisible(true);
-        carbsLabel.setVisible(true);
 
         int recipeCount = getRecipeUsageCount(ingredient);
         String notUsed = "Not yet used in any recipe";
@@ -162,6 +151,7 @@ public class IngredientsCtrl implements Initializable {
             if (resourceBundle.containsKey("label.used_in_recipes"))
                 usedIn = resourceBundle.getString("label.used_in_recipes");
         }
+
         usedInRecipesLabel.setText(
                 ingredient.getId() == null
                         ? notUsed
@@ -170,14 +160,17 @@ public class IngredientsCtrl implements Initializable {
     }
 
     @FXML
-    private void clickEditIngredient() {
+    private void startEdit() {
         if (selectedIngredient == null) return;
 
         Add_Del_IngredientCtrl ctrl = Main.INJECTOR.getInstance(Add_Del_IngredientCtrl.class);
 
-        Ingredient updated = editIngredientPopup(selectedIngredient, resourceBundle);
+        Ingredient updated = ctrl.editExistingIngredientPopup(selectedIngredient, resourceBundle);
         if (updated != null) {
+            server.updateIngredient(updated.getId(), updated);
+
             clickRefresh();
+
             ingredientObservableList.stream()
                     .filter(i -> i.getId().equals(updated.getId()))
                     .findFirst()
@@ -188,6 +181,9 @@ public class IngredientsCtrl implements Initializable {
                     });
         }
     }
+
+
+
 
     public Ingredient editIngredientPopup(Ingredient ingredient, ResourceBundle bundle) {
         Dialog<ButtonType> dialog = new Dialog<>();
@@ -242,7 +238,6 @@ public class IngredientsCtrl implements Initializable {
             return editIngredientPopup(ingredient, bundle);
         }
 
-        // Update ingredient and save
         ingredient.setName(nameField.getText().trim());
         ingredient.setNutritionalValue(new NutritionalValue(fats, proteins, carbs));
 
@@ -382,147 +377,9 @@ public class IngredientsCtrl implements Initializable {
         placeholderLabel.setVisible(true);
         detailsVBox.setVisible(false);
 
-        nameLabel.setText("Choose an ingredient or add a new one");
-
-        kcalLabel.setText("");
-        usedInRecipesLabel.setText("");
-
-        exitEditMode();
     }
 
 
-    @FXML
-    private void startEdit() {
-        if (selectedIngredient == null) return;
-
-        editing = true;
-        applyButton.setVisible(true);
-
-        // Hide static labels, show editable fields
-        nameLabel.setVisible(false);
-        nameField.setVisible(true);
-        nameField.setText(selectedIngredient.getName());
-
-        proteinLabel.setVisible(false);
-        fatLabel.setVisible(false);
-        carbsLabel.setVisible(false);
-
-        proteinField.setVisible(true);
-        fatField.setVisible(true);
-        carbsField.setVisible(true);
-
-        proteinField.setEditable(true);
-        fatField.setEditable(true);
-        carbsField.setEditable(true);
-
-        // **Hide extra labels and edit button**
-        kcalLabel.setVisible(false);
-        kcalTextLabel.setVisible(false);
-
-        editButton.setVisible(false);
-        kcalTextLabel.setVisible(false);
-        kcalLabel.setVisible(false);
-        usedInRecipesLabel.setVisible(false);
-    }
-
-
-    @FXML
-    private void applyEdit() {
-        if (selectedIngredient == null) return;
-
-        try {
-            // Parse nutritional values
-            NutritionalValue nv = new NutritionalValue(
-                    Double.parseDouble(fatField.getText().trim()),
-                    Double.parseDouble(proteinField.getText().trim()),
-                    Double.parseDouble(carbsField.getText().trim())
-            );
-
-            selectedIngredient.setName(nameField.getText().trim());
-            selectedIngredient.setNutritionalValue(nv);
-
-            Ingredient updated;
-
-            if (selectedIngredient.getId() == null) {
-                updated = server.addIngredient(selectedIngredient);
-                ingredientObservableList.add(updated);
-                int index = ingredientObservableList.indexOf(selectedIngredient);
-
-            } else {
-                updated = server.updateIngredient(selectedIngredient.getId(), selectedIngredient);
-
-                int index = ingredientObservableList.indexOf(selectedIngredient);
-                if (index >= 0) {
-                    ingredientObservableList.set(index, updated);
-                }
-            }
-
-            nameLabel.setVisible(true);
-            nameField.setVisible(false);
-
-            proteinLabel.setVisible(true);
-            fatLabel.setVisible(true);
-            carbsLabel.setVisible(true);
-
-            proteinField.setVisible(false);
-            fatField.setVisible(false);
-            carbsField.setVisible(false);
-
-            showIngredientDetails(updated);
-
-            selectedIngredient = updated;
-
-            editing = false;
-            applyButton.setVisible(false);
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            String errorTitle="Error";
-            String errorMsg="Failed to save ingredient";
-            if(resourceBundle != null) {
-                if(resourceBundle.containsKey("title.error")) errorTitle = resourceBundle.getString("title.error");
-                if(resourceBundle.containsKey("alert.save_ingredient_fail")) errorMsg = resourceBundle.getString("alert.save_ingredient_fail");
-            }
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle(errorTitle);
-            alert.setHeaderText(null);
-            alert.setContentText(errorMsg+e.getMessage());
-            alert.showAndWait();
-        }
-
-        editButton.setVisible(true);
-        kcalTextLabel.setVisible(true);
-        kcalLabel.setVisible(true);
-        usedInRecipesLabel.setVisible(true);
-
-    }
-
-    private void exitEditMode() {
-        editing = false;
-        applyButton.setVisible(false);
-
-        // show labels again
-        nameLabel.setVisible(true);
-        proteinLabel.setVisible(true);
-        fatLabel.setVisible(true);
-        carbsLabel.setVisible(true);
-
-        // Hide edit fields
-        nameField.setVisible(false);
-        proteinField.setVisible(false);
-        fatField.setVisible(false);
-        carbsField.setVisible(false);
-
-        // Make sure edit button and labels come back
-        editButton.setVisible(true);
-        kcalTextLabel.setVisible(true);
-        kcalLabel.setVisible(true);
-        usedInRecipesLabel.setVisible(true);
-
-        proteinField.setEditable(true);
-        fatField.setEditable(true);
-        carbsField.setEditable(true);
-    }
 
     @FXML
     private void openOptions() {

@@ -374,4 +374,62 @@ public class Add_Del_IngredientCtrl {
         }
     }
 
+    public Ingredient editExistingIngredientPopup(Ingredient ingredient, ResourceBundle bundle) {
+        Dialog<ButtonType> dialog = new Dialog<>();
+        String title = "Edit Ingredient";
+        String nameLabel ="Ingredient name";
+        String fatLabel="Fats:";
+        String proteinLabel="Proteins:";
+        String carbLabel="Carbohydrates:";
+
+        if(bundle != null){
+            if(bundle.containsKey("title.edit_ingredient")) title = bundle.getString("title.edit_ingredient");
+            if(bundle.containsKey("label.ingredients_name")) nameLabel = bundle.getString("label.ingredients_name");
+            if(bundle.containsKey("label.fat")) fatLabel = bundle.getString("label.fat");
+            if(bundle.containsKey("label.protein")) proteinLabel = bundle.getString("label.protein");
+            if(bundle.containsKey("label.carbs")) carbLabel = bundle.getString("label.carbs");
+        }
+
+        dialog.setTitle(title);
+        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+
+        TextField nameField = new TextField(ingredient.getName());
+        TextField fatField = new TextField(String.valueOf(ingredient.getNutritionalValue().getFat()));
+        TextField proteinField = new TextField(String.valueOf(ingredient.getNutritionalValue().getProtein()));
+        TextField carbsField = new TextField(String.valueOf(ingredient.getNutritionalValue().getCarbohydrates()));
+
+        VBox box = new VBox(10);
+        box.setStyle("-fx-padding: 10;");
+        box.getChildren().addAll(
+                new Label(nameLabel), nameField,
+                new Label(fatLabel), fatField,
+                new Label(proteinLabel), proteinField,
+                new Label(carbLabel), carbsField
+        );
+        dialog.getDialogPane().setContent(box);
+
+        Optional<ButtonType> result = dialog.showAndWait();
+        if(result.isEmpty() || result.get() != ButtonType.OK) return null;
+
+        if(nameField.getText() == null || nameField.getText().isBlank()){
+            showAlert("Error", "Ingredient name cannot be empty!");
+            return editExistingIngredientPopup(ingredient, bundle);
+        }
+
+        double fats, proteins, carbs;
+        try {
+            fats = Double.parseDouble(fatField.getText());
+            proteins = Double.parseDouble(proteinField.getText());
+            carbs = Double.parseDouble(carbsField.getText());
+        } catch(NumberFormatException e){
+            showAlert("Error", "Please enter valid numeric values!");
+            return editExistingIngredientPopup(ingredient, bundle);
+        }
+        ingredient.setName(nameField.getText().trim());
+        ingredient.setNutritionalValue(new NutritionalValue(fats, proteins, carbs));
+
+        return server.updateIngredient(ingredient.getId(), ingredient);
+    }
+
+
 }
