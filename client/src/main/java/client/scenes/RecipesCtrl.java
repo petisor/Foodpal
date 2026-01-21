@@ -456,14 +456,31 @@ public class RecipesCtrl implements Initializable {
                 languageFilter.setText(String.join(", ", displayLanguages));
             }
         }
-
-
         // Meal types
         List<Recipe.MealType> selectedTypes = new ArrayList<>();
         if (filterBreakfast.isSelected()) selectedTypes.add(Recipe.MealType.BREAKFAST);
         if (filterLunch.isSelected()) selectedTypes.add(Recipe.MealType.LUNCH);
         if (filterDinner.isSelected()) selectedTypes.add(Recipe.MealType.DINNER);
         if (filterSnack.isSelected()) selectedTypes.add(Recipe.MealType.SNACK);
+
+        if (mealTypeFilter != null) {
+            List<String> selectedMealNames = new ArrayList<>();
+            if (filterBreakfast.isSelected()) selectedMealNames.add(resourceBundle.getString("meal.breakfast"));
+            if (filterLunch.isSelected()) selectedMealNames.add(resourceBundle.getString("meal.lunch"));
+            if (filterDinner.isSelected()) selectedMealNames.add(resourceBundle.getString("meal.dinner"));
+            if (filterSnack.isSelected()) selectedMealNames.add(resourceBundle.getString("meal.snack"));
+
+            String allText = resourceBundle.containsKey("meal.all") ? resourceBundle.getString("meal.all") : "All";
+            String noneText = resourceBundle.containsKey("label.none") ? resourceBundle.getString("label.none") : "None";
+
+            if (selectedMealNames.isEmpty()) {
+                mealTypeFilter.setText(noneText);
+            } else if (selectedMealNames.size() == 4) {
+                mealTypeFilter.setText(allText);
+            } else {
+                mealTypeFilter.setText(String.join(", ", selectedMealNames));
+            }
+        }
 
         for (Recipe recipe : recipeMap.values()) {
 
