@@ -131,4 +131,24 @@ public class IngredientController {
         return ResponseEntity.ok("Successfully deleted");
     }
 
+    @DeleteMapping("/all")
+    public ResponseEntity<String> deleteAllIngredients() {
+
+        List<Recipe> recipes = recipeDb.findAll();
+        for (Recipe r : recipes) {
+            if (r.getIngredients() != null) {
+                r.getIngredients().clear();
+            }
+        }
+        recipeDb.saveAll(recipes);
+
+        repo.deleteAll();
+
+        webSocketHandler.broadcastIngredients(new JsonObject());
+        webSocketHandler.broadcastRecipeList(new JsonObject());
+
+        return ResponseEntity.ok("All ingredients deleted");
+    }
+
+
 }

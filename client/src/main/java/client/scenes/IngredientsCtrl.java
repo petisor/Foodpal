@@ -9,6 +9,7 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
+import javafx.geometry.Side;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
@@ -77,6 +78,10 @@ public class IngredientsCtrl implements Initializable {
     private VBox detailsVBox;
     @FXML
     private Label placeholderLabel;
+
+    @FXML
+    private Button optionsButton;
+
 
     private boolean editing = false;
 
@@ -196,12 +201,16 @@ public class IngredientsCtrl implements Initializable {
         try {
             ArrayList<Ingredient> ingredients = server.getAllIngredientsFromDatabase();
             ingredientObservableList.clear();
+
+            ingredients.sort(Comparator.comparing(Ingredient::getName));
+
             ingredientObservableList.addAll(ingredients);
         } catch (Exception e) {
             ingredientObservableList.clear();
             e.printStackTrace();
         }
     }
+
 
     @FXML
     void searchIngredient() {
@@ -241,16 +250,22 @@ public class IngredientsCtrl implements Initializable {
             stage.setTitle("Add Ingredient");
 
             AddNewIngredientCtrl ctrl = loader.getController();
-            ctrl.setObservableList(ingredientObservableList);
 
             stage.showAndWait();
 
             Ingredient added = ctrl.getAddedIngredient();
-            if (added != null) {
-                ingredientListView.getSelectionModel().select(added);
-                ingredientListView.scrollTo(added);
-                showIngredientDetails(added);
+            if (added != null){
+                clickRefresh();
+                ingredientObservableList.stream()
+                        .filter(i -> i.getId().equals(added.getId()))
+                        .findFirst()
+                        .ifPresent(i -> {
+                            ingredientListView.getSelectionModel().select(i);
+                            ingredientListView.scrollTo(i);
+                            showIngredientDetails(i);
+                        });
             }
+
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -275,8 +290,11 @@ public class IngredientsCtrl implements Initializable {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
         alert.setTitle("Delete Ingredient");
         alert.setHeaderText("Do you want to delete this ingredient?");
-        alert.setContentText("It is used in " + recipeCount + " recipe(s).");
-
+        if (recipeCount > 0) {
+            alert.setContentText("⚠ This ingredient is used in " + recipeCount + " recipe(s)!\nDeleting it will remove it from all recipes.");
+        } else {
+            alert.setContentText("This ingredient is not used in any recipe.");
+        }
         ButtonType okBtn = new ButtonType("OK");
         ButtonType cancelBtn = new ButtonType("Cancel", ButtonBar.ButtonData.CANCEL_CLOSE);
         alert.getButtonTypes().setAll(okBtn, cancelBtn);
@@ -447,7 +465,50 @@ public class IngredientsCtrl implements Initializable {
 
     @FXML
     private void openOptions() {
-        System.out.println("Options button clicked");
+
+        MenuItem deleteAllItem = new MenuItem("Delete all ingredients");
+        deleteAllItem.setStyle("-fx-text-fill: red; -fx-font-weight: bold;");
+
+        deleteAllItem.setOnAction(e -> {
+            showDeleteAllConfirmation();
+        });
+
+        ContextMenu menu = new ContextMenu(deleteAllItem);
+
+        menu.show(optionsButton,
+                Side.BOTTOM,
+                0,
+                0);
+    }
+
+    private void deleteAllIngredients() {
+        server.deleteAllIngredients();
+
+        clickRefresh();
+        clearDetails();
+    }
+
+
+    private void showDeleteAllConfirmation() {
+
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle("Delete all ingredients");
+        alert.setHeaderText("Are you sure?");
+        alert.setContentText(
+                "This will delete ALL ingredients.\n" +
+                        "They will also be removed from ALL recipes.\n\n" +
+                        "This action cannot be undone."
+        );
+
+        ButtonType deleteBtn = new ButtonType("Delete all", ButtonBar.ButtonData.OK_DONE);
+        ButtonType cancelBtn = new ButtonType("Cancel", ButtonBar.ButtonData.CANCEL_CLOSE);
+        alert.getButtonTypes().setAll(deleteBtn, cancelBtn);
+
+        alert.showAndWait().ifPresent(result -> {
+            if (result == deleteBtn) {
+                deleteAllIngredients();
+            }
+        });
     }
 
     public void setPrimaryCtrl(PrimaryCtrl primaryCtrl){

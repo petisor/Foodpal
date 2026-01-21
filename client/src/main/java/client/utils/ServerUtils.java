@@ -139,4 +139,8 @@ public class ServerUtils {
         );
     }
 
+    public void deleteAllIngredients() {
+        restTemplate.delete(SERVER + "api/ingredients/all");
+    }
+
 }
