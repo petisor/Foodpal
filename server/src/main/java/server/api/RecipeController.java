@@ -6,7 +6,6 @@ import commons.Ingredient;
 import commons.PreparationStep;
 import commons.Recipe;
 import commons.RecipeIngredient;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import server.database.RecipeRepository;
