@@ -1,5 +1,6 @@
 package server.api;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import commons.Ingredient;
 import commons.PreparationStep;
@@ -172,23 +173,55 @@ public class RecipeController {
 
 
 
-    @DeleteMapping("/{id}/delete")
-    public ResponseEntity<Recipe> deleteRecipe(@PathVariable long id) {
-        if (!db.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-        // Get the recipe before deleting (to send title in notification)
-        Recipe recipe = db.findById(id).orElse(null);
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteRecipe(@PathVariable long id) {
+        Optional<Recipe> maybeRecipe = db.findById(id);
+        if (maybeRecipe.isEmpty()) return ResponseEntity.notFound().build();
 
+        Recipe recipe = maybeRecipe.get();
         db.deleteById(id);
-        // Send WebSocket notification to all clients
-        if (recipe != null) {
-            JsonObject message = new JsonObject();
-            message.addProperty("type", "refresh");
-            webSocketHandler.broadcastRecipeList(message);
-        }
+
+        JsonObject message = new JsonObject();
+        message.addProperty("type", "recipes_deleted"); // used same type as deleteAll
+        JsonArray deletedArray = new JsonArray();
+
+        JsonObject obj = new JsonObject();
+        obj.addProperty("id", recipe.getId());
+        obj.addProperty("title", recipe.getTitle());
+        deletedArray.add(obj);
+
+        message.add("data", deletedArray);
+
+        webSocketHandler.broadcastRecipeList(message);
+
         return ResponseEntity.ok().build();
     }
+
+
+    @DeleteMapping("/delete_all")
+    public ResponseEntity<Void> deleteAllRecipes() {
+        List<Recipe> allRecipes = db.findAll();
+        db.deleteAll();
+
+        JsonObject message = new JsonObject();
+        message.addProperty("type", "recipes_deleted"); // same type
+        JsonArray deletedArray = new JsonArray();
+
+        for (Recipe r : allRecipes) {
+            JsonObject obj = new JsonObject();
+            obj.addProperty("id", r.getId());
+            obj.addProperty("title", r.getTitle());
+            deletedArray.add(obj);
+        }
+
+        message.add("data", deletedArray);
+
+        webSocketHandler.broadcastRecipeList(message);
+
+        return ResponseEntity.ok().build();
+    }
+
+
 
     /**
      * Clones an existing recipe and saves it to the database.
@@ -236,6 +269,5 @@ public class RecipeController {
 
         return ResponseEntity.ok(savedClone);
     }
-
 
 }

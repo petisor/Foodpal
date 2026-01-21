@@ -24,6 +24,7 @@ import jakarta.ws.rs.client.Entity;
 import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.MediaType;
 import org.glassfish.jersey.client.ClientConfig;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
 import java.net.ConnectException;
@@ -137,6 +138,48 @@ public class ServerUtils {
                 SERVER + "/api/ingredients/" + ingredientId + "/usage-count",
                 Integer.class
         );
+    }
+
+    public void deleteAllIngredients() {
+        restTemplate.delete(SERVER + "api/ingredients/all");
+    }
+
+    public Recipe deleteRecipe(long id) {
+        try {
+            ArrayList<Recipe> allRecipes = getAllRecipesFromDatabase();
+            Recipe toDelete = allRecipes.stream()
+                    .filter(r -> r.getId() == id)
+                    .findFirst()
+                    .orElse(null);
+
+            if (toDelete == null) {
+                System.out.println("Recipe with id " + id + " does not exist. Skipping delete.");
+                return null;
+            }
+
+            try {
+                restTemplate.delete(SERVER + "api/recipe/" + id);
+            } catch (HttpClientErrorException.NotFound e) {
+                System.out.println("Recipe with id " + id + " already deleted on server.");
+            }
+
+            return toDelete; // Return deleted recipe for notification
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to delete recipe with id: " + id, e);
+        }
+    }
+
+
+
+    public ArrayList<Recipe> deleteAllRecipes() {
+        try {
+            // Get all recipes first
+            ArrayList<Recipe> allRecipes = getAllRecipesFromDatabase();
+            restTemplate.delete(SERVER + "api/recipe/delete_all");
+            return allRecipes;
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to delete all recipes", e);
+        }
     }
 
 }

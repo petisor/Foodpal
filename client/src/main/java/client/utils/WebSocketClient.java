@@ -2,11 +2,12 @@ package client.utils;
 
 import com.google.gson.*;
 import javafx.application.Platform;
+import javafx.scene.control.Alert;
+
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.WebSocket;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.CompletionStage;
 import java.util.function.Consumer;
 
@@ -58,6 +59,9 @@ public class WebSocketClient implements WebSocket.Listener {
                     case "steps_update":
                         handleStepsUpdate(json);
                         break;
+                    case "recipes_deleted":      // unified for delete & delete all
+                        handleRecipesDeleted(json);
+                        break;
                     case "subscription_confirmed":
                         System.out.println("Subscribed to: " + json.get("component").getAsString());
                         break;
@@ -72,6 +76,44 @@ public class WebSocketClient implements WebSocket.Listener {
 
         webSocket.request(1);
         return WebSocket.Listener.super.onText(webSocket, data, last);
+    }
+
+    public class ClientConfigHolder {
+        private static ClientConfig instance = new ClientConfig();
+
+        public static ClientConfig getInstance() { return instance; }
+    }
+
+
+    private void handleRecipesDeleted(JsonObject message) {
+        if (!message.has("data")) return;
+
+        JsonArray deletedArray = message.getAsJsonArray("data");
+        StringBuilder deletedFavs = new StringBuilder();
+
+        for (int i = 0; i < deletedArray.size(); i++) {
+            JsonObject obj = deletedArray.get(i).getAsJsonObject();
+            long id = obj.get("id").getAsLong();
+
+            if (ClientConfigHolder.getInstance().isFavorite(id)) {
+                String title = obj.get("title").getAsString();
+                if (deletedFavs.length() > 0) deletedFavs.append(", ");
+                deletedFavs.append(title);
+
+                ClientConfigHolder.getInstance().removeFavorite(id);
+            }
+        }
+
+        if (deletedFavs.length() > 0) {
+            final String alertText = deletedFavs.toString();
+            Platform.runLater(() -> {
+                Alert alert = new Alert(Alert.AlertType.WARNING);
+                alert.setTitle("Favorites Deleted");
+                alert.setHeaderText(null);
+                alert.setContentText("Oops! Recipe(s) " + alertText + " from your favourites got deleted");
+                alert.showAndWait();
+            });
+        }
     }
 
     @Override

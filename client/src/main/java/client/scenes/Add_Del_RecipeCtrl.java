@@ -14,7 +14,6 @@ import java.util.Optional;
 import java.util.ResourceBundle;
 
 public class Add_Del_RecipeCtrl {
-    @FXML
     /**
      * adds a recipe, creates a dialog where user fills in data,then calls a post function
      */
@@ -40,7 +39,10 @@ public class Add_Del_RecipeCtrl {
 
         dialog.setTitle(titleText);
 
-        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        while (true) {
+            Dialog<Recipe> dialog = new Dialog<>();
+            dialog.setTitle("Create New Recipe");
+            dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
 
         TextField titleField = new TextField();
         CheckBox favouriteField = new CheckBox(favText);
@@ -63,51 +65,59 @@ public class Add_Del_RecipeCtrl {
         box.getChildren().addAll(titleField, favouriteField, new Label(labelLang), languageField, new Label(labelMeal), mealTypeField);
         dialog.getDialogPane().setContent(box);
 
+            dialog.setResultConverter(button -> {
+                if (button == ButtonType.OK) {
+                    Recipe r = new Recipe(titleField.getText().trim());
+                    r.setLanguage(languageField.getValue());
+                    r.setFavorite(favouriteField.isSelected());
+                    r.setMealType(mealTypeField.getValue());
+                    return r;
+                }
+                return null;
+            });
 
-        dialog.setResultConverter(button -> {
-            if (button == ButtonType.OK) {
-                Recipe r=new Recipe(titleField.getText());
-                r.setLanguage(languageField.getValue());
-                r.setFavorite(favouriteField.isSelected());
-                r.setMealType(mealTypeField.getValue());
-                return r;
+            Optional<Recipe> optionalRecipe = dialog.showAndWait();
+
+            if (optionalRecipe.isEmpty()) {
+                break;
             }
-            return null;
-        });
 
-        dialog.showAndWait().ifPresent(recipe -> sendPost(recipe, resourceBundle));
-        Recipe recipe = dialog.getResult();
-        return recipe;
+            Recipe newRecipe = optionalRecipe.get();
+
+            // Check for duplicate locally
+            boolean exists = existingTitles.stream()
+                    .anyMatch(t -> t.equalsIgnoreCase(newRecipe.getTitle()));
+
+            if (exists) {
+                showAlert("Error", "A recipe with this title already exists. Please choose a different title.");
+                continue;
+            }
+
+            // If unique, send to server
+            sendPost(newRecipe);
+            resultRecipe = newRecipe;
+            break;
+        }
+
+        return resultRecipe;
     }
 
     @FXML
-    public void deleteRecipe(Recipe recipe, ResourceBundle resourceBundle) {
-        //when the delete request was sent it returnd a 200 status with no body
-        // and it caused saved.getTitle to throw a NullPointer exception so i changed it
+    public void deleteRecipe(Recipe recipe) {
+        if (recipe == null) return;
+
         var client = ClientBuilder.newClient();
-        // I think this was the wrong url, so I changed it
-        var response = client.target("http://localhost:8080/api/recipe/" + recipe.getId() + "/delete")
+        var response = client.target("http://localhost:8080/api/recipe/" + recipe.getId())
                 .request()
                 .delete();
-        Platform.runLater(() -> {
-                    String titleSuccess = "Success";
-                    String msgSuccess = "Recipe deleted: ";
-                    String titleFail = "Fail";
-                    String msgFail = "Recipe failed to delete: ";
-                    if (resourceBundle != null) {
-                        if (resourceBundle.containsKey("title.success")) titleSuccess = resourceBundle.getString("title.success");
-                        if (resourceBundle.containsKey("alert.recipe_deleted")) msgSuccess = resourceBundle.getString("alert.recipe_deleted");
-                        if (resourceBundle.containsKey("title.fail")) titleFail = resourceBundle.getString("title.fail");
-                        if (resourceBundle.containsKey("alert.recipe_delete_failed")) msgFail = resourceBundle.getString("alert.recipe_delete_failed");
-                    }
-                    if (response.getStatus() == 200) {
-                        showAlert(titleSuccess, msgSuccess + recipe.getTitle());
-                    } else {
-                        showAlert(titleFail, msgFail + response.getStatus());
-                    }
-                }
-        );
 
+        Platform.runLater(() -> {
+            if (response.getStatus() == 200 || response.getStatus() == 204) {
+                showAlert("Success", "Recipe deleted: " + recipe.getTitle());
+            } else {
+                showAlert("Fail", "Recipe failed to delete: " + response.getStatus());
+            }
+        });
     }
 
     public boolean confirmDeleteRecipe(Recipe recipe, ResourceBundle resourceBundle) {
@@ -125,13 +135,9 @@ public class Add_Del_RecipeCtrl {
         alert.setContentText(recipe.getTitle());
 
         Optional<ButtonType> result = alert.showAndWait();
-
-        if (result.isPresent() && result.get() == ButtonType.OK) {
-            deleteRecipe(recipe, resourceBundle);
-            return true;
-        }
-        return false;
+        return result.isPresent() && result.get() == ButtonType.OK;
     }
+
 
     /**
      * makes a new recipe based on the selected one
@@ -220,6 +226,16 @@ public class Add_Del_RecipeCtrl {
                 }
         );
 
+        Platform.runLater(() -> {
+            if (response.getStatus() == 200) {
+                Recipe saved = response.readEntity(Recipe.class);
+                showAlert("Success", "Recipe saved: " + saved.getTitle());
+            } else if (response.getStatus() == 409) { // Conflict = duplicate title
+                showAlert("Error", "A recipe with this title already exists: " + recipe.getTitle());
+            } else {
+                showAlert("Fail", "Recipe failed: " + response.getStatus());
+            }
+        });
     }
 
     /**
