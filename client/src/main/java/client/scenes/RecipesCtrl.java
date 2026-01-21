@@ -412,11 +412,11 @@ public class RecipesCtrl implements Initializable {
 
         // Languages
         List<String> selectedLanguages = new ArrayList<>();
-        if (filterEnglish != null && filterEnglish.isSelected()) selectedLanguages.add("English");
-        if (filterDutch != null && filterDutch.isSelected()) selectedLanguages.add("Dutch");
-        if (filterRomanian != null && filterRomanian.isSelected()) selectedLanguages.add("Romanian");
-        if(filterGerman!=null && filterGerman.isSelected()) selectedLanguages.add("German");
-        if(filterSpanish!=null && filterSpanish.isSelected()) selectedLanguages.add("Spanish");
+        if (filterEnglish.isSelected()) selectedLanguages.add("en");
+        if (filterDutch.isSelected()) selectedLanguages.add("nl");
+        if (filterRomanian.isSelected()) selectedLanguages.add("ro");
+        if (filterGerman.isSelected()) selectedLanguages.add("de");
+        if (filterSpanish.isSelected()) selectedLanguages.add("es");
 
         //updating the language filter button based on the selection
         if(languageFilter!=null)
@@ -456,14 +456,31 @@ public class RecipesCtrl implements Initializable {
                 languageFilter.setText(String.join(", ", displayLanguages));
             }
         }
-
-
         // Meal types
         List<Recipe.MealType> selectedTypes = new ArrayList<>();
         if (filterBreakfast.isSelected()) selectedTypes.add(Recipe.MealType.BREAKFAST);
         if (filterLunch.isSelected()) selectedTypes.add(Recipe.MealType.LUNCH);
         if (filterDinner.isSelected()) selectedTypes.add(Recipe.MealType.DINNER);
         if (filterSnack.isSelected()) selectedTypes.add(Recipe.MealType.SNACK);
+
+        if (mealTypeFilter != null) {
+            List<String> selectedMealNames = new ArrayList<>();
+            if (filterBreakfast.isSelected()) selectedMealNames.add(resourceBundle.getString("meal.breakfast"));
+            if (filterLunch.isSelected()) selectedMealNames.add(resourceBundle.getString("meal.lunch"));
+            if (filterDinner.isSelected()) selectedMealNames.add(resourceBundle.getString("meal.dinner"));
+            if (filterSnack.isSelected()) selectedMealNames.add(resourceBundle.getString("meal.snack"));
+
+            String allText = resourceBundle.containsKey("meal.any") ? resourceBundle.getString("meal.any") : "All";
+            String noneText = resourceBundle.containsKey("label.none") ? resourceBundle.getString("label.none") : "None";
+
+            if (selectedMealNames.isEmpty()) {
+                mealTypeFilter.setText(noneText);
+            } else if (selectedMealNames.size() == 4) {
+                mealTypeFilter.setText(allText);
+            } else {
+                mealTypeFilter.setText(String.join(", ", selectedMealNames));
+            }
+        }
 
         for (Recipe recipe : recipeMap.values()) {
 
@@ -595,9 +612,23 @@ public class RecipesCtrl implements Initializable {
     @FXML
     private void clickDeleteAllRecipes() {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-        alert.setTitle("Delete All Recipes");
-        alert.setHeaderText("Are you sure?");
-        alert.setContentText("This will permanently delete all recipes!");
+
+        String title = "Delete All Recipes";
+        String header = "Are you sure?";
+        String content = "This will permanently delete all recipes!";
+
+        if (resourceBundle != null) {
+            if (resourceBundle.containsKey("title.delete_all_recipes"))
+                title = resourceBundle.getString("title.delete_all_recipes");
+            if (resourceBundle.containsKey("header.delete_all_confirm"))
+                header = resourceBundle.getString("header.delete_all_confirm");
+            if (resourceBundle.containsKey("content.delete_all_warning"))
+                content = resourceBundle.getString("content.delete_all_warning");
+        }
+
+        alert.setTitle(title);
+        alert.setHeaderText(header);
+        alert.setContentText(content);
 
         Optional<ButtonType> result = alert.showAndWait();
         if (result.isEmpty() || result.get() != ButtonType.OK) return;
@@ -608,7 +639,6 @@ public class RecipesCtrl implements Initializable {
             recipeList.getItems().clear();
             showRecipe(null);
 
-            // Collect favorites that were deleted
             List<String> favDeleted = new ArrayList<>();
             for (Recipe r : deletedRecipes) {
                 if (configService.getConfig().isFavorite(r.getId())) {
@@ -618,17 +648,48 @@ public class RecipesCtrl implements Initializable {
             }
 
             if (!favDeleted.isEmpty()) {
-                String message = String.join(", ", favDeleted);
-                showAlert("Oops!", "Recipe(s) " + message + " from your favourites got deleted");
+                String msgTitle = "Oops!";
+                String msgText = "Favourite recipes were deleted: ";
+
+                if (resourceBundle != null) {
+                    if (resourceBundle.containsKey("title.oops"))
+                        msgTitle = resourceBundle.getString("title.oops");
+                    if (resourceBundle.containsKey("alert.favs_deleted"))
+                        msgText = resourceBundle.getString("alert.favs_deleted");
+                }
+
+                showAlert(msgTitle, msgText + String.join(", ", favDeleted));
             } else {
-                showAlert("Deleted", "All recipes have been deleted.");
+                String okTitle = "Deleted";
+                String okMsg = "All recipes have been deleted.";
+
+                if (resourceBundle != null) {
+                    if (resourceBundle.containsKey("title.deleted"))
+                        okTitle = resourceBundle.getString("title.deleted");
+                    if (resourceBundle.containsKey("alert.all_recipes_deleted"))
+                        okMsg = resourceBundle.getString("alert.all_recipes_deleted");
+                }
+
+                showAlert(okTitle, okMsg);
             }
 
         } catch (Exception e) {
             e.printStackTrace();
-            showAlert("Error", "Failed to delete recipes: " + e.getMessage());
+
+            String errTitle = "Error";
+            String errMsg = "Failed to delete recipes: ";
+
+            if (resourceBundle != null) {
+                if (resourceBundle.containsKey("title.error"))
+                    errTitle = resourceBundle.getString("title.error");
+                if (resourceBundle.containsKey("alert.failed_delete_all"))
+                    errMsg = resourceBundle.getString("alert.failed_delete_all");
+            }
+
+            showAlert(errTitle, errMsg + e.getMessage());
         }
     }
+
 
 
 
@@ -863,28 +924,39 @@ public class RecipesCtrl implements Initializable {
     private void setupRecipeOptionsMenu(ResourceBundle resourceBundle) {
         String cloneText = "Clone";
         String downloadText = "Download";
+        String deleteAllText = "Delete All Recipes";
 
-        if(resourceBundle != null){
-            cloneText = resourceBundle.getString("menu.clone");
-            downloadText = resourceBundle.getString("menu.download");
+        if (resourceBundle != null) {
+            if (resourceBundle.containsKey("menu.clone"))
+                cloneText = resourceBundle.getString("menu.clone");
+            if (resourceBundle.containsKey("menu.download"))
+                downloadText = resourceBundle.getString("menu.download");
+            if (resourceBundle.containsKey("menu.delete_all"))
+                deleteAllText = resourceBundle.getString("menu.delete_all");
         }
 
         recipeOptionsMenu = new ContextMenu();
 
         MenuItem clone = new MenuItem(cloneText);
         MenuItem download = new MenuItem(downloadText);
-        MenuItem deleteAll = new MenuItem("Delete All Recipes");
+
+        MenuItem deleteAll = new MenuItem(deleteAllText);
         deleteAll.setStyle("-fx-text-fill: red; -fx-font-weight: bold;");
         deleteAll.setOnAction(e -> clickDeleteAllRecipes());
 
         clone.setOnAction(e -> clickClone());
         download.setOnAction(e -> clickDownLoad());
 
-        recipeOptionsMenu.getItems().addAll(clone, download, new SeparatorMenuItem(), deleteAll);
+        recipeOptionsMenu.getItems().addAll(
+                clone,
+                download,
+                new SeparatorMenuItem(),
+                deleteAll
+        );
 
-        optionsButton.setOnMouseClicked(e -> {
-            recipeOptionsMenu.show(optionsButton, Side.BOTTOM, 0, 0);
-        });
+        optionsButton.setOnMouseClicked(e ->
+                recipeOptionsMenu.show(optionsButton, Side.BOTTOM, 0, 0)
+        );
     }
 
     private void clickDownLoad(){

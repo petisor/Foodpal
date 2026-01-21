@@ -182,6 +182,22 @@ public class Add_Del_IngredientCtrl {
         ChoiceBox<Unit> unitChoice = new ChoiceBox<>(FXCollections.observableArrayList(Unit.values()));
         unitChoice.setValue(Unit.Gram);
 
+        if (bundle != null) {
+            unitChoice.setConverter(new javafx.util.StringConverter<>() {
+                @Override
+                public String toString(Unit u) {
+                    if (u == null) return "";
+                    String key = "unit." + u.name().toLowerCase();
+                    return bundle.containsKey(key) ? bundle.getString(key) : u.getUnit();
+                }
+
+                @Override
+                public Unit fromString(String s) {
+                    return null;
+                }
+            });
+        }
+
         VBox box = new VBox(10);
         box.setStyle("-fx-padding: 10;");
         box.getChildren().addAll(
@@ -382,6 +398,7 @@ public class Add_Del_IngredientCtrl {
         String proteinLabel="Proteins:";
         String carbLabel="Carbohydrates:";
 
+        // translations
         if(bundle != null){
             if(bundle.containsKey("title.edit_ingredient")) title = bundle.getString("title.edit_ingredient");
             if(bundle.containsKey("label.ingredients_name")) nameLabel = bundle.getString("label.ingredients_name");

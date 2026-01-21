@@ -10,6 +10,9 @@ import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
+import java.util.Map;
+import java.util.HashMap;
+
 
 import java.util.Optional;
 import java.util.ResourceBundle;
@@ -21,9 +24,8 @@ public class Add_Del_RecipeCtrl {
      * if it s a unique title, then it calls a post function
      */
     public Recipe addRecipeDetails(ResourceBundle resourceBundle) {
-        //variables in case user has to try again bcs of duplicate
         String currentTitle = "";
-        String currentLang = "English";
+        String currentLang = "en";
         Recipe.MealType currentMeal = Recipe.MealType.ANY;
         boolean currentFav = false;
 
@@ -51,40 +53,90 @@ public class Add_Del_RecipeCtrl {
                 if(resourceBundle.containsKey("button.cancel")) btnCancel = resourceBundle.getString("button.cancel");
             }
             dialog.setTitle(titleText);
-            // Set up buttons
             ButtonType applyBtnType = new ButtonType(btnApply, ButtonBar.ButtonData.OK_DONE);
             ButtonType cancelBtnType = new ButtonType(btnCancel, ButtonBar.ButtonData.CANCEL_CLOSE);
             dialog.getDialogPane().getButtonTypes().addAll(applyBtnType, cancelBtnType);
 
-            // Inputs - initialized with 'current' variables to persist data across loop iterations
             TextField titleField = new TextField(currentTitle);
             titleField.setPromptText(titlePrompt);
 
             CheckBox favouriteField = new CheckBox(favText);
             favouriteField.setSelected(currentFav);
 
+            // Translated language ComboBox
             ComboBox<String> languageField = new ComboBox<>();
-            languageField.getItems().addAll("English", "Dutch", "Romanian", "German", "Spanish");
             languageField.setPromptText(langPrompt);
-            languageField.setValue(currentLang);
 
-            ComboBox<Recipe.MealType> mealTypeField = new ComboBox<>();
-            mealTypeField.getItems().addAll(Recipe.MealType.values());
+            String[] langCodes = {"en", "nl", "ro", "de", "es"};
+
+            Map<String, String> labelToCode = new HashMap<>();
+            Map<String, String> codeToLabel = new HashMap<>();
+
+            for (String code : langCodes) {
+                String key = "language." + switch (code) {
+                    case "en" -> "english";
+                    case "nl" -> "dutch";
+                    case "ro" -> "romanian";
+                    case "de" -> "german";
+                    case "es" -> "spanish";
+                    default -> code;
+                };
+
+                String label = resourceBundle != null && resourceBundle.containsKey(key)
+                        ? resourceBundle.getString(key)
+                        : code;
+
+                labelToCode.put(label, code);
+                codeToLabel.put(code, label);
+                languageField.getItems().add(label);
+            }
+
+            languageField.setValue(codeToLabel.getOrDefault(currentLang, "English"));
+
+            ComboBox<String> mealTypeField = new ComboBox<>();
             mealTypeField.setPromptText(mealPrompt);
-            mealTypeField.setValue(currentMeal);
+
+            for (Recipe.MealType type : Recipe.MealType.values()) {
+                String key = "meal." + type.name().toLowerCase(); // meal.any, meal.breakfast, ...
+                String label;
+                if (resourceBundle != null && resourceBundle.containsKey(key)) {
+                    label = resourceBundle.getString(key);
+                } else {
+                    label = type.name(); // fallback
+                }
+                mealTypeField.getItems().add(label);
+            }
+
+            String currentMealKey = "meal." + currentMeal.name().toLowerCase();
+            String currentMealLabel = resourceBundle != null && resourceBundle.containsKey(currentMealKey)
+                    ? resourceBundle.getString(currentMealKey)
+                    : currentMeal.name();
+            mealTypeField.setValue(currentMealLabel);
 
             VBox box = new VBox(10);
             box.setPadding(new Insets(10));
             box.getChildren().addAll(titleField, favouriteField, new Label(labelLang), languageField, new Label(labelMeal), mealTypeField);
             dialog.getDialogPane().setContent(box);
 
-            // Result Converter
             dialog.setResultConverter(button -> {
                 if (button == applyBtnType) {
                     Recipe r = new Recipe(titleField.getText().trim());
-                    r.setLanguage(languageField.getValue());
+                    String selectedlangLabel = languageField.getValue();
+                    r.setLanguage(labelToCode.get(selectedlangLabel));
                     r.setFavorite(favouriteField.isSelected());
-                    r.setMealType(mealTypeField.getValue());
+
+                    String selectedLabel = mealTypeField.getValue();
+                    for (Recipe.MealType type : Recipe.MealType.values()) {
+                        String key = "meal." + type.name().toLowerCase();
+                        String label = resourceBundle != null && resourceBundle.containsKey(key)
+                                ? resourceBundle.getString(key)
+                                : type.name();
+                        if (label.equals(selectedLabel)) {
+                            r.setMealType(type);
+                            break;
+                        }
+                    }
+
                     return r;
                 }
                 return null;
