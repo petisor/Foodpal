@@ -190,18 +190,7 @@ public class RecipeController {
         Recipe recipe = maybeRecipe.get();
         db.deleteById(id);
 
-        JsonObject message = new JsonObject();
-        message.addProperty("type", "recipes_deleted"); // used same type as deleteAll
-        JsonArray deletedArray = new JsonArray();
-
-        JsonObject obj = new JsonObject();
-        obj.addProperty("id", recipe.getId());
-        obj.addProperty("title", recipe.getTitle());
-        deletedArray.add(obj);
-
-        message.add("data", deletedArray);
-
-        webSocketHandler.broadcastRecipeList(message);
+        sendDeletedRecipesToWebSocket(Collections.singletonList(recipe));
 
         return ResponseEntity.ok().build();
     }
@@ -212,11 +201,17 @@ public class RecipeController {
         List<Recipe> allRecipes = db.findAll();
         db.deleteAll();
 
+        sendDeletedRecipesToWebSocket(allRecipes);
+
+        return ResponseEntity.ok().build();
+    }
+
+    private void sendDeletedRecipesToWebSocket(List<Recipe> deletedRecipes) {
         JsonObject message = new JsonObject();
-        message.addProperty("type", "recipes_deleted"); // same type
+        message.addProperty("type", "recipes_deleted");
         JsonArray deletedArray = new JsonArray();
 
-        for (Recipe r : allRecipes) {
+        for (Recipe r : deletedRecipes) {
             JsonObject obj = new JsonObject();
             obj.addProperty("id", r.getId());
             obj.addProperty("title", r.getTitle());
@@ -224,13 +219,8 @@ public class RecipeController {
         }
 
         message.add("data", deletedArray);
-
         webSocketHandler.broadcastRecipeList(message);
-
-        return ResponseEntity.ok().build();
     }
-
-
 
     /**
      * Clones an existing recipe and saves it to the database.

@@ -149,18 +149,19 @@ public class Add_Del_RecipeCtrl {
         if (recipe == null) return;
 
         var client = ClientBuilder.newClient();
-        var response = client.target("http://localhost:8080/api/recipe/" + recipe.getId())
+        Response response = client.target("http://localhost:8080/api/recipe/" + recipe.getId())
                 .request()
                 .delete();
 
-        Platform.runLater(() -> {
-            if (response.getStatus() == 200 || response.getStatus() == 204) {
-                showAlert("Success", "Recipe deleted: " + recipe.getTitle());
-            } else {
-                showAlert("Fail", "Recipe failed to delete: " + response.getStatus());
-            }
-        });
+        if (response.getStatus() == 200 || response.getStatus() == 204) {
+            System.out.println("Recipe deleted successfully: " + recipe.getTitle());
+        } else {
+            Platform.runLater(() ->
+                    showAlert("Fail", "Recipe failed to delete: " + response.getStatus())
+            );
+        }
     }
+
 
     public boolean confirmDeleteRecipe(Recipe recipe, ResourceBundle resourceBundle) {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
