@@ -53,9 +53,6 @@ public class AddNewIngredientCtrl {
             Ingredient saved = server.addIngredient(ingredient);
             addedIngredient = saved;
 
-            if (ingredientObservableList != null) {
-                ingredientObservableList.add(saved);
-            }
 
             ((Stage) nameField.getScene().getWindow()).close();
 
