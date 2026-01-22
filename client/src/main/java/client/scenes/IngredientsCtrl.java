@@ -386,7 +386,7 @@ public class IngredientsCtrl implements Initializable {
     @FXML
     private void openOptions() {
 
-        MenuItem deleteAllItem = new MenuItem("Delete all ingredients");
+        MenuItem deleteAllItem = new MenuItem(resourceBundle.getString("title.delete_all_ingredients"));
         deleteAllItem.setStyle("-fx-text-fill: red; -fx-font-weight: bold;");
 
         deleteAllItem.setOnAction(e -> {
@@ -412,16 +412,12 @@ public class IngredientsCtrl implements Initializable {
     private void showDeleteAllConfirmation() {
 
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-        alert.setTitle("Delete all ingredients");
-        alert.setHeaderText("Are you sure?");
-        alert.setContentText(
-                "This will delete ALL ingredients.\n" +
-                        "They will also be removed from ALL recipes.\n\n" +
-                        "This action cannot be undone."
-        );
+        alert.setTitle(resourceBundle.getString("title.delete_all_ingredients"));
+        alert.setHeaderText(resourceBundle.getString("header.delete_all_ingredients"));
+        alert.setContentText(resourceBundle.getString("content.delete_all_ingredients"));
 
-        ButtonType deleteBtn = new ButtonType("Delete all", ButtonBar.ButtonData.OK_DONE);
-        ButtonType cancelBtn = new ButtonType("Cancel", ButtonBar.ButtonData.CANCEL_CLOSE);
+        ButtonType deleteBtn = new ButtonType(resourceBundle.getString("button.delete_all"), ButtonBar.ButtonData.OK_DONE);
+        ButtonType cancelBtn = new ButtonType(resourceBundle.getString("button.cancel"), ButtonBar.ButtonData.CANCEL_CLOSE);
         alert.getButtonTypes().setAll(deleteBtn, cancelBtn);
 
         alert.showAndWait().ifPresent(result -> {

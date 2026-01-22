@@ -113,23 +113,28 @@ public class RecipeToShoppingOverviewCtrl implements Initializable {
                 new Label(lblAmount), amountField,
                 new Label(lblUnit), unitChoice
         );
-        dialog.getDialogPane().setContent(box);
-        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        ButtonType ok = new ButtonType(resourceBundle.getString("button.ok"), ButtonBar.ButtonData.OK_DONE);
+        ButtonType cancel = new ButtonType(resourceBundle.getString("button.cancel"), ButtonBar.ButtonData.CANCEL_CLOSE);
+        dialog.getDialogPane().getButtonTypes().setAll(ok, cancel);
 
         Optional<ButtonType> result = dialog.showAndWait();
-        if (result.isEmpty() || result.get() != ButtonType.OK) return;
+        if (result.isEmpty() || result.get() != ok) return;
 
         String name = nameField.getText().trim();
         if (name.isEmpty()) {
-            System.out.println("Name cannot be empty.");
+            showAlert(resourceBundle.getString("title.invalid_input"),
+                    resourceBundle.getString("alert.field_required"));
             return;
         }
+
 
         double amount;
         try {
             amount = Double.parseDouble(amountField.getText());
         } catch (NumberFormatException e) {
-            amount = 1;
+            showAlert(resourceBundle.getString("title.invalid_input"),
+                    resourceBundle.getString("alert.enter_valid_number"));
+            return;
         }
 
         Unit unit = unitChoice.getValue();
@@ -159,14 +164,14 @@ public class RecipeToShoppingOverviewCtrl implements Initializable {
             if(!item.getRName().isEmpty())
             shoppingListCtrl.getShoppingItems().add(
                     item.getAmount() + " " +
-                            item.getUnit().getDisplayUnit(item.getAmount()) + " " +
+                            (getUnitText(item.getUnit(), item.getAmount())) + " " +
                             item.getIngredient().getName()+" ("+
                             item.getRName()+") "
             );
             else
                 shoppingListCtrl.getShoppingItems().add(
                         item.getAmount() + " " +
-                                item.getUnit().getDisplayUnit(item.getAmount()) + " " +
+                                (getUnitText(item.getUnit(), item.getAmount())) + " " +
                                 item.getIngredient().getName()+" "
                 );
         }
@@ -249,5 +254,23 @@ public class RecipeToShoppingOverviewCtrl implements Initializable {
             ingredientsListView.setItems(ingredientItems);
         }
     }
+
+    public void showAlert(String title, String message) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
+
+    private String getUnitText(Unit unit, double amount) {
+        if (unit == null) return "";
+        String key = "unit." + unit.name().toLowerCase();
+        if (resourceBundle != null && resourceBundle.containsKey(key)) {
+            return resourceBundle.getString(key);
+        }
+        return unit.getDisplayUnit(amount);
+    }
+
 
 }

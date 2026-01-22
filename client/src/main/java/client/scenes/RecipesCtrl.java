@@ -744,6 +744,7 @@ public class RecipesCtrl implements Initializable {
             AddPreparationStepCtrl ctrl = loader.getController();
             ctrl.setMyRecipesCtrl(this);
             ctrl.setRecipe(selected);
+            ctrl.setResourceBundle(this.resourceBundle);
             Stage stage = new Stage();
             stage.setTitle(resourceBundle.getString("title.add_prep_step"));
             stage.setScene(new Scene(root));
@@ -833,7 +834,8 @@ public class RecipesCtrl implements Initializable {
     private void clickToggleFavorite() {
         Recipe selected = getSelectedRecipe();
         if (selected == null) {
-            showAlert("No recipe selected", "Please select a recipe first.");
+            showAlert(resourceBundle.getString("title.no_recipe_selected"),
+                    resourceBundle.getString("alert.select_recipe"));
             return;
         }
         boolean isNowFav = configService.toggleFavorite(selected.getId());
@@ -1117,7 +1119,11 @@ public class RecipesCtrl implements Initializable {
             ctrl.setShoppingListCtrl(primaryCtrl.getShoppingListCtrl());
 
             Stage popupStage = new Stage();
-            popupStage.setTitle("Ingredients for " + recipeThis.getTitle());
+            String popupTitle = java.text.MessageFormat.format(
+                    resourceBundle.getString("title.shopping_popup"),
+                    recipeThis.getTitle()
+            );
+            popupStage.setTitle(popupTitle);
             popupStage.setScene(new Scene(root));
             popupStage.initModality(Modality.APPLICATION_MODAL);
             popupStage.showAndWait();
@@ -1373,8 +1379,12 @@ public class RecipesCtrl implements Initializable {
                         // warn ONLY if not deleted by me
                         boolean deletedByMe = locallyDeletedRecipeIds.remove(id);
                         if (!deletedByMe) {
-                            showAlert("Favorite deleted",
-                                    "A recipe you had favorited was deleted by someone else: " + title);
+                            String t = resourceBundle.getString("title.favorite_deleted");
+                            String msg = java.text.MessageFormat.format(
+                                    resourceBundle.getString("alert.favorite_deleted_by_other"),
+                                    title
+                            );
+                            showAlert(t, msg);
                         }
                     }
                 }
