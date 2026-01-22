@@ -73,7 +73,7 @@ public class Add_Del_IngredientCtrl {
 
 
         Optional<ButtonType> result = dialog.showAndWait();
-        if (result.isEmpty() || result.get() != ButtonType.OK) return null ;
+        if (result.isEmpty() || result.get() != okBtn) return null;
         String name = nameField.getText();
         if (name == null || name.isBlank()) {
             showAlert("Error", "You must type the ingredient name!");
@@ -223,7 +223,7 @@ public class Add_Del_IngredientCtrl {
         dialog.getDialogPane().setContent(box);
 
         Optional<ButtonType> result = dialog.showAndWait();
-        if (result.isEmpty() || result.get() != ButtonType.OK) return null;
+        if (result.isEmpty() || result.get() != okBtn) return null;
 
         Ingredient selected = ingredientListView.getSelectionModel().getSelectedItem();
         if (selected == null) {
@@ -300,7 +300,7 @@ public class Add_Del_IngredientCtrl {
         dialog.getDialogPane().setContent(box);
 
         Optional<ButtonType> result = dialog.showAndWait();
-        if (result.isEmpty() || result.get() != ButtonType.OK) return null;
+        if (result.isEmpty() || result.get() != okBtn) return null;
 
         String name = nameField.getText();
         if (name == null || name.isBlank()) {
@@ -396,7 +396,7 @@ public class Add_Del_IngredientCtrl {
         dialog.getDialogPane().setContent(box);
 
         Optional<ButtonType> result = dialog.showAndWait();
-        if (result.isEmpty() || result.get() != ButtonType.OK) return false;
+        if (result.isEmpty() || result.get() != okBtn) return false;
 
         try {
             ingredient.setIngredientName(nameField.getText());
@@ -456,7 +456,7 @@ public class Add_Del_IngredientCtrl {
         dialog.getDialogPane().setContent(box);
 
         Optional<ButtonType> result = dialog.showAndWait();
-        if(result.isEmpty() || result.get() != ButtonType.OK) return null;
+        if (result.isEmpty() || result.get() != okBtn) return null;
 
         if(nameField.getText() == null || nameField.getText().isBlank()){
             showAlert("Error", "Ingredient name cannot be empty!");

@@ -1124,6 +1124,7 @@ public class RecipesCtrl implements Initializable {
 
             ctrl.setRecipe(recipeThis);
             ctrl.setShoppingListCtrl(primaryCtrl.getShoppingListCtrl());
+            ctrl.setAddDelIngredientCtrl(addDelIngredientCtrl);
 
             Stage popupStage = new Stage();
             String popupTitle = java.text.MessageFormat.format(
