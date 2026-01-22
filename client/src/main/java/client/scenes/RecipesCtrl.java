@@ -304,13 +304,16 @@ public class RecipesCtrl implements Initializable {
 
         english.setOnAction(e -> {
             Locale locale=new Locale("en");
+            Locale.setDefault(locale);
             configService.setAppLanguage("en");
             currentLocale=locale;
             primaryCtrl.changeLanguage(locale);
+            Locale.setDefault(locale);
             language.setGraphic(getFlagIcon("/client/images/uk_flag.png"));
         });
         dutch.setOnAction(e ->{
             Locale locale=new Locale("nl");
+            Locale.setDefault(locale);
            configService.setAppLanguage("nl");
            currentLocale=locale;
             primaryCtrl.changeLanguage(locale);
@@ -318,6 +321,7 @@ public class RecipesCtrl implements Initializable {
         });
         romanian.setOnAction(e -> {
             Locale locale=new Locale("ro");
+            Locale.setDefault(locale);
             configService.setAppLanguage("ro");
             currentLocale=locale;
             primaryCtrl.changeLanguage(locale);
@@ -325,6 +329,7 @@ public class RecipesCtrl implements Initializable {
         });
         german.setOnAction(e -> {
             Locale locale = new Locale("de");
+            Locale.setDefault(locale);
             configService.setAppLanguage("de");
             currentLocale = locale;
             primaryCtrl.changeLanguage(locale);
@@ -332,6 +337,7 @@ public class RecipesCtrl implements Initializable {
         });
         spanish.setOnAction(e -> {
             Locale locale = new Locale("es");
+            Locale.setDefault(locale);
             configService.setAppLanguage("es");
             currentLocale = locale;
             primaryCtrl.changeLanguage(locale);
@@ -958,7 +964,8 @@ public class RecipesCtrl implements Initializable {
     private void clickDownLoad(){
         Recipe currentRecipe = getSelectedRecipe();
         if (currentRecipe == null) {
-            showAlert("Download failed", "No recipe selected.");
+            showAlert(resourceBundle.getString("title.fail"),
+                    resourceBundle.getString("title.no_recipe_selected"));
             return;
         }
         try {

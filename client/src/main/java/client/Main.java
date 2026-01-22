@@ -54,6 +54,7 @@ public class Main extends Application {
         var configService=injector.getInstance(client.utils.ConfigService.class);
         String appLanguage=configService.getConfig().getAppLanguage();
         var locale=new Locale(appLanguage);
+        Locale.setDefault(locale);
         var bundle= ResourceBundle.getBundle("client.messages", locale);
 
         System.out.println("test bundle:" + bundle.getString("label.title"));

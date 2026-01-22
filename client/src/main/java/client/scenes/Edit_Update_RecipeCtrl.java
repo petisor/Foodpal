@@ -13,6 +13,8 @@ import client.utils.ServerUtils;
 import com.google.inject.Inject;
 
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.ResourceBundle;
 
 
@@ -56,8 +58,34 @@ public class Edit_Update_RecipeCtrl {
         favouriteField.setSelected(configService.getConfig().isFavorite(recipe.getId()));
 
         ComboBox<String> languageField = new ComboBox<>();
-        languageField.getItems().addAll("English", "Dutch", "Romanian", "German", "Spanish");
-        languageField.setValue(recipe.getLanguage());
+        languageField.setPromptText(promptLang);
+
+        String[] langCodes = {"en", "nl", "ro", "de", "es"};
+        Map<String, String> labelToCode = new HashMap<>();
+        Map<String, String> codeToLabel = new HashMap<>();
+
+        for (String code : langCodes) {
+            String key = "language." + switch (code) {
+                case "en" -> "english";
+                case "nl" -> "dutch";
+                case "ro" -> "romanian";
+                case "de" -> "german";
+                case "es" -> "spanish";
+                default -> code;
+            };
+
+            String label = (resourceBundle != null && resourceBundle.containsKey(key))
+                    ? resourceBundle.getString(key)
+                    : code;
+
+            labelToCode.put(label, code);
+            codeToLabel.put(code, label);
+            languageField.getItems().add(label);
+            String current = recipe.getLanguage();
+            languageField.setValue(codeToLabel.getOrDefault(current, codeToLabel.get("en")));
+        }
+
+
 
         ComboBox<Recipe.MealType> mealTypeField = new ComboBox<>();
         mealTypeField.getItems().addAll(Recipe.MealType.values());
@@ -90,7 +118,8 @@ public class Edit_Update_RecipeCtrl {
                 if (!newFav && oldFav) configService.removeFavorite(recipe.getId());
 
                 recipe.setFavorite(newFav); // UI only;
-                recipe.setLanguage(languageField.getValue());
+                String selectedLabel = languageField.getValue();
+                recipe.setLanguage(labelToCode.getOrDefault(selectedLabel, "en"));
                 recipe.setMealType(mealTypeField.getValue());
                 return recipe;
             }

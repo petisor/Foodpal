@@ -1,6 +1,8 @@
 package commons;
 
 import java.util.ArrayList;
+import java.util.Locale;
+import java.util.ResourceBundle;
 
 /**
  * Represents a shopping list containing multiple shopping items
@@ -47,10 +49,27 @@ public class ShoppingList {
 
     @Override
     public String toString() {
-        StringBuilder sb = new StringBuilder("ShoppingList:\n");
+        ResourceBundle bundle = null;
+        try {
+            bundle = ResourceBundle.getBundle("client.messages", Locale.getDefault());
+        } catch (Exception ignored) {
+            // fallback to English defaults below
+        }
+
+        String title = (bundle != null && bundle.containsKey("file.shopping_list.title"))
+                ? bundle.getString("file.shopping_list.title")
+                : "Shopping List";
+
+        String end = (bundle != null && bundle.containsKey("file.shopping_list.end"))
+                ? bundle.getString("file.shopping_list.end")
+                : "--- End of List ---";
+
+        StringBuilder sb = new StringBuilder(title).append(":\n");
         for (ShoppingItem item : items) {
             sb.append("- ").append(item).append("\n");
         }
+        sb.append(end).append("\n");
         return sb.toString();
     }
+
 }
