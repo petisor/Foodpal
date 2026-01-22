@@ -46,7 +46,10 @@ out/
 ### config file ###
 client_config.json
 **/client_config.json
+client/client*.json
 
 ### Local DB Files ###
-/server/h2-database*
+server/h2-database*
 /h2-database*
+*.trace.db
+*.db
