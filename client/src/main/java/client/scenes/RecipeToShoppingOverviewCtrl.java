@@ -35,12 +35,15 @@ public class RecipeToShoppingOverviewCtrl implements Initializable {
     ObservableList<String> ingredientItems = FXCollections.observableArrayList();
     private ShoppingListCtrl shoppingListCtrl;
     private List<ShoppingItem> savedList=new ArrayList<>();
+    private Add_Del_IngredientCtrl addDelIngredientCtrl;
+    private String currentRecipeTitle = "";
 
     public void setShoppingListCtrl(ShoppingListCtrl ctrl) {
         this.shoppingListCtrl = ctrl;
     }
 
     public void setRecipe(Recipe recipe) {
+        this.currentRecipeTitle = recipe.getTitle();
         if (recipe.getIngredients() != null) {
             for (RecipeIngredient ing : recipe.getIngredients()) {
                double amount = ing.getAmount();
@@ -74,76 +77,24 @@ public class RecipeToShoppingOverviewCtrl implements Initializable {
     }
 
     private void addIngredient() {
-        Dialog<ButtonType> dialog = new Dialog<>();
-
-        String title = "Add Ingredient";
-        String header = "Enter ingredient details below:";
-        String promptName = "Ingredient name";
-        String promptAmount = "Amount";
-        String lblName = "Name:";
-        String lblAmount = "Amount:";
-        String lblUnit = "Unit:";
-
-        if (resourceBundle != null) {
-            if(resourceBundle.containsKey("title.add_ingredient")) title = resourceBundle.getString("title.add_ingredient");
-            if(resourceBundle.containsKey("header.enter_ingredient_details")) header = resourceBundle.getString("header.enter_ingredient_details");
-            if(resourceBundle.containsKey("prompt.ingredient_name")) promptName = resourceBundle.getString("prompt.ingredient_name");
-            if(resourceBundle.containsKey("prompt.amount")) promptAmount = resourceBundle.getString("prompt.amount");
-            if(resourceBundle.containsKey("label.name")) lblName = resourceBundle.getString("label.name") + ":";
-            if(resourceBundle.containsKey("label.amount")) lblAmount = resourceBundle.getString("label.amount");
-            if(resourceBundle.containsKey("label.unit")) lblUnit = resourceBundle.getString("label.unit");
-        }
-        dialog.setTitle(title);
-        dialog.setHeaderText(header);
-
-        TextField nameField = new TextField();
-        nameField.setPromptText(promptName);
-
-        TextField amountField = new TextField();
-        amountField.setPromptText(promptAmount);
-
-        ChoiceBox<Unit> unitChoice = new ChoiceBox<>(FXCollections.observableArrayList(Unit.values()));
-        unitChoice.setValue(Unit.Gram);
-        unitChoice.setId("edit-unit-choice");
-
-        VBox box = new VBox(10);
-        box.setStyle("-fx-padding: 10;");
-        box.getChildren().addAll(
-                new Label(lblName), nameField,
-                new Label(lblAmount), amountField,
-                new Label(lblUnit), unitChoice
-        );
-        ButtonType ok = new ButtonType(resourceBundle.getString("button.ok"), ButtonBar.ButtonData.OK_DONE);
-        ButtonType cancel = new ButtonType(resourceBundle.getString("button.cancel"), ButtonBar.ButtonData.CANCEL_CLOSE);
-        dialog.getDialogPane().getButtonTypes().setAll(ok, cancel);
-
-        Optional<ButtonType> result = dialog.showAndWait();
-        if (result.isEmpty() || result.get() != ok) return;
-
-        String name = nameField.getText().trim();
-        if (name.isEmpty()) {
-            showAlert(resourceBundle.getString("title.invalid_input"),
-                    resourceBundle.getString("alert.field_required"));
+        if (addDelIngredientCtrl == null) {
+            showAlert("Error", "Ingredient dialog not available.");
             return;
         }
 
+        RecipeIngredient ri = addDelIngredientCtrl.addIngredient(resourceBundle);
+        if (ri == null) return;
 
-        double amount;
-        try {
-            amount = Double.parseDouble(amountField.getText());
-        } catch (NumberFormatException e) {
-            showAlert(resourceBundle.getString("title.invalid_input"),
-                    resourceBundle.getString("alert.enter_valid_number"));
-            return;
-        }
+        ShoppingItem item = new ShoppingItem(ri.getIngredient(), ri.getAmount(), ri.getUnit());
 
-        Unit unit = unitChoice.getValue();
-        Ingredient ingredient = new Ingredient(name, new NutritionalValue(0, 0, 0));
-        ShoppingItem shoppingItem=new ShoppingItem(ingredient, amount, unit);
-        ingredientItems.add(shoppingItem.toString());
-        savedList.add(shoppingItem);
+        item.setRName(currentRecipeTitle);
+
+        ingredientItems.add(item.toString() + " (" + currentRecipeTitle + ") ");
+        savedList.add(item);
         refreshListView();
     }
+
+
     private void removeIngredient() {
         int  selectedIngredient = ingredientsListView.getSelectionModel().getSelectedIndex();
         if (selectedIngredient>=0) {
@@ -272,5 +223,7 @@ public class RecipeToShoppingOverviewCtrl implements Initializable {
         return unit.getDisplayUnit(amount);
     }
 
-
+    public void setAddDelIngredientCtrl(Add_Del_IngredientCtrl ctrl) {
+        this.addDelIngredientCtrl = ctrl;
+    }
 }
