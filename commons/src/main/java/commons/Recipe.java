@@ -24,7 +24,12 @@ public class Recipe implements Serializable {
     //added this to enforce unique titles in the databse
     @Column(unique = true)
     private String title;
+
+    // Server no longer persists favorites or receives them as boolean
+    @Transient
+    @com.fasterxml.jackson.annotation.JsonIgnore
     private boolean favorite;
+
     private String language;
 
     @Transient
@@ -62,8 +67,10 @@ public class Recipe implements Serializable {
 
     public void setTitle(String title) { this.title = title; }
 
+    @com.fasterxml.jackson.annotation.JsonIgnore
     public boolean isFavorite() { return favorite; }
 
+    @com.fasterxml.jackson.annotation.JsonIgnore
     public void setFavorite(boolean favorite) { this.favorite = favorite; }
 
     public MealType getMealType() {

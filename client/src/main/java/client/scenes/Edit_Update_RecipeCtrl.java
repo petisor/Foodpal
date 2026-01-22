@@ -53,7 +53,7 @@ public class Edit_Update_RecipeCtrl {
 
         TextField titleField = new TextField(recipe.getTitle());
         CheckBox favouriteField = new CheckBox(lblFav);
-        favouriteField.setSelected(recipe.isFavorite());
+        favouriteField.setSelected(configService.getConfig().isFavorite(recipe.getId()));
 
         ComboBox<String> languageField = new ComboBox<>();
         languageField.getItems().addAll("English", "Dutch", "Romanian", "German", "Spanish");
@@ -83,7 +83,13 @@ public class Edit_Update_RecipeCtrl {
         dialog.setResultConverter(button -> {
             if (button == ButtonType.OK) {
                 recipe.setTitle(titleField.getText());
-                recipe.setFavorite(favouriteField.isSelected());
+                boolean newFav = favouriteField.isSelected();
+                boolean oldFav = configService.getConfig().isFavorite(recipe.getId());
+
+                if (newFav && !oldFav) configService.addFavorite(recipe.getId());
+                if (!newFav && oldFav) configService.removeFavorite(recipe.getId());
+
+                recipe.setFavorite(newFav); // UI only;
                 recipe.setLanguage(languageField.getValue());
                 recipe.setMealType(mealTypeField.getValue());
                 return recipe;

@@ -136,7 +136,6 @@ public class Add_Del_RecipeCtrl {
                     Recipe r = new Recipe(titleField.getText().trim());
                     String selectedlangLabel = languageField.getValue();
                     r.setLanguage(labelToCode.get(selectedlangLabel));
-                    r.setFavorite(favouriteField.isSelected());
 
                     String selectedLabel = mealTypeField.getValue();
                     for (Recipe.MealType type : Recipe.MealType.values()) {
@@ -181,6 +180,11 @@ public class Add_Del_RecipeCtrl {
 
                 if (response.getStatus() == 200) {
                     Recipe saved = response.readEntity(Recipe.class);
+                    if (favouriteField.isSelected()) {
+                        configService.addFavorite(saved.getId());
+                        saved.setFavorite(true); // UI only
+                    }
+
 
                     String successTitle = "Success";
                     String successMsg = "Recipe saved: ";

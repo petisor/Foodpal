@@ -1,0 +1,10 @@
+{
+  "serverUrl" : "http://localhost:8080",
+  "favoriteRecipeIds" : [ 1 ],
+  "showEnglish" : true,
+  "showDutch" : true,
+  "showRomanian" : true,
+  "showGerman" : true,
+  "showSpanish" : true,
+  "appLanguage" : "en"
+}

@@ -46,3 +46,7 @@ out/
 ### config file ###
 client_config.json
 **/client_config.json
+
+### Local DB Files ###
+/server/h2-database*
+/h2-database*
