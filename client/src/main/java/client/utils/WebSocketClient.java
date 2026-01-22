@@ -17,6 +17,7 @@ public class WebSocketClient implements WebSocket.Listener {
     private final String serverUrl;
 
     private final Map<String, Consumer<JsonObject>> componentCallbacks = new HashMap<>();
+    private final Set<String> pendingSubscriptions = new HashSet<>();
 
     public WebSocketClient(String serverUrl) {
         this.serverUrl = serverUrl;
@@ -38,7 +39,24 @@ public class WebSocketClient implements WebSocket.Listener {
         this.webSocket = webSocket;
         webSocket.request(1);
         System.out.println("Connected to: " + serverUrl);
+
+        // flush pending subscriptions that were requested before connection opened
+        for (String component : new HashSet<>(pendingSubscriptions)) {
+            JsonObject subscription = new JsonObject();
+            subscription.addProperty("type", "subscribe");
+            subscription.addProperty("component", component);
+            sendMessage(subscription);
+        }
+        pendingSubscriptions.clear();
+
+        for (String component : componentCallbacks.keySet()) {
+            JsonObject subscription = new JsonObject();
+            subscription.addProperty("type", "subscribe");
+            subscription.addProperty("component", component);
+            sendMessage(subscription);
+        }
     }
+
 
     @Override
     public CompletionStage<?> onText(WebSocket webSocket, CharSequence data, boolean last) {
@@ -130,12 +148,15 @@ public class WebSocketClient implements WebSocket.Listener {
 
     // Subscribe to a component
     public void subscribe(String component, Consumer<JsonObject> callback) {
+        // always register callback, even if not connected yet
+        componentCallbacks.put(component, callback);
+
         if (!isConnected()) {
-            System.err.println("Cannot subscribe: Not connected");
+            // queue it and send once onOpen happens
+            pendingSubscriptions.add(component);
+            System.out.println("Queued subscription (not connected yet): " + component);
             return;
         }
-
-        componentCallbacks.put(component, callback);
 
         JsonObject subscription = new JsonObject();
         subscription.addProperty("type", "subscribe");
@@ -145,23 +166,23 @@ public class WebSocketClient implements WebSocket.Listener {
         System.out.println("Subscribed to: " + component);
     }
 
+
     // Unsubscribe from a component
     public void unsubscribe(String component) {
+        componentCallbacks.remove(component);
+        pendingSubscriptions.remove(component);
+
         if (!isConnected()) {
-            System.err.println("Cannot unsubscribe: Not connected");
+            System.out.println("Unsubscribed locally (not connected yet): " + component);
             return;
         }
 
-        if (componentCallbacks.containsKey(component)) {
-            componentCallbacks.remove(component);
+        JsonObject unsubscribe = new JsonObject();
+        unsubscribe.addProperty("type", "unsubscribe");
+        unsubscribe.addProperty("component", component);
 
-            JsonObject unsubscribe = new JsonObject();
-            unsubscribe.addProperty("type", "unsubscribe");
-            unsubscribe.addProperty("component", component);
-
-            sendMessage(unsubscribe);
-            System.out.println("Unsubscribed from: " + component);
-        }
+        sendMessage(unsubscribe);
+        System.out.println("Unsubscribed from: " + component);
     }
 
     // Check if subscribed to a component

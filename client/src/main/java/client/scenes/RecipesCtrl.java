@@ -218,18 +218,20 @@ public class RecipesCtrl implements Initializable {
         if (!recipeList.getItems().isEmpty()) {
             recipeList.getSelectionModel().selectFirst();
         }
-        setupSubscriptionDropdown();
         filterListener();
         setupRecipeOptionsMenu(resourceBundle);
         setupLanguageSwitch(resourceBundle);
         //set up the websocket client
         webSocketClient = new WebSocketClient(server.wsUrl());
 
-        webSocketClient.subscribe("list", this::handleListEvent);
+        setupSubscriptionDropdown();
 
-        webSocketClient.subscribe("ingredients", json -> triggerRefresh());
+        if (subscribeRecipe != null) subscribeRecipe.setSelected(true);
+        if (subscribeIngredients != null) subscribeIngredients.setSelected(true);
+        if (subscribePrepSteps != null) subscribePrepSteps.setSelected(true);
 
-        System.out.println("WebSocket subscriptions enabled: list + ingredients");
+        System.out.println("WebSocket subscriptions ON by default: list + ingredients + steps");
+
 
 
         servingsField.setOnAction(e -> clickApplyScale());
@@ -249,8 +251,8 @@ public class RecipesCtrl implements Initializable {
 
     }
     private void setupSubscriptionDropdown() {
-        if (subscribeMenu == null || subscribeIngredients==null || subscribeRecipe==null || subscribePrepSteps==null) return;
-        String recipesLabel="Recipes";
+        if (webSocketClient == null) return;
+        if (subscribeMenu == null || subscribeIngredients == null || subscribeRecipe == null || subscribePrepSteps == null) return;        String recipesLabel="Recipes";
         String ingredientsLabel="Ingredients";
         String prepLabel="Preparation Steps";
         if (this.resourceBundle!=null) {
