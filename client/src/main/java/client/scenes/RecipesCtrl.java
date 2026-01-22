@@ -5,7 +5,7 @@ import client.utils.ConfigService;
 import client.utils.ServerUtils;
 import client.utils.WebSocketClient;
 import commons.*;
-import jakarta.inject.Inject;
+import com.google.inject.Inject;
 import jakarta.ws.rs.client.ClientBuilder;
 import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.MediaType;
@@ -29,6 +29,8 @@ import java.util.List;
 import java.util.Map;
 import java.net.URL;
 import java.util.*;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonArray;
 
 
 import javafx.application.Platform;
@@ -46,7 +48,7 @@ public class RecipesCtrl implements Initializable {
     private final Edit_Update_RecipeCtrl editUpdateRecipeCtrl;
     private final Map<String, Recipe> recipeMap = new HashMap<>();
     private final ConfigService configService;
-
+    private final Set<Long> locallyDeletedRecipeIds = new HashSet<>();
     private WebSocketClient webSocketClient;
 
 
@@ -216,16 +218,21 @@ public class RecipesCtrl implements Initializable {
         if (!recipeList.getItems().isEmpty()) {
             recipeList.getSelectionModel().selectFirst();
         }
-        setupSubscriptionDropdown();
         filterListener();
         setupRecipeOptionsMenu(resourceBundle);
         setupLanguageSwitch(resourceBundle);
         //set up the websocket client
-        String wsUrl = "ws://localhost:8080/ws";
-        webSocketClient = new WebSocketClient(wsUrl);
+        webSocketClient = new WebSocketClient(server.wsUrl());
 
-        webSocketClient.subscribe("ingredients", json -> triggerRefresh());
-        System.out.println("WebSocket with all subscriptions enabled");
+        setupSubscriptionDropdown();
+
+        if (subscribeRecipe != null) subscribeRecipe.setSelected(true);
+        if (subscribeIngredients != null) subscribeIngredients.setSelected(true);
+        if (subscribePrepSteps != null) subscribePrepSteps.setSelected(true);
+
+        System.out.println("WebSocket subscriptions ON by default: list + ingredients + steps");
+
+
 
         servingsField.setOnAction(e -> clickApplyScale());
         scaleField.setOnAction(e -> clickApplyScale());
@@ -244,8 +251,8 @@ public class RecipesCtrl implements Initializable {
 
     }
     private void setupSubscriptionDropdown() {
-        if (subscribeMenu == null || subscribeIngredients==null || subscribeRecipe==null || subscribePrepSteps==null) return;
-        String recipesLabel="Recipes";
+        if (webSocketClient == null) return;
+        if (subscribeMenu == null || subscribeIngredients == null || subscribeRecipe == null || subscribePrepSteps == null) return;        String recipesLabel="Recipes";
         String ingredientsLabel="Ingredients";
         String prepLabel="Preparation Steps";
         if (this.resourceBundle!=null) {
@@ -261,7 +268,7 @@ public class RecipesCtrl implements Initializable {
         subscribePrepSteps.setText(prepLabel);
         // Set up listeners for subscribe/unsubscribe
         subscribeRecipe.selectedProperty().addListener((obs, oldVal, newVal) -> {
-            if(newVal) webSocketClient.subscribe("list", json -> triggerRefresh());
+            if (newVal) webSocketClient.subscribe("list", this::handleListEvent);
             else webSocketClient.unsubscribe("list");
         });
 
@@ -297,13 +304,16 @@ public class RecipesCtrl implements Initializable {
 
         english.setOnAction(e -> {
             Locale locale=new Locale("en");
+            Locale.setDefault(locale);
             configService.setAppLanguage("en");
             currentLocale=locale;
             primaryCtrl.changeLanguage(locale);
+            Locale.setDefault(locale);
             language.setGraphic(getFlagIcon("/client/images/uk_flag.png"));
         });
         dutch.setOnAction(e ->{
             Locale locale=new Locale("nl");
+            Locale.setDefault(locale);
            configService.setAppLanguage("nl");
            currentLocale=locale;
             primaryCtrl.changeLanguage(locale);
@@ -311,6 +321,7 @@ public class RecipesCtrl implements Initializable {
         });
         romanian.setOnAction(e -> {
             Locale locale=new Locale("ro");
+            Locale.setDefault(locale);
             configService.setAppLanguage("ro");
             currentLocale=locale;
             primaryCtrl.changeLanguage(locale);
@@ -318,6 +329,7 @@ public class RecipesCtrl implements Initializable {
         });
         german.setOnAction(e -> {
             Locale locale = new Locale("de");
+            Locale.setDefault(locale);
             configService.setAppLanguage("de");
             currentLocale = locale;
             primaryCtrl.changeLanguage(locale);
@@ -325,6 +337,7 @@ public class RecipesCtrl implements Initializable {
         });
         spanish.setOnAction(e -> {
             Locale locale = new Locale("es");
+            Locale.setDefault(locale);
             configService.setAppLanguage("es");
             currentLocale = locale;
             primaryCtrl.changeLanguage(locale);
@@ -556,7 +569,7 @@ public class RecipesCtrl implements Initializable {
         if (r != null) {
             recipeMap.put(r.getTitle(), r);
             if (r.isFavorite()) {
-                configService.getConfig().addFavorite(r.getId());
+                configService.addFavorite(r.getId()); // persists
             }
         }
         clickRefresh();
@@ -577,15 +590,15 @@ public class RecipesCtrl implements Initializable {
 
         try {
             boolean wasFavorite = configService.getConfig().isFavorite(selectedRecipe.getId());
-
+            locallyDeletedRecipeIds.add(selectedRecipe.getId());
             Recipe deleted = server.deleteRecipe(selectedRecipe.getId());
             recipeMap.remove(selectedRecipe.getTitle());
             recipeList.getItems().remove(selectedRecipe);
 
             // Notify user if it was a favorite
             if (wasFavorite) {
-                configService.getConfig().removeFavorite(selectedRecipe.getId());
-                showAlert("Oops!", "Recipe \"" + selectedRecipe.getTitle() + "\" from your favourites got deleted");
+                configService.removeFavorite(selectedRecipe.getId()); // persists
+                selectedRecipe.setFavorite(false); // UI only
             }
 
             if (!recipeList.getItems().isEmpty()) {
@@ -594,6 +607,7 @@ public class RecipesCtrl implements Initializable {
                 showRecipe(null);
             }
         } catch (Exception e) {
+            locallyDeletedRecipeIds.remove(selectedRecipe.getId());
             e.printStackTrace();
             String title="Error";
             String msg="Failed to delete recipe: ";
@@ -634,44 +648,30 @@ public class RecipesCtrl implements Initializable {
         if (result.isEmpty() || result.get() != ButtonType.OK) return;
 
         try {
-            ArrayList<Recipe> deletedRecipes = server.deleteAllRecipes();
+            // mark my current favorites as "deleted by me" so websocket won't show mourning
+            locallyDeletedRecipeIds.addAll(configService.getConfig().getFavoriteRecipeIds());
+
+            // delete on server
+            server.deleteAllRecipes();
+            configService.clearFavorites();
+
+            // clear UI
             recipeMap.clear();
             recipeList.getItems().clear();
             showRecipe(null);
 
-            List<String> favDeleted = new ArrayList<>();
-            for (Recipe r : deletedRecipes) {
-                if (configService.getConfig().isFavorite(r.getId())) {
-                    favDeleted.add(r.getTitle());
-                    configService.getConfig().removeFavorite(r.getId());
-                }
+            // normal confirmation (NOT mourning)
+            String okTitle = "Deleted";
+            String okMsg = "All recipes have been deleted.";
+
+            if (resourceBundle != null) {
+                if (resourceBundle.containsKey("title.deleted"))
+                    okTitle = resourceBundle.getString("title.deleted");
+                if (resourceBundle.containsKey("alert.all_recipes_deleted"))
+                    okMsg = resourceBundle.getString("alert.all_recipes_deleted");
             }
 
-            if (!favDeleted.isEmpty()) {
-                String msgTitle = "Oops!";
-                String msgText = "Favourite recipes were deleted: ";
-
-                if (resourceBundle != null) {
-                    if (resourceBundle.containsKey("title.oops"))
-                        msgTitle = resourceBundle.getString("title.oops");
-                    if (resourceBundle.containsKey("alert.favs_deleted"))
-                        msgText = resourceBundle.getString("alert.favs_deleted");
-                }
-
-                showAlert(msgTitle, msgText + String.join(", ", favDeleted));
-            } else {
-                String okTitle = "Deleted";
-                String okMsg = "All recipes have been deleted.";
-
-                if (resourceBundle != null) {
-                    if (resourceBundle.containsKey("title.deleted"))
-                        okTitle = resourceBundle.getString("title.deleted");
-                    if (resourceBundle.containsKey("alert.all_recipes_deleted"))
-                        okMsg = resourceBundle.getString("alert.all_recipes_deleted");
-                }
-
-                showAlert(okTitle, okMsg);
-            }
+            showAlert(okTitle, okMsg);
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -750,6 +750,7 @@ public class RecipesCtrl implements Initializable {
             AddPreparationStepCtrl ctrl = loader.getController();
             ctrl.setMyRecipesCtrl(this);
             ctrl.setRecipe(selected);
+            ctrl.setResourceBundle(this.resourceBundle);
             Stage stage = new Stage();
             stage.setTitle(resourceBundle.getString("title.add_prep_step"));
             stage.setScene(new Scene(root));
@@ -839,7 +840,8 @@ public class RecipesCtrl implements Initializable {
     private void clickToggleFavorite() {
         Recipe selected = getSelectedRecipe();
         if (selected == null) {
-            showAlert("No recipe selected", "Please select a recipe first.");
+            showAlert(resourceBundle.getString("title.no_recipe_selected"),
+                    resourceBundle.getString("alert.select_recipe"));
             return;
         }
         boolean isNowFav = configService.toggleFavorite(selected.getId());
@@ -962,7 +964,8 @@ public class RecipesCtrl implements Initializable {
     private void clickDownLoad(){
         Recipe currentRecipe = getSelectedRecipe();
         if (currentRecipe == null) {
-            showAlert("Download failed", "No recipe selected.");
+            showAlert(resourceBundle.getString("title.fail"),
+                    resourceBundle.getString("title.no_recipe_selected"));
             return;
         }
         try {
@@ -1017,7 +1020,7 @@ public class RecipesCtrl implements Initializable {
 
         try {
             var client = ClientBuilder.newClient();
-            Recipe clonedRecipe = client.target("http://localhost:8080/api/recipe/clone/" + currentRecipe.getId())
+            Recipe clonedRecipe = client.target(server.apiUrl("/api/recipe/clone/" + currentRecipe.getId()))
                     .queryParam("newTitle", newTitle)
                     .request(MediaType.APPLICATION_JSON)
                     .post(null, Recipe.class);
@@ -1063,7 +1066,7 @@ public class RecipesCtrl implements Initializable {
 
         try {
             var client = ClientBuilder.newClient();
-            var target = client.target("http://localhost:8080/api/search/recipes")
+            var target = client.target(server.apiUrl("/api/search/recipes"))
                     .queryParam("q", text);
 
             List<Recipe> found = target
@@ -1123,7 +1126,11 @@ public class RecipesCtrl implements Initializable {
             ctrl.setShoppingListCtrl(primaryCtrl.getShoppingListCtrl());
 
             Stage popupStage = new Stage();
-            popupStage.setTitle("Ingredients for " + recipeThis.getTitle());
+            String popupTitle = java.text.MessageFormat.format(
+                    resourceBundle.getString("title.shopping_popup"),
+                    recipeThis.getTitle()
+            );
+            popupStage.setTitle(popupTitle);
             popupStage.setScene(new Scene(root));
             popupStage.initModality(Modality.APPLICATION_MODAL);
             popupStage.showAndWait();
@@ -1354,6 +1361,47 @@ public class RecipesCtrl implements Initializable {
         System.out.println("WebSocket update received - refreshing everything");
         Platform.runLater(this::clickRefresh);
     }
+
+    private void handleListEvent(JsonObject payload) {
+        if (payload == null) {
+            triggerRefresh();
+            return;
+        }
+
+        if (payload.has("type")) {
+            String type = payload.get("type").getAsString();
+
+            if ("recipes_deleted".equals(type) && payload.has("data") && payload.get("data").isJsonArray()) {
+                JsonArray arr = payload.getAsJsonArray("data");
+
+                for (int i = 0; i < arr.size(); i++) {
+                    JsonObject obj = arr.get(i).getAsJsonObject();
+                    long id = obj.get("id").getAsLong();
+                    String title = obj.has("title") ? obj.get("title").getAsString() : ("#" + id);
+
+                    if (configService.getConfig().isFavorite(id)) {
+                        // remove favorite locally (persist!)
+                        configService.removeFavorite(id);
+
+                        // warn ONLY if not deleted by me
+                        boolean deletedByMe = locallyDeletedRecipeIds.remove(id);
+                        if (!deletedByMe) {
+                            String t = resourceBundle.getString("title.favorite_deleted");
+                            String msg = java.text.MessageFormat.format(
+                                    resourceBundle.getString("alert.favorite_deleted_by_other"),
+                                    title
+                            );
+                            showAlert(t, msg);
+                        }
+                    }
+                }
+            }
+        }
+
+        // always refresh UI
+        triggerRefresh();
+    }
+
 
 
 

@@ -99,14 +99,22 @@ public class ShoppingListCtrl implements Initializable {
                 new Label(lblUnit), unitChoice
         );
         dialog.getDialogPane().setContent(box);
-        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+
+        ButtonType ok = new ButtonType(resourceBundle.getString("button.ok"), ButtonBar.ButtonData.OK_DONE);
+        ButtonType cancel = new ButtonType(resourceBundle.getString("button.cancel"), ButtonBar.ButtonData.CANCEL_CLOSE);
+        dialog.getDialogPane().getButtonTypes().setAll(ok, cancel);
 
         Optional<ButtonType> result = dialog.showAndWait();
-        if (result.isEmpty() || result.get() != ButtonType.OK) return;
+        if (result.isEmpty() || result.get() != ok) return;
+
 
         String name = nameField.getText().trim();
         if (name.isEmpty()) {
-            System.out.println("Name cannot be empty.");
+            Alert a = new Alert(Alert.AlertType.WARNING);
+            a.setTitle(resourceBundle.getString("title.invalid_input"));
+            a.setHeaderText(null);
+            a.setContentText(resourceBundle.getString("alert.field_required"));
+            a.showAndWait();
             return;
         }
 
@@ -121,7 +129,12 @@ public class ShoppingListCtrl implements Initializable {
         Ingredient ingredient = new Ingredient(name, new NutritionalValue(0, 0, 0));
         ShoppingItem item = new ShoppingItem(ingredient, amount, unit);
         shoppingList.addItem(item);
-        shoppingItems.add(amount + " " + unit.getDisplayUnit(amount) + " " + name);
+        String key = "unit." + unit.name().toLowerCase();
+        String unitText = (resourceBundle != null && resourceBundle.containsKey(key))
+                ? resourceBundle.getString(key)
+                : unit.getDisplayUnit(amount);
+
+        shoppingItems.add(amount + " " + unitText + " " + name);
 
         refreshListView();
         System.out.println("Added manually: " + amount + " " + unit.getUnit() + " " + name);

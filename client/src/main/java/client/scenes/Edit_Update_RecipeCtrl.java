@@ -8,11 +8,27 @@ import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
+import client.utils.ConfigService;
+import client.utils.ServerUtils;
+import com.google.inject.Inject;
 
+
+import java.util.HashMap;
+import java.util.Map;
 import java.util.ResourceBundle;
 
 
 public class Edit_Update_RecipeCtrl {
+
+    private final ServerUtils server;
+    private final ConfigService configService;
+
+    @Inject
+    public Edit_Update_RecipeCtrl(ServerUtils server, ConfigService configService) {
+        this.server = server;
+        this.configService = configService;
+    }
+
     public Recipe editRecipe(Recipe recipe, ResourceBundle resourceBundle) {
         if (recipe == null) return null;
 
@@ -39,11 +55,37 @@ public class Edit_Update_RecipeCtrl {
 
         TextField titleField = new TextField(recipe.getTitle());
         CheckBox favouriteField = new CheckBox(lblFav);
-        favouriteField.setSelected(recipe.isFavorite());
+        favouriteField.setSelected(configService.getConfig().isFavorite(recipe.getId()));
 
         ComboBox<String> languageField = new ComboBox<>();
-        languageField.getItems().addAll("English", "Dutch", "Romanian", "German", "Spanish");
-        languageField.setValue(recipe.getLanguage());
+        languageField.setPromptText(promptLang);
+
+        String[] langCodes = {"en", "nl", "ro", "de", "es"};
+        Map<String, String> labelToCode = new HashMap<>();
+        Map<String, String> codeToLabel = new HashMap<>();
+
+        for (String code : langCodes) {
+            String key = "language." + switch (code) {
+                case "en" -> "english";
+                case "nl" -> "dutch";
+                case "ro" -> "romanian";
+                case "de" -> "german";
+                case "es" -> "spanish";
+                default -> code;
+            };
+
+            String label = (resourceBundle != null && resourceBundle.containsKey(key))
+                    ? resourceBundle.getString(key)
+                    : code;
+
+            labelToCode.put(label, code);
+            codeToLabel.put(code, label);
+            languageField.getItems().add(label);
+            String current = recipe.getLanguage();
+            languageField.setValue(codeToLabel.getOrDefault(current, codeToLabel.get("en")));
+        }
+
+
 
         ComboBox<Recipe.MealType> mealTypeField = new ComboBox<>();
         mealTypeField.getItems().addAll(Recipe.MealType.values());
@@ -69,8 +111,15 @@ public class Edit_Update_RecipeCtrl {
         dialog.setResultConverter(button -> {
             if (button == ButtonType.OK) {
                 recipe.setTitle(titleField.getText());
-                recipe.setFavorite(favouriteField.isSelected());
-                recipe.setLanguage(languageField.getValue());
+                boolean newFav = favouriteField.isSelected();
+                boolean oldFav = configService.getConfig().isFavorite(recipe.getId());
+
+                if (newFav && !oldFav) configService.addFavorite(recipe.getId());
+                if (!newFav && oldFav) configService.removeFavorite(recipe.getId());
+
+                recipe.setFavorite(newFav); // UI only;
+                String selectedLabel = languageField.getValue();
+                recipe.setLanguage(labelToCode.getOrDefault(selectedLabel, "en"));
                 recipe.setMealType(mealTypeField.getValue());
                 return recipe;
             }
@@ -85,7 +134,7 @@ public class Edit_Update_RecipeCtrl {
     public void UpdateRecipe(Recipe recipe, ResourceBundle resourceBundle) {
         try {
             var client = ClientBuilder.newClient();
-            var response = client.target("http://localhost:8080/api/recipe/edit")
+            var response = client.target(server.apiUrl("/api/recipe/edit"))
                     .request(MediaType.APPLICATION_JSON)
                     .put(Entity.entity(recipe, MediaType.APPLICATION_JSON));
             Platform.runLater(() -> {

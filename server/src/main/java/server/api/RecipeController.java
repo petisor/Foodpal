@@ -79,7 +79,6 @@ public class RecipeController {
 
         Recipe existing = maybeExisting.get();
         existing.setTitle(recipe.getTitle());
-        existing.setFavorite(recipe.isFavorite());
         existing.setLanguage(recipe.getLanguage());
         existing.setMealType(recipe.getMealType());
         existing.setServings(recipe.getServings());
@@ -161,7 +160,6 @@ public class RecipeController {
     @GetMapping("/filter")
     public List<Recipe> filterRecipes(
             @RequestParam(required = false) String language,
-            @RequestParam(required = false) Boolean favorite,
             @RequestParam(required = false) String mealType) { // pass as String
 
         Recipe.MealType type = null;
@@ -174,7 +172,6 @@ public class RecipeController {
         Recipe.MealType finalType = type;
         return db.findAll().stream()
                 .filter(r -> language == null || r.getLanguage().equals(language))
-                .filter(r -> favorite == null || r.isFavorite() == favorite)
                 .filter(r -> finalType == null || r.getMealType() == finalType)
                 .toList();
     }
@@ -234,7 +231,6 @@ public class RecipeController {
 
         Recipe clone = new Recipe();
         clone.setTitle(newTitle);
-        clone.setFavorite(original.isFavorite());
         clone.setLanguage(original.getLanguage());
 
         if (original.getIngredients() != null) {

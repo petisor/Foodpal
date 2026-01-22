@@ -10,6 +10,8 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 
+import java.util.ResourceBundle;
+
 public class AddPreparationStepCtrl {
 
     @FXML
@@ -17,6 +19,7 @@ public class AddPreparationStepCtrl {
 
     private RecipesCtrl recipesCtrl;
 
+    private ResourceBundle resourceBundle;
     private Recipe currentRecipe;
 
     private final ServerUtils server;
@@ -30,6 +33,10 @@ public class AddPreparationStepCtrl {
      */
     public void setMyRecipesCtrl(RecipesCtrl recipesCtrl) {
         this.recipesCtrl = recipesCtrl;
+    }
+
+    public void setResourceBundle(ResourceBundle resourceBundle) {
+        this.resourceBundle = resourceBundle;
     }
 
     /**
@@ -56,11 +63,26 @@ public class AddPreparationStepCtrl {
                close();
            } catch (Exception e) {
                e.printStackTrace();
-               showAlert("Error", "Failed to save preparation step: "+e.getMessage());
+
+               String errTitle = (resourceBundle != null && resourceBundle.containsKey("title.error"))
+                       ? resourceBundle.getString("title.error")
+                       : "Error";
+
+               showAlert(errTitle, "Failed to save preparation step: " + e.getMessage());
            }
+
         } else {
-            showAlert("Warning", "Step description can't be empty");
+            String warnTitle = (resourceBundle != null && resourceBundle.containsKey("title.warning"))
+                    ? resourceBundle.getString("title.warning")
+                    : "Warning";
+
+            String warnMsg = (resourceBundle != null && resourceBundle.containsKey("alert.edit_step_no_empty"))
+                    ? resourceBundle.getString("alert.edit_step_no_empty")
+                    : "Step description can't be empty";
+
+            showAlert(warnTitle, warnMsg);
         }
+
     }
 
     /**

@@ -11,6 +11,9 @@ import org.junit.jupiter.api.Test;
 import org.testfx.api.FxRobot;
 import org.testfx.framework.junit5.ApplicationTest;
 import org.testfx.util.WaitForAsyncUtils;
+import client.utils.ConfigService;
+import client.utils.ServerUtils;
+
 
 import java.util.HashSet;
 import java.util.Set;
@@ -22,16 +25,17 @@ public class AddRecipeTest extends ApplicationTest {
 
     private Add_Del_RecipeCtrl controller;
 
+
     class TestAddDelRecipeCtrl extends Add_Del_RecipeCtrl {
 
-        public void sendPost(Recipe recipe) {
-            // Skip actual server call
+        TestAddDelRecipeCtrl(ServerUtils server, ConfigService configService) {
+            super(server, configService);
         }
     }
 
     @Override
     public void start(Stage stage) {
-        controller = new TestAddDelRecipeCtrl();
+        controller = new TestAddDelRecipeCtrl(new ServerUtils(), new ConfigService());
         stage.setScene(new Scene(new TextField("dummy"), 200, 100));
         stage.show();
     }

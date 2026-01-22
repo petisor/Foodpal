@@ -8,6 +8,8 @@ import java.io.IOException;
 import java.io.Serializable;
 import java.util.*;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import java.util.Locale;
+import java.util.ResourceBundle;
 
 @Entity
 public class Recipe implements Serializable {
@@ -24,7 +26,12 @@ public class Recipe implements Serializable {
     //added this to enforce unique titles in the databse
     @Column(unique = true)
     private String title;
+
+    // Server no longer persists favorites or receives them as boolean
+    @Transient
+    @com.fasterxml.jackson.annotation.JsonIgnore
     private boolean favorite;
+
     private String language;
 
     @Transient
@@ -52,7 +59,7 @@ public class Recipe implements Serializable {
     public Recipe(String title) {
         this.title = title;
         this.favorite = false;
-        this.language = "English";
+        this.language = "en";
     }
 
 
@@ -62,8 +69,10 @@ public class Recipe implements Serializable {
 
     public void setTitle(String title) { this.title = title; }
 
+    @com.fasterxml.jackson.annotation.JsonIgnore
     public boolean isFavorite() { return favorite; }
 
+    @com.fasterxml.jackson.annotation.JsonIgnore
     public void setFavorite(boolean favorite) { this.favorite = favorite; }
 
     public MealType getMealType() {
@@ -260,32 +269,70 @@ public class Recipe implements Serializable {
 
     @Override
     public String toString() {
-        StringBuilder sb = new StringBuilder();
-
-        sb.append("Title: ").append(title == null ? "" : title).append("\n");
-        if (language != null) {
-            sb.append("Language: ").append(language).append("\n");
+        ResourceBundle bundle = null;
+        try {
+            bundle = ResourceBundle.getBundle("client.messages", Locale.getDefault());
+        } catch (Exception ignored) {
+            // fallback to English defaults below
         }
 
-        sb.append("\nIngredients:\n");
+        String tTitle = (bundle != null && bundle.containsKey("file.recipe.title")) ? bundle.getString("file.recipe.title") : "Title";
+        String tLanguage = (bundle != null && bundle.containsKey("file.recipe.language")) ? bundle.getString("file.recipe.language") : "Language";
+        String tIngredients = (bundle != null && bundle.containsKey("file.recipe.ingredients")) ? bundle.getString("file.recipe.ingredients") : "Ingredients";
+        String tNoIngredients = (bundle != null && bundle.containsKey("file.recipe.no_ingredients")) ? bundle.getString("file.recipe.no_ingredients") : "(No ingredients)";
+        String tSteps = (bundle != null && bundle.containsKey("file.recipe.steps")) ? bundle.getString("file.recipe.steps") : "Preparation steps";
+        String tNoSteps = (bundle != null && bundle.containsKey("file.recipe.no_steps")) ? bundle.getString("file.recipe.no_steps") : "(No preparation steps)";
+
+        StringBuilder sb = new StringBuilder();
+
+        sb.append(tTitle).append(": ").append(title == null ? "" : title).append("\n");
+
+        if (language != null) {
+            // Try to display translated language name using your existing language.* keys
+            String code = language.trim().toLowerCase();
+            String langKey = switch (code) {
+                case "en", "english" -> "language.english";
+                case "nl", "dutch" -> "language.dutch";
+                case "ro", "romanian" -> "language.romanian";
+                case "de", "german" -> "language.german";
+                case "es", "spanish" -> "language.spanish";
+                default -> null;
+            };
+
+            String langLabel = language;
+            if (bundle != null && langKey != null && bundle.containsKey(langKey)) {
+                langLabel = bundle.getString(langKey);
+            }
+
+            sb.append(tLanguage).append(": ").append(langLabel).append("\n");
+        }
+
+        sb.append("\n").append(tIngredients).append(":\n");
         if (ingredients == null || ingredients.isEmpty()) {
-            sb.append("(No ingredients)\n");
+            sb.append(tNoIngredients).append("\n");
         } else {
             for (RecipeIngredient ri : ingredients) {
                 if (ri == null || ri.getIngredient() == null) continue;
+
+                String unitText = (ri.getUnit() == null) ? "" : ri.getUnit().toString();
+                if (bundle != null && ri.getUnit() != null) {
+                    String key = "unit." + ri.getUnit().name().toLowerCase();
+                    if (bundle.containsKey(key)) unitText = bundle.getString(key);
+                }
+
                 sb.append("- ")
-                  .append(ri.getAmount())
-                  .append(" ")
-                  .append(ri.getUnit())
-                  .append(" ")
-                  .append(ri.getIngredient().getName())
-                  .append("\n");  
+                        .append(ri.getAmount())
+                        .append(" ")
+                        .append(unitText)
+                        .append(" ")
+                        .append(ri.getIngredient().getName())
+                        .append("\n");
             }
         }
 
-        sb.append("\nPreparation steps:\n");
+        sb.append("\n").append(tSteps).append(":\n");
         if (steps == null || steps.isEmpty()) {
-            sb.append("(No preparation steps)\n");
+            sb.append(tNoSteps).append("\n");
         } else {
             int i = 1;
             for (PreparationStep step : steps) {
@@ -295,6 +342,7 @@ public class Recipe implements Serializable {
                 i++;
             }
         }
+
         return sb.toString();
     }
 }

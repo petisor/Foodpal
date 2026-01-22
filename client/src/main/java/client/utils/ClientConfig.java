@@ -7,6 +7,7 @@ public class ClientConfig {
     // using a set makes sense since we want no duplicates
     // this uses long since ids are long
     // also this is stored in client side, we store the ids
+    private String serverUrl = "http://localhost:8080";
     private Set<Long> favoriteRecipeIds = new HashSet<>();
 
     //the default is set to true, so the user can see all recipes in any languages at start
@@ -76,5 +77,18 @@ public class ClientConfig {
     }
     public boolean isShowGerman() {
         return showGerman;
+    }
+
+    public String getServerUrl() {
+        return serverUrl;
+    }
+
+    public void setServerUrl(String serverUrl) {
+        if (serverUrl == null) return;
+        String v = serverUrl.trim();
+        if (v.isEmpty()) return;
+        // store without trailing slash
+        if (v.endsWith("/")) v = v.substring(0, v.length() - 1);
+        this.serverUrl = v;
     }
 }

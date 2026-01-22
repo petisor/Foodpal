@@ -37,7 +37,13 @@ public class Add_Del_IngredientCtrl {
         String amountLabel ="Amount:";
         String unitLabel="Unit:";
         dialog.setTitle(title);
-        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        String okTxt = (bundle != null && bundle.containsKey("button.ok")) ? bundle.getString("button.ok") : "OK";
+        String cancelTxt = (bundle != null && bundle.containsKey("button.cancel")) ? bundle.getString("button.cancel") : "Cancel";
+
+        ButtonType okBtn = new ButtonType(okTxt, ButtonBar.ButtonData.OK_DONE);
+        ButtonType cancelBtn = new ButtonType(cancelTxt, ButtonBar.ButtonData.CANCEL_CLOSE);
+
+        dialog.getDialogPane().getButtonTypes().setAll(okBtn, cancelBtn);
 
         TextField nameField = new TextField();
         TextField fatField= new TextField();
@@ -132,7 +138,13 @@ public class Add_Del_IngredientCtrl {
             }
         }
         dialog.setTitle(title);
-        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        String okTxt = (bundle != null && bundle.containsKey("button.ok")) ? bundle.getString("button.ok") : "OK";
+        String cancelTxt = (bundle != null && bundle.containsKey("button.cancel")) ? bundle.getString("button.cancel") : "Cancel";
+
+        ButtonType okBtn = new ButtonType(okTxt, ButtonBar.ButtonData.OK_DONE);
+        ButtonType cancelBtn = new ButtonType(cancelTxt, ButtonBar.ButtonData.CANCEL_CLOSE);
+
+        dialog.getDialogPane().getButtonTypes().setAll(okBtn, cancelBtn);
 
         ObservableList<Ingredient> ingredientsObs =
                 FXCollections.observableArrayList(server.getAllIngredientsFromDatabase());
@@ -263,7 +275,13 @@ public class Add_Del_IngredientCtrl {
         }
 
         dialog.setTitle(newIngredientTitle);
-        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        String okTxt = (bundle != null && bundle.containsKey("button.ok")) ? bundle.getString("button.ok") : "OK";
+        String cancelTxt = (bundle != null && bundle.containsKey("button.cancel")) ? bundle.getString("button.cancel") : "Cancel";
+
+        ButtonType okBtn = new ButtonType(okTxt, ButtonBar.ButtonData.OK_DONE);
+        ButtonType cancelBtn = new ButtonType(cancelTxt, ButtonBar.ButtonData.CANCEL_CLOSE);
+
+        dialog.getDialogPane().getButtonTypes().setAll(okBtn, cancelBtn);
 
         TextField nameField = new TextField();
         TextField fatField = new TextField();
@@ -348,7 +366,13 @@ public class Add_Del_IngredientCtrl {
                 unitLabel= bundle.getString("label.unit");
         }
         dialog.setTitle(title);
-        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        String okTxt = (bundle != null && bundle.containsKey("button.ok")) ? bundle.getString("button.ok") : "OK";
+        String cancelTxt = (bundle != null && bundle.containsKey("button.cancel")) ? bundle.getString("button.cancel") : "Cancel";
+
+        ButtonType okBtn = new ButtonType(okTxt, ButtonBar.ButtonData.OK_DONE);
+        ButtonType cancelBtn = new ButtonType(cancelTxt, ButtonBar.ButtonData.CANCEL_CLOSE);
+
+        dialog.getDialogPane().getButtonTypes().setAll(okBtn, cancelBtn);
 
         TextField nameField = new TextField(ingredient.getIngredientName());
         TextField fatField = new TextField(String.valueOf(ingredient.getNutritionalValue().getFat()));
@@ -408,7 +432,13 @@ public class Add_Del_IngredientCtrl {
         }
 
         dialog.setTitle(title);
-        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        String okTxt = (bundle != null && bundle.containsKey("button.ok")) ? bundle.getString("button.ok") : "OK";
+        String cancelTxt = (bundle != null && bundle.containsKey("button.cancel")) ? bundle.getString("button.cancel") : "Cancel";
+
+        ButtonType okBtn = new ButtonType(okTxt, ButtonBar.ButtonData.OK_DONE);
+        ButtonType cancelBtn = new ButtonType(cancelTxt, ButtonBar.ButtonData.CANCEL_CLOSE);
+
+        dialog.getDialogPane().getButtonTypes().setAll(okBtn, cancelBtn);
 
         TextField nameField = new TextField(ingredient.getName());
         TextField fatField = new TextField(String.valueOf(ingredient.getNutritionalValue().getFat()));

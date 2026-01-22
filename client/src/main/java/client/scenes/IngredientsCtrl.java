@@ -1,6 +1,6 @@
 package client.scenes;
 
-import client.Main;
+
 import client.utils.ServerUtils;
 import com.google.inject.Inject;
 import commons.Ingredient;
@@ -26,6 +26,7 @@ public class IngredientsCtrl implements Initializable {
     private PrimaryCtrl primaryCtrl;
     private final ServerUtils server;
     private ResourceBundle resourceBundle;
+    private final Add_Del_IngredientCtrl addDelIngredientCtrl;
 
     @FXML
     ListView<Ingredient> ingredientListView;
@@ -68,9 +69,10 @@ public class IngredientsCtrl implements Initializable {
     ObservableList<Ingredient> ingredientObservableList;
 
     @Inject
-    public IngredientsCtrl(PrimaryCtrl primaryCtrl, ServerUtils server) {
+    public IngredientsCtrl(PrimaryCtrl primaryCtrl, ServerUtils server, Add_Del_IngredientCtrl addDelIngredientCtrl) {
         this.primaryCtrl = primaryCtrl;
         this.server = server;
+        this.addDelIngredientCtrl = addDelIngredientCtrl;
     }
 
     @Override
@@ -163,7 +165,7 @@ public class IngredientsCtrl implements Initializable {
     private void startEdit() {
         if (selectedIngredient == null) return;
 
-        Add_Del_IngredientCtrl ctrl = Main.INJECTOR.getInstance(Add_Del_IngredientCtrl.class);
+        Add_Del_IngredientCtrl ctrl = addDelIngredientCtrl;
 
         Ingredient updated = ctrl.editExistingIngredientPopup(selectedIngredient, resourceBundle);
         if (updated != null) {
@@ -284,7 +286,7 @@ public class IngredientsCtrl implements Initializable {
         }
         try {
             var client = ClientBuilder.newClient();
-            var target = client.target("http://localhost:8080/api/search/ingredients")
+            var target = client.target(server.apiUrl("/api/search/ingredients"))
                     .queryParam("q", query);
             List<Ingredient> found = target
                     .request(MediaType.APPLICATION_JSON)
@@ -301,7 +303,7 @@ public class IngredientsCtrl implements Initializable {
 
     @FXML
     private void clickAddIngredient() {
-        Add_Del_IngredientCtrl ctrl = Main.INJECTOR.getInstance(Add_Del_IngredientCtrl.class);
+        Add_Del_IngredientCtrl ctrl = addDelIngredientCtrl;
 
         Ingredient addedIngredient = ctrl.createNewIngredientPopup(resourceBundle);
         if (addedIngredient != null) {
@@ -384,7 +386,7 @@ public class IngredientsCtrl implements Initializable {
     @FXML
     private void openOptions() {
 
-        MenuItem deleteAllItem = new MenuItem("Delete all ingredients");
+        MenuItem deleteAllItem = new MenuItem(resourceBundle.getString("title.delete_all_ingredients"));
         deleteAllItem.setStyle("-fx-text-fill: red; -fx-font-weight: bold;");
 
         deleteAllItem.setOnAction(e -> {
@@ -410,16 +412,12 @@ public class IngredientsCtrl implements Initializable {
     private void showDeleteAllConfirmation() {
 
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-        alert.setTitle("Delete all ingredients");
-        alert.setHeaderText("Are you sure?");
-        alert.setContentText(
-                "This will delete ALL ingredients.\n" +
-                        "They will also be removed from ALL recipes.\n\n" +
-                        "This action cannot be undone."
-        );
+        alert.setTitle(resourceBundle.getString("title.delete_all_ingredients"));
+        alert.setHeaderText(resourceBundle.getString("header.delete_all_ingredients"));
+        alert.setContentText(resourceBundle.getString("content.delete_all_ingredients"));
 
-        ButtonType deleteBtn = new ButtonType("Delete all", ButtonBar.ButtonData.OK_DONE);
-        ButtonType cancelBtn = new ButtonType("Cancel", ButtonBar.ButtonData.CANCEL_CLOSE);
+        ButtonType deleteBtn = new ButtonType(resourceBundle.getString("button.delete_all"), ButtonBar.ButtonData.OK_DONE);
+        ButtonType cancelBtn = new ButtonType(resourceBundle.getString("button.cancel"), ButtonBar.ButtonData.CANCEL_CLOSE);
         alert.getButtonTypes().setAll(deleteBtn, cancelBtn);
 
         alert.showAndWait().ifPresent(result -> {
