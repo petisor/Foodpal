@@ -1175,6 +1175,19 @@ public class RecipesCtrl implements Initializable {
             return;
         }
 
+        String scaleText = scaleField.getText().trim();
+        boolean scaleWasEntered = !scaleText.isEmpty();
+
+        if (scaleWasEntered) {
+            try {
+                factor = Double.parseDouble(scaleText);
+            } catch (NumberFormatException e) {
+                showAlert(resourceBundle.getString("title.error"),
+                        resourceBundle.getString("alert.scale_factor_num"));
+                return;
+            }
+        }
+
         int servings;
         try {
             servings = Integer.parseInt(servingsField.getText().trim());
@@ -1199,18 +1212,19 @@ public class RecipesCtrl implements Initializable {
 
         String title = resourceBundle.getString("title.scaling_info");
         String format = resourceBundle.getString("format.scaling_info");
-
-        showAlert(title, String.format(format,
-                        factor,
-                        servings,
-                        servingSize,
-                        kcal100,
-                        perServing.getKcal(),
-                        perServing.getFat(),
-                        perServing.getProtein(),
-                        perServing.getCarbohydrates()
-                )
-        );
+        if (scaleWasEntered) {
+            showAlert(title, String.format(format,
+                            factor,
+                            servings,
+                            servingSize,
+                            kcal100,
+                            perServing.getKcal(),
+                            perServing.getFat(),
+                            perServing.getProtein(),
+                            perServing.getCarbohydrates()
+                    )
+            );
+        }
         ingredientList.refresh();
     }
 
