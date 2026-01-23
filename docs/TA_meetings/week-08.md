@@ -17,7 +17,7 @@
 -  Assignment of roles for the next TA meeting
 - Talking Points:
   - presentation of our project so far(1min)
-  - Evryones tasks for today(3min)
+  - Everyone tasks for today(3min)
   - Discuss the remaining 12 tasks(5 min)(Anastasia)
   - Set up meeting for saturday to finish project(1 min)
   - Discuss freeze date(1 min)

@@ -65,4 +65,6 @@ favourites in "my favourites" page.
 We implemented 4.5 and added the functionality to make it possible to download it to anywhere on the computer from the 
 button.
 
-We implemented 4.6 and implemented 5 languages, also adding languages none of us speak.
+4.6 Live language switch & Internalization
+
+We implemented a comprehensive internationalization system that allows users to customize their experience through two distinct controls. First, a flag indicator instantly switches the application's interface language with preferences persisting across restarts. Second, a separate "Filter Languages" menu gives users precise control over which recipes are displayed, allowing them to select multiple languages simultaneously based on what they can understand. Users can also view or modify a specific recipe's language setting by pressing the "Edit" button for recipes. We achieved full coverage of the backlog and expanded the feature set by including two additional languages—supporting five fully translated languages (English, Dutch, German, Romanian, and Spanish) instead of the three required. The implementation strictly adheres to JavaFX ResourceBundle standards.
