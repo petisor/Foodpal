@@ -62,7 +62,7 @@ class RecipesCtrlTest {
             }
         };
 
-        ctrl = new RecipesCtrl(null, fakeServer, null, null, null, fakeConfigService);
+        ctrl = new RecipesCtrl(null, fakeServer, null, null, null, fakeConfigService, null);
 
         list = new ListView<>();
         inject("recipeList", list);
