@@ -1,5 +1,19 @@
 image: maven:3.9.11-amazoncorretto-25
 
+stages:
+  - build
+  - test
+
 build:
   script:
     - mvn -B -ntp clean verify
+
+test:
+  stage: test
+  script:
+    - yum install -y xorg-x11-server-Xvfb gtk3 libXtst libXxf86vm
+
+    - Xvfb :99 -ac -screen 0 1024x768x24 &
+    - export DISPLAY=:99
+
+    - mvn -B -ntp verify -Dprism.order=sw -Dprism.text=t2k

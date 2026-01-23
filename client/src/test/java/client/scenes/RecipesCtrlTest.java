@@ -6,9 +6,7 @@ import client.utils.ServerUtils;
 import commons.Recipe;
 import javafx.scene.control.*;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
-import javafx.application.Platform;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.testfx.framework.junit5.ApplicationExtension;
 
@@ -18,32 +16,16 @@ import java.util.HashSet;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-//got this from Anastasiia, I hope it works
 @ExtendWith(ApplicationExtension.class)
-@Disabled("Skipping GUI tests on CI")
 class RecipesCtrlTest {
 
     private RecipesCtrl ctrl;
 
-    // Fake stuff instead of mocks
     private ServerUtils fakeServer;
     private ConfigService fakeConfigService;
     private ClientConfig myConfig;
 
     private ListView<Recipe> list;
-
-    //I used ai to try to fix the pipeline error from here
-    static {
-        try {
-            System.setProperty("prism.order", "sw");
-            System.setProperty("prism.verbose", "true");
-            System.setProperty("java.awt.headless", "true");
-
-            Platform.startup(() -> {});
-        } catch (IllegalStateException e) {
-        }
-    }
-    // to here
 
     @BeforeEach
     void setup() throws Exception {
@@ -69,30 +51,27 @@ class RecipesCtrlTest {
 
             @Override
             public void saveConfig() {
-                // Dont save to file
+                // don't write files in tests
             }
         };
 
-        // Basic fake server
         fakeServer = new ServerUtils() {
             @Override
             public ArrayList<Recipe> getAllRecipesFromDatabase() {
-                // return nothing by default
                 return new ArrayList<>();
             }
         };
 
-        // Passing nulls for the things that don't matter
-        ctrl = new RecipesCtrl(null, fakeServer, null, null, null,fakeConfigService);
+        ctrl = new RecipesCtrl(null, fakeServer, null, null, null, fakeConfigService);
 
-        // Inject the javafx fields
         list = new ListView<>();
         inject("recipeList", list);
         inject("searchField", new TextField());
         inject("language", new MenuButton("English"));
         inject("recipeName", new Label());
-        inject("ingredientList", new ListView<String>());
-        inject("preparationList", new ListView<String>());
+        inject("ingredientList", new ListView<>());
+        inject("preparationList", new ListView<>());
+        inject("favButton", new Button("☆"));
     }
 
     @Test
@@ -127,43 +106,6 @@ class RecipesCtrlTest {
         assertFalse(myConfig.isFavorite(20L));
     }
 
-//    @Test
-//    void testRefreshStars() throws Exception {
-//        Recipe r1 = new Recipe("Pizza", "Desc", "Me");
-//        r1.setId(1L);
-//        Recipe r2 = new Recipe("Burger", "Desc", "Me");
-//        r2.setId(2L);
-//
-//        // Make a special server just for this test
-//        fakeServer = new ServerUtils() {
-//            @Override
-//            public ArrayList<Recipe> getAllRecipesFromDatabase() {
-//                ArrayList<Recipe> data = new ArrayList<>();
-//                data.add(r1);
-//                data.add(r2);
-//                return data;
-//            }
-//        };
-//
-//        ctrl = new RecipesCtrl(null, fakeServer, null, null,null,  fakeConfigService);
-//        // A new injection is needed because it is a new controller
-//        inject("recipeList", list);
-//        inject("searchField", new TextField());
-//        inject("language", new MenuButton("English"));
-//        inject("recipeName", new Label());
-//        inject("ingredientList", new ListView<String>());
-//        inject("preparationList", new ListView<String>());
-//
-//        // Only r2 is fav
-//        myConfig.addFavorite(2L);
-//
-//        callMethod("clickRefresh");
-//
-//        assertFalse(list.getItems().get(0).isFavorite());
-//        assertTrue(list.getItems().get(1).isFavorite());
-//    }
-
-    // Helpers
     private void inject(String name, Object val) throws Exception {
         Field f = RecipesCtrl.class.getDeclaredField(name);
         f.setAccessible(true);

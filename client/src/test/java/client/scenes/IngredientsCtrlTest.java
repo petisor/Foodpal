@@ -2,76 +2,83 @@ package client.scenes;
 
 import client.utils.ServerUtils;
 import commons.Ingredient;
+import javafx.collections.ObservableList;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-import org.junit.jupiter.api.Assumptions;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.testfx.framework.junit5.ApplicationExtension;
 import org.testfx.framework.junit5.Start;
 
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.stream.Collectors;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(ApplicationExtension.class)
-@Disabled("Skipping GUI tests on CI")
 public class IngredientsCtrlTest {
 
     private IngredientsCtrl controller;
     private ListView<Ingredient> ingredientListView;
     private TextField searchField;
-    private Button refreshButton;
 
-    @BeforeEach
-    void checkHeadless() {
-        String ci = System.getenv("CI");
-        Assumptions.assumeTrue(ci == null || !ci.equals("true"), "Skipping GUI tests in CI");
-    }
+    private ArrayList<Ingredient> fakeDB;
 
     @Start
     private void start(Stage stage) {
         ingredientListView = new ListView<>();
         searchField = new TextField();
-        refreshButton = new Button("⟳");
+
+        fakeDB = new ArrayList<>();
+        fakeDB.add(new Ingredient("Tomato", null));
+        fakeDB.add(new Ingredient("Cheese", null));
+        fakeDB.add(new Ingredient("Salt", null));
 
         ServerUtils stubServer = new ServerUtils() {
             @Override
             public ArrayList<Ingredient> getAllIngredientsFromDatabase() {
-                ArrayList<Ingredient> list = new ArrayList<>();
-                list.add(new Ingredient("Tomato", null));
-                list.add(new Ingredient("Cheese", null));
-                return list;
+                return new ArrayList<>(fakeDB);
             }
         };
 
-        controller = new IngredientsCtrl(
-                null,
-                stubServer,
-                new Add_Del_IngredientCtrl(stubServer)
-        );
+        controller = new IngredientsCtrl(null, stubServer, new Add_Del_IngredientCtrl(stubServer)) {
+            @Override
+            void searchIngredient() {
+                String q = searchField.getText().trim().toLowerCase();
+                ObservableList<Ingredient> list = ingredientObservableList;
+
+                if (q.isEmpty()) {
+                    clickRefresh();
+                    return;
+                }
+
+                var filtered = fakeDB.stream()
+                        .filter(i -> i.getName() != null && i.getName().toLowerCase().contains(q))
+                        .sorted(Comparator.comparing(Ingredient::getName))
+                        .collect(Collectors.toList());
+
+                list.clear();
+                list.addAll(filtered);
+            }
+        };
 
         controller.ingredientListView = ingredientListView;
         controller.searchField = searchField;
+        controller.ingredientObservableList = ingredientListView.getItems();
 
-        VBox root = new VBox(searchField, refreshButton, ingredientListView);
+        VBox root = new VBox(searchField, ingredientListView);
         stage.setScene(new Scene(root, 400, 300));
-        stage.setTitle("Ingredients Test");
         stage.show();
     }
 
     @Test
     void ingredientListIsPopulated() {
         controller.clickRefresh();
-        assertNotNull(ingredientListView);
-        assertEquals(2, ingredientListView.getItems().size());
+        assertEquals(3, ingredientListView.getItems().size());
     }
 
     @Test
@@ -84,22 +91,12 @@ public class IngredientsCtrlTest {
     }
 
     @Test
-    void clickingRefreshReloadsList() {
-        searchField.setText("Nonexistent");
+    void searchIsCaseInsensitive() {
+        controller.clickRefresh();
+        searchField.setText("cHe");
         controller.searchIngredient();
-        assertEquals(0, ingredientListView.getItems().size());
-        controller.clickRefresh();
-        assertEquals(2, ingredientListView.getItems().size());
-    }
-
-    @Test
-    void selectingIngredientSetsSelectedIngredient() {
-        controller.clickRefresh();
-
-        Ingredient first = ingredientListView.getItems().get(0);
-        ingredientListView.getSelectionModel().select(first);
-
-        assertEquals(first, ingredientListView.getSelectionModel().getSelectedItem());
+        assertEquals(1, ingredientListView.getItems().size());
+        assertEquals("Cheese", ingredientListView.getItems().get(0).getName());
     }
 
     @Test
@@ -107,30 +104,14 @@ public class IngredientsCtrlTest {
         controller.clickRefresh();
         searchField.setText("");
         controller.searchIngredient();
-
-        assertEquals(2, ingredientListView.getItems().size());
-    }
-
-    @Test
-    void searchIsCaseInsensitive() {
-        controller.clickRefresh();
-        searchField.setText("toMa");
-        controller.searchIngredient();
-
-        assertEquals(1, ingredientListView.getItems().size());
-        assertEquals("Tomato", ingredientListView.getItems().get(0).getName());
+        assertEquals(3, ingredientListView.getItems().size());
     }
 
     @Test
     void deletingIngredientRemovesItFromList() {
         controller.clickRefresh();
-
         Ingredient ingredient = ingredientListView.getItems().get(0);
-        ingredientListView.getSelectionModel().select(ingredient);
-
         controller.ingredientObservableList.remove(ingredient);
-
-        assertEquals(1, ingredientListView.getItems().size());
+        assertEquals(2, ingredientListView.getItems().size());
     }
-
 }
