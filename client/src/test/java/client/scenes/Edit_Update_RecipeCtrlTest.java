@@ -1,77 +1,85 @@
 package client.scenes;
 
+import client.utils.ConfigService;
+import client.utils.ServerUtils;
 import commons.Recipe;
 import javafx.application.Platform;
 import javafx.scene.Scene;
-import javafx.scene.control.*;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
-import org.testfx.api.FxRobot;
 import org.testfx.framework.junit5.ApplicationTest;
 import org.testfx.util.WaitForAsyncUtils;
-import client.utils.ConfigService;
-import client.utils.ServerUtils;
 
-
-import java.util.ResourceBundle;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@Disabled("Skipping GUI tests on CI")
-public class
-Edit_Update_RecipeCtrlTest extends ApplicationTest {
+public class Edit_Update_RecipeCtrlTest extends ApplicationTest {
 
     private Edit_Update_RecipeCtrl controller;
-    private Recipe recipe;
 
-    class TestEditUpdateRecipeCtrl extends Edit_Update_RecipeCtrl {
-
-        TestEditUpdateRecipeCtrl(ServerUtils server, ConfigService configService) {
+    private static class NoNetworkEditCtrl extends Edit_Update_RecipeCtrl {
+        NoNetworkEditCtrl(ServerUtils server, ConfigService configService) {
             super(server, configService);
         }
 
         @Override
-        public void UpdateRecipe(Recipe recipe, ResourceBundle resourceBundle) {
-            // prevent DB call
+        public void UpdateRecipe(Recipe recipe, java.util.ResourceBundle resourceBundle) {
+            // avoid network calls in tests
         }
     }
 
-
     @Override
     public void start(Stage stage) {
-        controller = new TestEditUpdateRecipeCtrl(new ServerUtils(), new ConfigService());
-        recipe = new Recipe();
-        recipe.setTitle("Old Title");
+        System.setProperty("foodpal.cfg", "build/test-client-config.json");
+        controller = new NoNetworkEditCtrl(new ServerUtils(), new ConfigService());
 
-        recipe.setFavorite(false);
-        recipe.setLanguage("English");
-
-        stage.setScene(new Scene(new Label("Dummy"), 200, 100));
+        stage.setScene(new Scene(new StackPane(), 200, 200));
         stage.show();
     }
 
     @Test
     void testEditRecipeDialog() {
-        FxRobot robot=new FxRobot();
-        Platform.runLater(() -> controller.editRecipe(recipe, null));
+        Recipe recipe = new Recipe("Old Title");
+        recipe.setId(1L);
+        recipe.setLanguage("en");
+        recipe.setMealType(Recipe.MealType.ANY);
+        recipe.setFavorite(false);
+
+        AtomicReference<Recipe> resultRef = new AtomicReference<>();
+
+        Platform.runLater(() -> resultRef.set(controller.editRecipe(recipe, null)));
         WaitForAsyncUtils.waitForFxEvents();
 
+        TextField titleField = lookup((TextField t) -> "Title".equals(t.getPromptText())).query();
+        clickOn(titleField);
+        eraseText(titleField.getText().length());
+        write("New Title");
 
-        TextField titleField = robot.lookup(".text-field").nth(0).query();
-        TextArea descField = robot.lookup(".text-area").query();
-        TextField createdByField = robot.lookup(".text-field").nth(1).query();
-        CheckBox favouriteField = robot.lookup(".check-box").query();
-        ComboBox<?> languageField = robot.lookup(".combo-box").query();
+        ComboBox<String> languageField = lookup((ComboBox<?> cb) ->
+                cb.getPromptText() != null && cb.getPromptText().equals("Select language")
+        ).queryAs(ComboBox.class);
 
-        robot.clickOn(titleField).eraseText(titleField.getText().length()).write("New Title");
-        robot.clickOn(favouriteField);
-        robot.clickOn(languageField).clickOn("Dutch");
+        clickOn(languageField);
+        clickOn("nl");
 
-        robot.clickOn("OK");
+        ComboBox<?> mealTypeField = lookup((ComboBox<?> cb) ->
+                cb.getPromptText() != null && cb.getPromptText().equals("Select meal type"))
+                .queryAs(ComboBox.class);
 
-        assertEquals("New Title", recipe.getTitle());
-        assertTrue(recipe.isFavorite());
-        assertEquals("Dutch", recipe.getLanguage());
+        clickOn(mealTypeField);
+        clickOn("DINNER");
+
+        clickOn("OK");
+        WaitForAsyncUtils.waitForFxEvents();
+
+        Recipe result = resultRef.get();
+        assertNotNull(result);
+        assertEquals("New Title", result.getTitle());
+        assertEquals("nl", result.getLanguage());
+        assertEquals(Recipe.MealType.DINNER, result.getMealType());
     }
 }

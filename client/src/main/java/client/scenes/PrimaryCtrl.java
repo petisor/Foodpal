@@ -138,6 +138,10 @@ public class PrimaryCtrl {
         }
     }
 
+    public MyFXML getMyFXML() {
+        return myFXML;
+    }
+
     public boolean showConfirmation(String message) {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
         alert.setTitle("Confirm Deletion");

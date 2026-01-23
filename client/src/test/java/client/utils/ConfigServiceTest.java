@@ -11,19 +11,20 @@ import static org.junit.jupiter.api.Assertions.*;
 class ConfigServiceTest {
 
     private ConfigService service;
-    private String FILE_NAME = "client_config.json";
+    private final String FILE_NAME = "client_config.json";
 
     @BeforeEach
     void setUp() {
+        // Make sure other tests don't affect this one
+        System.clearProperty("foodpal.cfg");
+
         new File(FILE_NAME).delete();
         service = new ConfigService();
     }
 
     @AfterEach
     void tearDown() {
-        // I just learned about this, this runs after each test
-        // so we delete and recrate the file again and again
-        // just to make sure everything works
+        System.clearProperty("foodpal.cfg");
         new File(FILE_NAME).delete();
     }
 
@@ -32,20 +33,16 @@ class ConfigServiceTest {
         service.toggleFavorite(150);
         assertTrue(service.getConfig().isFavorite(150));
 
-        // this simulates restarting the application
         ConfigService newService = new ConfigService();
-        // it should stay favorited
         assertTrue(newService.getConfig().isFavorite(150));
     }
 
     @Test
     void toggleFavorite() {
-        // it is false initially and when we toggle it, it should return true
         boolean result = service.toggleFavorite(150);
         assertTrue(result);
         assertTrue(service.getConfig().isFavorite(150));
 
-        // this then removes it, hence it should be false
         result = service.toggleFavorite(150);
         assertFalse(result);
         assertFalse(service.getConfig().isFavorite(150));

@@ -31,6 +31,7 @@ import java.net.URL;
 import java.util.*;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonArray;
+import com.google.inject.Injector;
 
 
 import javafx.application.Platform;
@@ -49,8 +50,10 @@ public class RecipesCtrl implements Initializable {
     private final Map<String, Recipe> recipeMap = new HashMap<>();
     private final ConfigService configService;
     private final Set<Long> locallyDeletedRecipeIds = new HashSet<>();
-    private WebSocketClient webSocketClient;
+    private final WebSocketClient webSocketClient;
 
+    @Inject
+    private Injector injector;
 
     @FXML
     private ListView<Recipe> recipeList;
@@ -126,13 +129,15 @@ public class RecipesCtrl implements Initializable {
                        Add_Del_RecipeCtrl addDelRecipeCtrl,
                        Edit_Update_RecipeCtrl editUpdateRecipeCtrl,
                        Add_Del_IngredientCtrl addDelIngredientCtrl,
-                       ConfigService configService) {
+                       ConfigService configService,
+                       WebSocketClient webSocketClient) {
         this.primaryCtrl = primaryCtrl;
         this.server = server;
         this.addDelRecipeCtrl = addDelRecipeCtrl;
         this.editUpdateRecipeCtrl = editUpdateRecipeCtrl;
         this.addDelIngredientCtrl= addDelIngredientCtrl;
         this.configService = configService;
+        this.webSocketClient = webSocketClient;
     }
 
     public void setShowFavoritesOnly(boolean showFavoritesOnly) {
@@ -221,8 +226,7 @@ public class RecipesCtrl implements Initializable {
         filterListener();
         setupRecipeOptionsMenu(resourceBundle);
         setupLanguageSwitch(resourceBundle);
-        //set up the websocket client
-        webSocketClient = new WebSocketClient(server.wsUrl());
+
 
         setupSubscriptionDropdown();
 
@@ -740,17 +744,24 @@ public class RecipesCtrl implements Initializable {
 
     @FXML
     private void clickAddPreparation() {
-        Recipe selected=getSelectedRecipe();
+        Recipe selected = getSelectedRecipe();
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/client/scenes/addPreparationStep.fxml"));
             loader.setResources(this.resourceBundle);
-            loader.setControllerFactory(type -> new AddPreparationStepCtrl(server));
+
+            if (injector != null) {
+                loader.setControllerFactory(injector::getInstance);
+            } else {
+                loader.setControllerFactory(type -> new AddPreparationStepCtrl(server));
+            }
+
             Parent root = loader.load();
 
             AddPreparationStepCtrl ctrl = loader.getController();
             ctrl.setMyRecipesCtrl(this);
             ctrl.setRecipe(selected);
             ctrl.setResourceBundle(this.resourceBundle);
+
             Stage stage = new Stage();
             stage.setTitle(resourceBundle.getString("title.add_prep_step"));
             stage.setScene(new Scene(root));
@@ -801,40 +812,53 @@ public class RecipesCtrl implements Initializable {
     }
 
     @FXML
-    private void clickEditPreparation(){
-        int selectedIndex=preparationList.getSelectionModel().getSelectedIndex();
-        Recipe selectedRecipe=getSelectedRecipe();
-        if(selectedRecipe==null || selectedIndex<0){
+    private void clickEditPreparation() {
+        int selectedIndex = preparationList.getSelectionModel().getSelectedIndex();
+        Recipe selectedRecipe = getSelectedRecipe();
+
+        if (selectedRecipe == null || selectedIndex < 0) {
             showAlert(resourceBundle.getString("title.no_selection"), resourceBundle.getString("alert.select_step_to_edit"));
             return;
         }
-        if(selectedIndex>=selectedRecipe.getSteps().size()){
+        if (selectedIndex >= selectedRecipe.getSteps().size()) {
             showAlert(resourceBundle.getString("title.error"), resourceBundle.getString("alert.list_out_of_sync"));
             return;
         }
-        PreparationStep preparationStep=selectedRecipe.getSteps().get(selectedIndex);
-        try{
-            FXMLLoader loader=new FXMLLoader(getClass().getResource("/client/scenes/editPreparationStep.fxml"), this.resourceBundle);
-            loader.setResources(this.resourceBundle);
-            loader.setControllerFactory(type -> new EditStepCtrl(server));
-            Parent root=loader.load();
 
-            EditStepCtrl ctrl=loader.getController();
+        PreparationStep preparationStep = selectedRecipe.getSteps().get(selectedIndex);
+
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/client/scenes/editPreparationStep.fxml"));
+            loader.setResources(this.resourceBundle);
+
+            if (injector != null) {
+                loader.setControllerFactory(injector::getInstance);
+            } else {
+                loader.setControllerFactory(type -> new EditStepCtrl(server));
+            }
+
+            Parent root = loader.load();
+
+            EditStepCtrl ctrl = loader.getController();
             ctrl.setRecipesCtrl(this);
             ctrl.setRecipe(selectedRecipe);
             ctrl.setStepEdit(preparationStep);
             ctrl.setResourceBundle(this.resourceBundle);
-            Stage stage=new Stage();
-            String title="Edit Preparation Step";
-            if(this.resourceBundle!=null && this.resourceBundle.containsKey("button.edit_preparation"))
-                title=this.resourceBundle.getString("button.edit_preparation");
+
+            Stage stage = new Stage();
+            String title = "Edit Preparation Step";
+            if (this.resourceBundle != null && this.resourceBundle.containsKey("button.edit_preparation"))
+                title = this.resourceBundle.getString("button.edit_preparation");
+
             stage.setTitle(title);
             stage.setScene(new Scene(root));
             stage.show();
-        }catch (Exception e){
+
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }
+
 
     @FXML
     private void clickToggleFavorite() {
@@ -1114,12 +1138,14 @@ public class RecipesCtrl implements Initializable {
         }
 
         try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("RecipeToShopping.fxml")
-            );
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("RecipeToShopping.fxml"));
             loader.setResources(this.resourceBundle);
-            Parent root = loader.load();
 
+            if (injector != null) {
+                loader.setControllerFactory(injector::getInstance);
+            }
+
+            Parent root = loader.load();
             RecipeToShoppingOverviewCtrl ctrl = loader.getController();
 
             ctrl.setRecipe(recipeThis);
@@ -1140,6 +1166,7 @@ public class RecipesCtrl implements Initializable {
             e.printStackTrace();
         }
     }
+
 
 
     public void showAlert(String title, String message) {
@@ -1175,6 +1202,19 @@ public class RecipesCtrl implements Initializable {
             return;
         }
 
+        String scaleText = scaleField.getText().trim();
+        boolean scaleWasEntered = !scaleText.isEmpty();
+
+        if (scaleWasEntered) {
+            try {
+                factor = Double.parseDouble(scaleText);
+            } catch (NumberFormatException e) {
+                showAlert(resourceBundle.getString("title.error"),
+                        resourceBundle.getString("alert.scale_factor_num"));
+                return;
+            }
+        }
+
         int servings;
         try {
             servings = Integer.parseInt(servingsField.getText().trim());
@@ -1199,18 +1239,19 @@ public class RecipesCtrl implements Initializable {
 
         String title = resourceBundle.getString("title.scaling_info");
         String format = resourceBundle.getString("format.scaling_info");
-
-        showAlert(title, String.format(format,
-                        factor,
-                        servings,
-                        servingSize,
-                        kcal100,
-                        perServing.getKcal(),
-                        perServing.getFat(),
-                        perServing.getProtein(),
-                        perServing.getCarbohydrates()
-                )
-        );
+        if (scaleWasEntered) {
+            showAlert(title, String.format(format,
+                            factor,
+                            servings,
+                            servingSize,
+                            kcal100,
+                            perServing.getKcal(),
+                            perServing.getFat(),
+                            perServing.getProtein(),
+                            perServing.getCarbohydrates()
+                    )
+            );
+        }
         ingredientList.refresh();
     }
 
