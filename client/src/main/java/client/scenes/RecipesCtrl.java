@@ -49,7 +49,7 @@ public class RecipesCtrl implements Initializable {
     private final Map<String, Recipe> recipeMap = new HashMap<>();
     private final ConfigService configService;
     private final Set<Long> locallyDeletedRecipeIds = new HashSet<>();
-    private WebSocketClient webSocketClient;
+    private final WebSocketClient webSocketClient;
 
 
     @FXML
@@ -126,13 +126,15 @@ public class RecipesCtrl implements Initializable {
                        Add_Del_RecipeCtrl addDelRecipeCtrl,
                        Edit_Update_RecipeCtrl editUpdateRecipeCtrl,
                        Add_Del_IngredientCtrl addDelIngredientCtrl,
-                       ConfigService configService) {
+                       ConfigService configService,
+                       WebSocketClient webSocketClient) {
         this.primaryCtrl = primaryCtrl;
         this.server = server;
         this.addDelRecipeCtrl = addDelRecipeCtrl;
         this.editUpdateRecipeCtrl = editUpdateRecipeCtrl;
         this.addDelIngredientCtrl= addDelIngredientCtrl;
         this.configService = configService;
+        this.webSocketClient = webSocketClient;
     }
 
     public void setShowFavoritesOnly(boolean showFavoritesOnly) {
@@ -221,8 +223,7 @@ public class RecipesCtrl implements Initializable {
         filterListener();
         setupRecipeOptionsMenu(resourceBundle);
         setupLanguageSwitch(resourceBundle);
-        //set up the websocket client
-        webSocketClient = new WebSocketClient(server.wsUrl());
+
 
         setupSubscriptionDropdown();
 

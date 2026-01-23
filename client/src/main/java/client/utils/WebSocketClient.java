@@ -1,6 +1,7 @@
 package client.utils;
 
 import com.google.gson.*;
+import com.google.inject.Inject;
 import javafx.application.Platform;
 import javafx.scene.control.Alert;
 
@@ -15,13 +16,16 @@ public class WebSocketClient implements WebSocket.Listener {
     private WebSocket webSocket;
     private final Gson gson = new Gson();
     private final String serverUrl;
+    private final ConfigService configService;
 
     private final Map<String, Consumer<JsonObject>> componentCallbacks = new HashMap<>();
     private final Set<String> pendingSubscriptions = new HashSet<>();
 
-    public WebSocketClient(String serverUrl) {
-        this.serverUrl = serverUrl;
-        connect();
+    @Inject
+    public WebSocketClient(ServerUtils server, ConfigService configService) {
+            this.serverUrl = server.wsUrl();
+            this.configService = configService;
+            connect();
     }
 
     public void connect() {
@@ -96,11 +100,7 @@ public class WebSocketClient implements WebSocket.Listener {
         return WebSocket.Listener.super.onText(webSocket, data, last);
     }
 
-    public class ClientConfigHolder {
-        private static final ClientConfig instance = new ClientConfig();
-        public static ClientConfig getInstance() { return instance; }
-        private ClientConfigHolder() {} // private constructor
-    }
+
 
 
 
@@ -114,12 +114,11 @@ public class WebSocketClient implements WebSocket.Listener {
             JsonObject obj = deletedArray.get(i).getAsJsonObject();
             long id = obj.get("id").getAsLong();
 
-            if (ClientConfigHolder.getInstance().isFavorite(id)) {
+            if (configService.getConfig() != null && configService.getConfig().isFavorite(id)) {
                 String title = obj.get("title").getAsString();
                 if (deletedFavs.length() > 0) deletedFavs.append(", ");
                 deletedFavs.append(title);
-
-                ClientConfigHolder.getInstance().removeFavorite(id);
+                configService.removeFavorite(id);
             }
         }
 
