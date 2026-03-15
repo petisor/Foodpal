@@ -1,4 +1,4 @@
-# README TEAM 43
+# README 
 
 To run the template project from the command line, you either need to
 have [Maven](https://maven.apache.org/install.html) installed on your local system (`mvn`) or you need to use the Maven
